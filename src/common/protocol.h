@@ -1,0 +1,11 @@
+#ifndef PROTOCOL_H
+#define PROTOCOL_H
+
+#define SERVER_IP "127.0.0.1"
+#define SERVER_IP_VALUE INADDR_LOOPBACK
+#define DEFAULT_SERVER_IP
+#define SERVER_PORT 8080
+#define MAX_CLIENTS 10
+#define DEFAULT_PROTOCOL 0
+
+#endif // PROTOCOL_H

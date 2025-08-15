@@ -1,0 +1,38 @@
+
+#include <stdio.h>
+#include <unistd.h>
+
+#include "client.h"
+
+int main(void)
+{
+    printf("Starting Ticketing System Client (PID: %d)...\n", getpid());
+
+    int client_fd = socket(AF_INET, SOCK_STREAM, DEFAULT_PROTOCOL);
+    if (client_fd < 0)
+    {
+        perror("Socket creation failed");
+        exit(EXIT_FAILURE);
+    }
+
+    struct sockaddr_in server_address = {
+        .sin_family = AF_INET,
+        .sin_port = htons(SERVER_PORT),
+        .sin_addr.s_addr = htonl(SERVER_IP_VALUE)};
+
+    if (connect(client_fd, (struct sockaddr *)&server_address, sizeof(server_address)) < 0)
+    {
+        perror("Connection failed");
+        close(client_fd);
+        exit(EXIT_FAILURE);
+    }
+
+    printf("Connected to server %s:%d (Client PID: %d)\n", SERVER_IP, SERVER_PORT, getpid());
+
+    // operazioni...
+
+    close(client_fd);
+    exit(EXIT_SUCCESS);
+
+    return 0;
+}
