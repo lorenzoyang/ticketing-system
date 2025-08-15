@@ -5,6 +5,6 @@
 #include <errno.h>
 #include <stdlib.h>
 
-#include "../common/protocol.h"
+#include "protocol.h"
 
 #endif // CLIENT_H

@@ -11,7 +11,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 
-#include "../common/protocol.h"
+#include "protocol.h"
 
 // Gestore del segnale SIGCHLD per prevenire processi zombie.
 // Questo gestore viene chiamato automaticamente dal kernel quando un processo figlio termina.
