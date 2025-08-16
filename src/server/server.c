@@ -5,7 +5,7 @@ static int server_fd = -1;
 
 int main(void)
 {
-    server_fd = socket(AF_INET, SOCK_STREAM, DEFAULT_PROTOCOL); // server socket file descriptor
+    server_fd = socket(AF_INET, SOCK_STREAM, DEFAULT_PROTOCOL);
     if (server_fd < 0)
     {
         perror("Socket creation failed");
@@ -45,7 +45,6 @@ int main(void)
 
     // Registrazione degli handler per i segnali
     signal(SIGINT, sigint_handler); // Ctrl+C
-    // signal(SIGCHLD, SIG_IGN);       // Ignora processi figli terminati per evitare zombie
 
     while (running)
     {
