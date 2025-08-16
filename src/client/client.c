@@ -30,6 +30,10 @@ int main(void)
     printf("Connected to server %s:%d (Client PID: %d)\n", SERVER_IP, SERVER_PORT, getpid());
 
     // operazioni...
+    while (1)
+    {
+        break;
+    }
 
     close(client_fd);
     exit(EXIT_SUCCESS);

@@ -13,14 +13,12 @@
 
 #include "protocol.h"
 
-// Gestore del segnale SIGCHLD per prevenire processi zombie.
-// Questo gestore viene chiamato automaticamente dal kernel quando un processo figlio termina.
-// Utilizza un approccio non bloccante per "raccogliere" tutti i processi figli terminati,
-// rimuovendoli dalla tabella dei processi ed evitando che diventino zombie.
-void sigchld_handler(int sig);
-
 // Gestore del segnale SIGINT per la terminazione (Ctrl+C) del server.
 // L'obiettivo è chiudere il server in modo ordinato, evitando perdite di risorse.
 void sigint_handler(int sig);
+
+void handle_client(int client_fd, struct sockaddr_in client_address);
+
+void cleanup_server();
 
 #endif // SERVER_H

@@ -44,8 +44,8 @@ int main(void)
     printf("Server listening on port %d\n", SERVER_PORT);
 
     // Registrazione degli handler per i segnali
-    signal(SIGINT, sigint_handler);   // Ctrl+C
-    signal(SIGCHLD, sigchld_handler); // Processi figli terminati
+    signal(SIGINT, sigint_handler); // Ctrl+C
+    // signal(SIGCHLD, SIG_IGN);       // Ignora processi figli terminati per evitare zombie
 
     while (running)
     {
@@ -81,8 +81,9 @@ int main(void)
         if (child_pid == 0)
         {
             // Processo figlio
+            printf("Child process created for client %s:%d\n", inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
             close(server_fd); // Il figlio non ha bisogno del socket di ascolto
-            // handle_client(client_fd);
+            handle_client(client_fd, client_address);
             close(client_fd);
             exit(EXIT_SUCCESS);
         }
@@ -93,26 +94,8 @@ int main(void)
         }
     }
 
-    // Pulizia finale
-    if (server_fd != -1)
-    {
-        close(server_fd);
-    }
-    printf("Server closed.\n");
-
+    cleanup_server();
     return 0;
-}
-
-void sigchld_handler(int sig)
-{
-    pid_t pid;
-    int status;
-
-    // usare WNOHANG per evitare il blocco se nessun figlio è terminato
-    while ((pid = waitpid(-1, &status, WNOHANG)) > 0)
-    {
-        printf("Child process %d has terminated with status %d\n", pid, status);
-    }
 }
 
 void sigint_handler(int sig)
@@ -125,6 +108,31 @@ void sigint_handler(int sig)
         close(server_fd);
         server_fd = -1; // Segnala che è chiuso
     }
-    // Reimposta il gestore per comportamento predefinito se ricevuto di nuovo
-    signal(sig, SIG_DFL);
+}
+
+void handle_client(int client_fd, struct sockaddr_in client_address)
+{
+    sleep(2); // ritarda la terminazione di ogni figlio
+}
+
+void cleanup_server()
+{
+    if (server_fd != -1)
+    {
+        close(server_fd);
+        server_fd = -1;
+    }
+
+    // Attende TUTTI i processi figli rimanenti in modo bloccante.
+    pid_t pid;
+    int status;
+    while ((pid = wait(&status)) > 0)
+    {
+        printf("Cleaned up child process %d\n", pid);
+    }
+    // Il ciclo termina quando wait() restituisce -1 con errno == ECHILD,
+    // indicando che non ci sono più figli da attendere.
+
+    printf("Server cleanup completed\n");
+    printf("Server closed.\n");
 }
