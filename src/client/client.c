@@ -1,8 +1,12 @@
 
 #include <stdio.h>
 #include <unistd.h>
+#include <netinet/in.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <stdbool.h>
 
-#include "client.h"
+#include "protocol.h"
 
 int main(void)
 {

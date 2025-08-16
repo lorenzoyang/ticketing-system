@@ -2,7 +2,6 @@
 #define TICKET_LIST_H
 
 #include <stdbool.h>
-#include <stdlib.h>
 
 #include "ticket.h"
 
@@ -31,16 +30,20 @@ void ticket_list_destroy(TicketList *list);
 
 bool ticket_list_insert(TicketList *list, const Ticket *ticket);
 
-bool ticket_list_remove_by_title(TicketList *list, const char *title);
+bool ticket_list_remove_by_id(TicketList *list, int ticket_id);
 
-Ticket *ticket_list_find_by_title(TicketList *list, const char *title);
+Ticket *ticket_list_find_by_id(TicketList *list, int ticket_id);
 
-void ticket_list_print(const TicketList *list);
-
-bool ticket_list_is_empty(const TicketList *list);
+bool ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
 
 size_t ticket_list_size(const TicketList *list);
 
-void ticket_list_clear(TicketList *list);
+bool ticket_list_is_empty(const TicketList *list);
+
+TicketList *ticket_list_filter_by_status(const TicketList *list, TicketStatus status);
+
+TicketList *ticket_list_filter_by_agent(const TicketList *list, const char *agent_username);
+
+TicketList *ticket_list_filter_by_creator(const TicketList *list, const char *creator_username);
 
 #endif // TICKET_LIST_H

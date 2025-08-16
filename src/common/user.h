@@ -12,7 +12,7 @@ typedef enum
 
 typedef struct
 {
-    char username[MAX_USERNAME_LENGTH];
+    char username[MAX_USERNAME_LENGTH]; // identificatore univoco dell'utente
     char password[MAX_PASSWORD_LENGTH];
     UserType type;
 } User;

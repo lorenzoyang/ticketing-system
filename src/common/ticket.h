@@ -2,6 +2,7 @@
 #define TICKET_H
 
 #include <time.h>
+#include <stdbool.h>
 
 #include "user.h"
 
@@ -24,13 +25,20 @@ typedef enum
 
 typedef struct
 {
-    // Titolo del ticket deve essere univoco che funge da identificatore
+    int id; // identificatore univoco del ticket
     char title[MAX_TITLE_LENGTH];
     char description[MAX_DESCRIPTION_LENGTH];
     time_t creation_date;
     TicketPriority priority;
     TicketStatus status;
-    User *assigned_user_agent;
+    char assigned_agent_username[MAX_USERNAME_LENGTH];
+    char creator_username[MAX_USERNAME_LENGTH];
 } Ticket;
+
+Ticket *ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator_username);
+
+void ticket_destroy(Ticket *ticket);
+
+void ticket_set_next_id(int next_id);
 
 #endif // TICKET_H

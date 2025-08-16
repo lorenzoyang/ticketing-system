@@ -1,4 +1,25 @@
-#include "server.h"
+#include <netinet/in.h>
+#include <sys/wait.h>
+#include <netinet/in.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <errno.h>
+#include <stdio.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+
+#include "protocol.h"
+
+// Funzione privata
+// Gestore del segnale SIGINT per la terminazione (Ctrl+C) del server.
+// L'obiettivo è chiudere il server in modo ordinato, evitando perdite di risorse.
+static void sigint_handler(int sig);
+
+// Funzione privata
+static void handle_client(int client_fd, struct sockaddr_in client_address);
+
+// Funzione privata
+static void cleanup_server();
 
 static int running = 1;
 static int server_fd = -1;
@@ -97,7 +118,7 @@ int main(void)
     return 0;
 }
 
-void sigint_handler(int sig)
+static void sigint_handler(int sig)
 {
     printf("\nShutting down server...\n");
     running = 0;
@@ -109,12 +130,12 @@ void sigint_handler(int sig)
     }
 }
 
-void handle_client(int client_fd, struct sockaddr_in client_address)
+static void handle_client(int client_fd, struct sockaddr_in client_address)
 {
     sleep(2); // ritarda la terminazione di ogni figlio
 }
 
-void cleanup_server()
+static void cleanup_server()
 {
     if (server_fd != -1)
     {
