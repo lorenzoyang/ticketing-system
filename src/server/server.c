@@ -12,11 +12,13 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
-    const int opt = 1; // serve come flag per attivare l'opzione del socket
+    // Impostazione dell'opzione del socket per il riutilizzo dell'indirizzo
     // SO_REUSEADDR: permette di riutilizzare l'indirizzo/porta subito dopo che il socket è stato chiuso
+    const int opt = 1; // serve come flag per attivare l'opzione del socket
     if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
     {
         perror("Socket options setup failed");
+        close(server_fd);
         exit(EXIT_FAILURE);
     }
 
@@ -28,12 +30,14 @@ int main(void)
     if (bind(server_fd, (struct sockaddr *)&server_address, sizeof(server_address)) < 0)
     {
         perror("Socket bind failed");
+        close(server_fd);
         exit(EXIT_FAILURE);
     }
 
     if (listen(server_fd, MAX_CLIENTS) < 0)
     {
         perror("Socket listen failed");
+        close(server_fd);
         exit(EXIT_FAILURE);
     }
 
@@ -51,11 +55,17 @@ int main(void)
         int client_fd = accept(server_fd, (struct sockaddr *)&client_address, &client_length);
         if (client_fd < 0)
         {
-            if (running && errno != EINTR) // Se il server è in esecuzione e l'errore non è EINTR (interruzione di sistema)
+            if (errno == EINTR)
+            {
+                // La chiamata a accept() è stata interrotta da un segnale, il ciclo verificherà la condizione 'running'
+                continue;
+            }
+            // Per altri errori, se il server non si sta arrestando, stampa un errore
+            if (running)
             {
                 perror("Accept failed");
             }
-            continue;
+            break;
         }
 
         printf("New client connected from %s:%d\n", inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
@@ -71,18 +81,24 @@ int main(void)
         if (child_pid == 0)
         {
             // Processo figlio
-            close(server_fd); // processo figlio non stabilirà nuove connessioni
+            close(server_fd); // Il figlio non ha bisogno del socket di ascolto
             // handle_client(client_fd);
+            close(client_fd);
             exit(EXIT_SUCCESS);
         }
         else
         {
             // Processo padre
-            close(client_fd); // processo padre non ha bisogno del socket di comunicazione
+            close(client_fd); // Il padre non ha bisogno del socket di comunicazione
         }
-
-        return 0;
     }
+
+    // Pulizia finale
+    if (server_fd != -1)
+    {
+        close(server_fd);
+    }
+    printf("Server closed.\n");
 
     return 0;
 }
@@ -103,8 +119,12 @@ void sigint_handler(int sig)
 {
     printf("\nShutting down server...\n");
     running = 0;
+    // Chiudi server_fd solo se valido
     if (server_fd != -1)
     {
         close(server_fd);
+        server_fd = -1; // Segnala che è chiuso
     }
+    // Reimposta il gestore per comportamento predefinito se ricevuto di nuovo
+    signal(sig, SIG_DFL);
 }

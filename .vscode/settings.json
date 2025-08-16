@@ -3,6 +3,8 @@
         "server.h": "c",
         "inet.h": "c",
         "in.h": "c",
-        "stdio.h": "c"
+        "stdio.h": "c",
+        "ticket.h": "c",
+        "stdbool.h": "c"
     }
 }

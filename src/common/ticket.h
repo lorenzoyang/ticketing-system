@@ -33,6 +33,4 @@ typedef struct
     User *assigned_user_agent;
 } Ticket;
 
-
-
 #endif // TICKET_H

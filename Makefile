@@ -47,17 +47,20 @@ $(CLIENT_TARGET): $(CLIENT_OBJS) $(COMMON_OBJS) | $(BUILD_DIR)
 $(SERVER_TARGET): $(SERVER_OBJS) $(COMMON_OBJS) | $(BUILD_DIR)
 	$(CC) $(SERVER_OBJS) $(COMMON_OBJS) -o $@
 
-# Compile client object files
+# Compile client object files with automatic dependency generation
 $(BUILD_DIR)/client/%.o: $(CLIENT_DIR)/%.c | $(BUILD_DIR)/client
-	$(CC) $(CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Compile server object files
+# Compile server object files with automatic dependency generation
 $(BUILD_DIR)/server/%.o: $(SERVER_DIR)/%.c | $(BUILD_DIR)/server
-	$(CC) $(CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Compile common object files
+# Compile common object files with automatic dependency generation
 $(BUILD_DIR)/common/%.o: $(COMMON_DIR)/%.c | $(BUILD_DIR)/common
-	$(CC) $(CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
 # Individual targets
 client: $(CLIENT_TARGET)
@@ -70,20 +73,22 @@ clean:
 # Rebuild everything
 rebuild: clean all
 
+# Force rebuild (ignores dependencies)
+force-rebuild:
+	rm -rf $(BUILD_DIR)
+	$(MAKE) all
+
 # Create build directory if it doesn't exist
-.PHONY: all client server clean rebuild
+.PHONY: all client server clean rebuild force-rebuild
 
-# Dependency tracking (optional but recommended)
--include $(CLIENT_OBJS:.o=.d)
--include $(SERVER_OBJS:.o=.d)
--include $(COMMON_OBJS:.o=.d)
-
-# Generate dependency files
-$(BUILD_DIR)/client/%.d: $(CLIENT_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -MM -MT $(BUILD_DIR)/client/$*.o $< > $@
-
-$(BUILD_DIR)/server/%.d: $(SERVER_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -MM -MT $(BUILD_DIR)/server/$*.o $< > $@
-
-$(BUILD_DIR)/common/%.d: $(COMMON_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -MM -MT $(BUILD_DIR)/common/$*.o $< > $@
+# Dependency tracking - only include when not cleaning
+ifneq ($(MAKECMDGOALS),clean)
+ifneq ($(MAKECMDGOALS),rebuild)
+ifneq ($(MAKECMDGOALS),force-rebuild)
+# Use wildcard to only include existing dependency files
+-include $(wildcard $(BUILD_DIR)/client/*.d)
+-include $(wildcard $(BUILD_DIR)/server/*.d)
+-include $(wildcard $(BUILD_DIR)/common/*.d)
+endif
+endif
+endif
