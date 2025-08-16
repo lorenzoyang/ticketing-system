@@ -23,10 +23,8 @@ Ticket *ticket_create(const char *title, const char *description, const TicketPr
         return NULL;
     }
 
-    // Auto-generate unique ID
     ticket->id = next_ticket_id++;
 
-    // Copy strings safely
     strncpy(ticket->title, title, MAX_TITLE_LENGTH - 1);
     ticket->title[MAX_TITLE_LENGTH - 1] = '\0';
 
@@ -36,11 +34,10 @@ Ticket *ticket_create(const char *title, const char *description, const TicketPr
     strncpy(ticket->creator_username, creator_username, MAX_USERNAME_LENGTH - 1);
     ticket->creator_username[MAX_USERNAME_LENGTH - 1] = '\0';
 
-    // Set default values
     ticket->creation_date = time(NULL);
     ticket->priority = priority;
     ticket->status = STATUS_OPEN;
-    ticket->assigned_agent_username[0] = '\0'; // Empty string
+    ticket->assigned_agent_username[0] = '\0';
 
     return ticket;
 }

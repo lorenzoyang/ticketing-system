@@ -1,1 +1,7 @@
 username,password,type
+john_doe,password123,CLIENT
+admin,admin_pass,AGENT
+alice_smith,mypassword,CLIENT
+bob_agent,secure123,AGENT
+charlie_user,qwerty,CLIENT
+diana_admin,strongpass,AGENT

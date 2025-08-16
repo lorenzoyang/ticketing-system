@@ -13,8 +13,8 @@ typedef struct TicketNode
 
 typedef enum
 {
-    PRIORITY_ASC = 0, // Smallest to largest (LOW -> MEDIUM -> HIGH)
-    PRIORITY_DESC = 1 // Largest to smallest (HIGH -> MEDIUM -> LOW)
+    PRIORITY_ASC = 0,
+    PRIORITY_DESC = 1
 } PrioritySortOrder;
 
 typedef struct
