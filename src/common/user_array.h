@@ -5,6 +5,14 @@
 #include <stddef.h>
 #include <stdbool.h>
 
+/**
+ * @struct UserArray
+ * @brief A resizable array container for User elements.
+ *
+ * - data: pointer to allocated array of User elements.
+ * - size: number of valid elements stored.
+ * - capacity: total allocated capacity.
+ */
 typedef struct
 {
     User *data;
@@ -12,46 +20,109 @@ typedef struct
     size_t capacity;
 } UserArray;
 
-// Initialize the dynamic array
+/**
+ * @brief Create a new empty UserArray.
+ * @return Pointer to allocated UserArray, or NULL on allocation failure.
+ */
 UserArray *user_array_create(void);
 
-// Destroy the dynamic array and free memory
+/**
+ * @brief Destroy a UserArray and free its memory.
+ * @param arr Pointer to UserArray to destroy (NULL is allowed).
+ */
 void user_array_destroy(UserArray *arr);
 
-// Add a user to the end of the array
+/**
+ * @brief Append a user to the end of the array.
+ * @param arr Target UserArray.
+ * @param user Pointer to User to copy into the array.
+ * @return true on success, false on failure (NULL args or allocation error).
+ */
 bool user_array_push(UserArray *arr, const User *user);
 
-// Remove and return the last user (returns 0 on success, -1 if empty)
+/**
+ * @brief Remove the last user from the array and optionally copy it out.
+ * @param arr Target UserArray.
+ * @param user If non-NULL, receives the popped User value.
+ * @return true on success, false if array is NULL or empty.
+ */
 bool user_array_pop(UserArray *arr, User *user);
 
-// Insert a user at a specific index
+/**
+ * @brief Insert a user at a specific index (shifts following elements).
+ * @param arr Target UserArray.
+ * @param index Insertion index (0..size).
+ * @param user User to insert.
+ * @return true on success, false on invalid args or allocation failure.
+ */
 bool user_array_insert(UserArray *arr, size_t index, const User *user);
 
-// Remove a user at a specific index
+/**
+ * @brief Remove the user at index (shifts following elements left).
+ * @param arr Target UserArray.
+ * @param index Index of element to remove (must be < size).
+ * @return true on success, false on invalid args.
+ */
 bool user_array_remove(UserArray *arr, size_t index);
 
-// Get a user at a specific index (returns NULL if index is invalid)
+/**
+ * @brief Get a pointer to the element at index.
+ * @param arr Target UserArray.
+ * @param index Index to retrieve.
+ * @return Pointer to User or NULL if arr is NULL or index out of range.
+ */
 User *user_array_get(UserArray *arr, size_t index);
 
-// Set a user at a specific index
+/**
+ * @brief Overwrite the element at index with the provided user.
+ * @param arr Target UserArray.
+ * @param index Index to set (must be < size).
+ * @param user Source User value.
+ * @return true on success, false on invalid args.
+ */
 bool user_array_set(UserArray *arr, size_t index, const User *user);
 
-// Get the current size of the array
+/**
+ * @brief Get current number of elements.
+ * @param arr Target UserArray.
+ * @return size (0 if arr is NULL).
+ */
 size_t user_array_size(const UserArray *arr);
 
-// Get the current capacity of the array
+/**
+ * @brief Get current capacity.
+ * @param arr Target UserArray.
+ * @return capacity (0 if arr is NULL).
+ */
 size_t user_array_capacity(const UserArray *arr);
 
-// Check if the array is empty
+/**
+ * @brief Check whether array is empty.
+ * @param arr Target UserArray.
+ * @return true if empty or arr is NULL.
+ */
 bool user_array_empty(const UserArray *arr);
 
-// Clear all elements from the array
+/**
+ * @brief Remove all elements (size becomes 0). Capacity not changed.
+ * @param arr Target UserArray.
+ */
 void user_array_clear(UserArray *arr);
 
-// Resize the array to a specific capacity
+/**
+ * @brief Resize internal storage to at least new_capacity.
+ * @param arr Target UserArray.
+ * @param new_capacity New capacity (must be >= current size).
+ * @return true on success, false on failure or invalid args.
+ */
 bool user_array_resize(UserArray *arr, size_t new_capacity);
 
-// Find a user by username (returns index, or -1 if not found)
+/**
+ * @brief Find a user by username.
+ * @param arr Target UserArray.
+ * @param username Null-terminated username to search for.
+ * @return Index of matching user, or -1 if not found or on invalid args.
+ */
 int user_array_find_by_username(const UserArray *arr, const char *username);
 
 #endif // USER_ARRAY_H

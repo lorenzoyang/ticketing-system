@@ -10,15 +10,13 @@
 
 #include "protocol.h"
 
-// Funzione privata
-// Gestore del segnale SIGINT per la terminazione (Ctrl+C) del server.
-// L'obiettivo è chiudere il server in modo ordinato, evitando perdite di risorse.
+/* Private: signal handler for SIGINT to stop the server gracefully. */
 static void sigint_handler(int sig);
 
-// Funzione privata
+/* Private: handle a connected client in child process. */
 static void handle_client(int client_fd, struct sockaddr_in client_address);
 
-// Funzione privata
+/* Private: cleanup server resources (close socket and reap children). */
 static void cleanup_server();
 
 static int running = 1;

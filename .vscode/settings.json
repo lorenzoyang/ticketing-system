@@ -1,18 +1,19 @@
 {
-    "files.associations": {
-        "server.h": "c",
-        "inet.h": "c",
-        "in.h": "c",
-        "stdio.h": "c",
-        "ticket.h": "c",
-        "stdbool.h": "c",
-        "unistd.h": "c",
-        "common.h": "c",
-        "user.h": "c",
-        "wait.h": "c",
-        "client.h": "c",
-        "user_array.h": "c",
-        "string.h": "c",
-        "errno.h": "c"
-    }
+  "files.associations": {
+    "server.h": "c",
+    "inet.h": "c",
+    "in.h": "c",
+    "stdio.h": "c",
+    "ticket.h": "c",
+    "stdbool.h": "c",
+    "unistd.h": "c",
+    "common.h": "c",
+    "user.h": "c",
+    "wait.h": "c",
+    "client.h": "c",
+    "user_array.h": "c",
+    "string.h": "c",
+    "errno.h": "c",
+    "cstdlib": "c"
+  }
 }

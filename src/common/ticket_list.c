@@ -2,22 +2,20 @@
 #include <stdio.h>
 #include <string.h>
 
-// Private helper function to determine insertion order
 static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, PrioritySortOrder sort_order)
 {
     if (sort_order == PRIORITY_ASC)
     {
-        // For ascending order: insert if new priority is smaller
+        // Per ordine crescente: inserisci se la nuova priorità è minore
         return new_ticket->priority < current_ticket->priority;
     }
     else
     {
-        // For descending order: insert if new priority is larger
+        // Per ordine decrescente: inserisci se la nuova priorità è maggiore
         return new_ticket->priority > current_ticket->priority;
     }
 }
 
-// Private helper function to create a new ticket node
 static TicketNode *create_ticket_node(const Ticket *ticket)
 {
     if (!ticket)
@@ -27,14 +25,13 @@ static TicketNode *create_ticket_node(const Ticket *ticket)
     if (!node)
         return NULL;
 
-    // Copy ticket data
+    // Copia i dati del ticket
     node->ticket = *ticket;
     node->next = NULL;
 
     return node;
 }
 
-// Initialize an empty ticket list
 TicketList *ticket_list_create(PrioritySortOrder sort_order)
 {
     TicketList *list = malloc(sizeof(TicketList));
@@ -48,7 +45,6 @@ TicketList *ticket_list_create(PrioritySortOrder sort_order)
     return list;
 }
 
-// Destroy the entire list and free all memory
 void ticket_list_destroy(TicketList *list)
 {
     if (!list)
@@ -65,7 +61,6 @@ void ticket_list_destroy(TicketList *list)
     free(list);
 }
 
-// Insert a ticket maintaining priority sort order
 bool ticket_list_insert(TicketList *list, const Ticket *ticket)
 {
     if (!list || !ticket)
@@ -75,7 +70,6 @@ bool ticket_list_insert(TicketList *list, const Ticket *ticket)
     if (!new_node)
         return false;
 
-    // If list is empty or new ticket should be first
     if (!list->head || should_insert_before(ticket, &list->head->ticket, list->sort_order))
     {
         new_node->next = list->head;
@@ -84,14 +78,12 @@ bool ticket_list_insert(TicketList *list, const Ticket *ticket)
         return true;
     }
 
-    // Find the correct position to insert
     TicketNode *current = list->head;
     while (current->next && !should_insert_before(ticket, &current->next->ticket, list->sort_order))
     {
         current = current->next;
     }
 
-    // Insert after current
     new_node->next = current->next;
     current->next = new_node;
     list->size++;
@@ -99,13 +91,11 @@ bool ticket_list_insert(TicketList *list, const Ticket *ticket)
     return true;
 }
 
-// Remove a ticket by ID
 bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
 {
     if (!list || !list->head)
         return false;
 
-    // If head is the ticket to remove
     if (list->head->ticket.id == ticket_id)
     {
         TicketNode *temp = list->head;
@@ -115,7 +105,6 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
         return true;
     }
 
-    // Search for the ticket to remove
     TicketNode *current = list->head;
     while (current->next && current->next->ticket.id != ticket_id)
     {
@@ -131,10 +120,9 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
         return true;
     }
 
-    return false; // Ticket not found
+    return false;
 }
 
-// Find a ticket by ID
 Ticket *ticket_list_find_by_id(TicketList *list, int ticket_id)
 {
     if (!list)
@@ -150,21 +138,18 @@ Ticket *ticket_list_find_by_id(TicketList *list, int ticket_id)
         current = current->next;
     }
 
-    return NULL; // Ticket not found
+    return NULL;
 }
 
-// Update an existing ticket (maintains sort order if priority changes)
 bool ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
 {
     if (!list || !updated_ticket)
         return false;
 
-    // Find and remove the old ticket
     Ticket *existing = ticket_list_find_by_id(list, updated_ticket->id);
     if (!existing)
         return false;
 
-    // Check if priority changed - if so, we need to remove and re-insert
     if (existing->priority != updated_ticket->priority)
     {
         ticket_list_remove_by_id(list, updated_ticket->id);
@@ -172,25 +157,21 @@ bool ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
     }
     else
     {
-        // Priority unchanged, just update in place
         *existing = *updated_ticket;
         return true;
     }
 }
 
-// Get the size of the list
 size_t ticket_list_size(const TicketList *list)
 {
     return list ? list->size : 0;
 }
 
-// Check if the list is empty
 bool ticket_list_is_empty(const TicketList *list)
 {
     return list ? (list->head == NULL) : true;
 }
 
-// Get all tickets with a specific status
 TicketList *ticket_list_filter_by_status(const TicketList *list, TicketStatus status)
 {
     if (!list)
@@ -217,7 +198,6 @@ TicketList *ticket_list_filter_by_status(const TicketList *list, TicketStatus st
     return filtered_list;
 }
 
-// Get all tickets assigned to a specific agent
 TicketList *ticket_list_filter_by_agent(const TicketList *list, const char *agent_username)
 {
     if (!list || !agent_username)
@@ -244,7 +224,6 @@ TicketList *ticket_list_filter_by_agent(const TicketList *list, const char *agen
     return filtered_list;
 }
 
-// Get all tickets created by a specific user
 TicketList *ticket_list_filter_by_creator(const TicketList *list, const char *creator_username)
 {
     if (!list || !creator_username)

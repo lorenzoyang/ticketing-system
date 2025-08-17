@@ -32,7 +32,7 @@ void user_array_destroy(UserArray *arr)
     }
 }
 
-// funzione privata
+/* Private: grow the array capacity. Returns true on success. */
 static bool user_array_grow(UserArray *arr)
 {
     size_t new_capacity = arr->capacity * GROWTH_FACTOR;
@@ -85,7 +85,6 @@ bool user_array_insert(UserArray *arr, size_t index, const User *user)
             return false;
     }
 
-    // Shift elements to the right
     for (size_t i = arr->size; i > index; i--)
     {
         arr->data[i] = arr->data[i - 1];
@@ -101,7 +100,6 @@ bool user_array_remove(UserArray *arr, size_t index)
     if (!arr || index >= arr->size)
         return false;
 
-    // Shift elements to the left
     for (size_t i = index; i < arr->size - 1; i++)
     {
         arr->data[i] = arr->data[i + 1];

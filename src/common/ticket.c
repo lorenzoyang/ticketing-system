@@ -1,6 +1,6 @@
 #include "ticket.h"
 
-// variabile privata
+/* Private: next ticket id counter (starts at 1) */
 static int next_ticket_id = 1;
 
 Ticket *ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator_username)
