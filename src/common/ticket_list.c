@@ -59,7 +59,7 @@ void ticket_list_destroy(const TicketList *list)
         current = next;
     }
 
-    free(list);
+    free((void *)list);
 }
 
 bool ticket_list_insert(TicketList *list, const Ticket *ticket)

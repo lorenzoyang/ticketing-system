@@ -28,7 +28,7 @@ void user_array_destroy(const UserArray *arr)
     if (arr)
     {
         free(arr->data);
-        free(arr);
+        free((void *)arr);
     }
 }
 

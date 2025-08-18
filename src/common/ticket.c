@@ -49,7 +49,7 @@ void ticket_destroy(const Ticket *ticket)
 {
     if (ticket)
     {
-        free(ticket);
+        free((void *)ticket);
     }
 }
 
