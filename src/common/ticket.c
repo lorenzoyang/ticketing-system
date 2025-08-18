@@ -45,7 +45,7 @@ Ticket *ticket_create(const char *title, const char *description, const TicketPr
     return ticket;
 }
 
-void ticket_destroy(Ticket *ticket)
+void ticket_destroy(const Ticket *ticket)
 {
     if (ticket)
     {
@@ -77,7 +77,7 @@ bool ticket_set_description(Ticket *ticket, const char *description)
     return true;
 }
 
-bool ticket_set_priority(Ticket *ticket, TicketPriority priority)
+bool ticket_set_priority(Ticket *ticket, const TicketPriority priority)
 {
     if (!ticket || priority < PRIORITY_LOW || priority > PRIORITY_HIGH)
     {
@@ -88,7 +88,7 @@ bool ticket_set_priority(Ticket *ticket, TicketPriority priority)
     return true;
 }
 
-bool ticket_set_status(Ticket *ticket, TicketStatus status)
+bool ticket_set_status(Ticket *ticket, const TicketStatus status)
 {
     if (!ticket || status < STATUS_OPEN || status > STATUS_CLOSED)
     {
@@ -122,7 +122,7 @@ bool ticket_unassign_agent(Ticket *ticket)
     return true;
 }
 
-void ticket_set_next_id(int next_id)
+void ticket_set_next_id(const int next_id)
 {
     if (next_id > 0)
     {

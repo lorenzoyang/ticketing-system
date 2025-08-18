@@ -71,12 +71,12 @@ Ticket *ticket_create(const char *title, const char *description, const TicketPr
  * @brief Free a ticket allocated by ticket_create.
  * @param ticket Pointer returned by ticket_create (NULL allowed).
  */
-void ticket_destroy(Ticket *ticket);
+void ticket_destroy(const Ticket *ticket);
 
 /**
  * @brief Set the next ticket id to be used by ticket_create.
  * @param next_id Next ID value (must be > 0).
  */
-void ticket_set_next_id(int next_id);
+void ticket_set_next_id(const int next_id);
 
 #endif // TICKET_H

@@ -3,7 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, PrioritySortOrder sort_order)
+static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, const PrioritySortOrder sort_order)
 {
     if (sort_order == PRIORITY_ASC)
     {
@@ -33,7 +33,7 @@ static TicketNode *create_ticket_node(const Ticket *ticket)
     return node;
 }
 
-TicketList *ticket_list_create(PrioritySortOrder sort_order)
+TicketList *ticket_list_create(const PrioritySortOrder sort_order)
 {
     TicketList *list = malloc(sizeof(TicketList));
     if (!list)
@@ -46,7 +46,7 @@ TicketList *ticket_list_create(PrioritySortOrder sort_order)
     return list;
 }
 
-void ticket_list_destroy(TicketList *list)
+void ticket_list_destroy(const TicketList *list)
 {
     if (!list)
         return;
@@ -124,7 +124,7 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
     return false;
 }
 
-Ticket *ticket_list_find_by_id(TicketList *list, int ticket_id)
+Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id)
 {
     if (!list)
         return NULL;
@@ -173,7 +173,7 @@ bool ticket_list_is_empty(const TicketList *list)
     return list ? (list->head == NULL) : true;
 }
 
-TicketList *ticket_list_filter_by_status(const TicketList *list, TicketStatus status)
+TicketList *ticket_list_filter_by_status(const TicketList *list, const TicketStatus status)
 {
     if (!list)
         return NULL;

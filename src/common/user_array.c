@@ -23,7 +23,7 @@ UserArray *user_array_create(void)
     return arr;
 }
 
-void user_array_destroy(UserArray *arr)
+void user_array_destroy(const UserArray *arr)
 {
     if (arr)
     {
@@ -74,7 +74,7 @@ bool user_array_pop(UserArray *arr, User *user)
     return true;
 }
 
-bool user_array_insert(UserArray *arr, size_t index, const User *user)
+bool user_array_insert(UserArray *arr, const size_t index, const User *user)
 {
     if (!arr || !user || index > arr->size)
         return false;
@@ -95,7 +95,7 @@ bool user_array_insert(UserArray *arr, size_t index, const User *user)
     return true;
 }
 
-bool user_array_remove(UserArray *arr, size_t index)
+bool user_array_remove(UserArray *arr, const size_t index)
 {
     if (!arr || index >= arr->size)
         return false;
@@ -109,14 +109,14 @@ bool user_array_remove(UserArray *arr, size_t index)
     return true;
 }
 
-User *user_array_get(UserArray *arr, size_t index)
+User *user_array_get(const UserArray *arr, const size_t index)
 {
     if (!arr || index >= arr->size)
         return NULL;
     return &arr->data[index];
 }
 
-bool user_array_set(UserArray *arr, size_t index, const User *user)
+bool user_array_set(UserArray *arr, const size_t index, const User *user)
 {
     if (!arr || !user || index >= arr->size)
         return false;
@@ -147,7 +147,7 @@ void user_array_clear(UserArray *arr)
     }
 }
 
-bool user_array_resize(UserArray *arr, size_t new_capacity)
+bool user_array_resize(UserArray *arr, const size_t new_capacity)
 {
     if (!arr || new_capacity < arr->size)
         return false;

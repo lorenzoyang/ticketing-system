@@ -30,7 +30,7 @@ UserArray *user_array_create(void);
  * @brief Destroy a UserArray and free its memory.
  * @param arr Pointer to UserArray to destroy (NULL is allowed).
  */
-void user_array_destroy(UserArray *arr);
+void user_array_destroy(const UserArray *arr);
 
 /**
  * @brief Append a user to the end of the array.
@@ -55,7 +55,7 @@ bool user_array_pop(UserArray *arr, User *user);
  * @param user User to insert.
  * @return true on success, false on invalid args or allocation failure.
  */
-bool user_array_insert(UserArray *arr, size_t index, const User *user);
+bool user_array_insert(UserArray *arr, const size_t index, const User *user);
 
 /**
  * @brief Remove the user at index (shifts following elements left).
@@ -63,7 +63,7 @@ bool user_array_insert(UserArray *arr, size_t index, const User *user);
  * @param index Index of element to remove (must be < size).
  * @return true on success, false on invalid args.
  */
-bool user_array_remove(UserArray *arr, size_t index);
+bool user_array_remove(UserArray *arr, const size_t index);
 
 /**
  * @brief Get a pointer to the element at index.
@@ -71,7 +71,7 @@ bool user_array_remove(UserArray *arr, size_t index);
  * @param index Index to retrieve.
  * @return Pointer to User or NULL if arr is NULL or index out of range.
  */
-User *user_array_get(UserArray *arr, size_t index);
+User *user_array_get(const UserArray *arr, const size_t index);
 
 /**
  * @brief Overwrite the element at index with the provided user.
@@ -80,7 +80,7 @@ User *user_array_get(UserArray *arr, size_t index);
  * @param user Source User value.
  * @return true on success, false on invalid args.
  */
-bool user_array_set(UserArray *arr, size_t index, const User *user);
+bool user_array_set(UserArray *arr, const size_t index, const User *user);
 
 /**
  * @brief Get current number of elements.
@@ -115,7 +115,7 @@ void user_array_clear(UserArray *arr);
  * @param new_capacity New capacity (must be >= current size).
  * @return true on success, false on failure or invalid args.
  */
-bool user_array_resize(UserArray *arr, size_t new_capacity);
+bool user_array_resize(UserArray *arr, const size_t new_capacity);
 
 /**
  * @brief Find a user by username.

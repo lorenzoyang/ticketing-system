@@ -56,13 +56,13 @@ typedef struct
  * @param sort_order Order for priority sorting (PRIORITY_ASC or PRIORITY_DESC).
  * @return Allocated TicketList or NULL on failure.
  */
-TicketList *ticket_list_create(PrioritySortOrder sort_order);
+TicketList *ticket_list_create(const PrioritySortOrder sort_order);
 
 /**
  * @brief Destroy a TicketList and free all nodes.
  * @param list List to destroy (NULL allowed).
  */
-void ticket_list_destroy(TicketList *list);
+void ticket_list_destroy(const TicketList *list);
 
 /**
  * @brief Insert a ticket into the list, preserving priority order.
@@ -88,7 +88,7 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id);
  *
  * Note: the returned pointer is valid until the ticket is removed or the list is destroyed.
  */
-Ticket *ticket_list_find_by_id(TicketList *list, int ticket_id);
+Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id);
 
 /**
  * @brief Update an existing ticket in the list. If priority changed, the ticket
@@ -113,7 +113,7 @@ bool ticket_list_is_empty(const TicketList *list);
  * @brief Create a new list with tickets filtered by status.
  * @return New TicketList containing copies of matching tickets, or NULL on error.
  */
-TicketList *ticket_list_filter_by_status(const TicketList *list, TicketStatus status);
+TicketList *ticket_list_filter_by_status(const TicketList *list, const TicketStatus status);
 
 /**
  * @brief Create a new list with tickets assigned to agent_username.
