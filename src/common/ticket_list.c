@@ -1,7 +1,9 @@
-#include "ticket_list.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+
+#include "ticket_list.h"
+#include "result.h"
 
 static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, const PrioritySortOrder sort_order)
 {
@@ -15,22 +17,6 @@ static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *
         // Per ordine decrescente: inserisci se la nuova priorità è maggiore
         return new_ticket->priority > current_ticket->priority;
     }
-}
-
-static TicketNode *create_ticket_node(const Ticket *ticket)
-{
-    if (!ticket)
-        return NULL;
-
-    TicketNode *node = malloc(sizeof(TicketNode));
-    if (!node)
-        return NULL;
-
-    // Copia i dati del ticket
-    node->ticket = *ticket;
-    node->next = NULL;
-
-    return node;
 }
 
 TicketList *ticket_list_create(const PrioritySortOrder sort_order)
@@ -67,9 +53,11 @@ bool ticket_list_insert(TicketList *list, const Ticket *ticket)
     if (!list || !ticket)
         return false;
 
-    TicketNode *new_node = create_ticket_node(ticket);
+    TicketNode *new_node = malloc(sizeof(TicketNode));
     if (!new_node)
         return false;
+    new_node->ticket = *ticket;
+    new_node->next = NULL;
 
     if (!list->head || should_insert_before(ticket, &list->head->ticket, list->sort_order))
     {

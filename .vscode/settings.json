@@ -14,6 +14,8 @@
     "user_array.h": "c",
     "string.h": "c",
     "errno.h": "c",
-    "cstdlib": "c"
+    "cstdlib": "c",
+    "ticket_list.h": "c",
+    "result.h": "c"
   }
 }
