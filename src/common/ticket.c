@@ -1,3 +1,6 @@
+#include <string.h>
+#include <stdlib.h>
+
 #include "ticket.h"
 
 /* Private: next ticket id counter (starts at 1) */

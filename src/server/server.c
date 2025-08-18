@@ -118,7 +118,7 @@ int main(void)
 
 static void sigint_handler(int sig)
 {
-    printf("\nShutting down server...\n");
+    printf("\nReceived signal %d, shutting down server...\n", sig);
     running = 0;
     // Chiudi server_fd solo se valido
     if (server_fd != -1)

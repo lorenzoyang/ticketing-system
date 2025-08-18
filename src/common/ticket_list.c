@@ -1,6 +1,7 @@
 #include "ticket_list.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, PrioritySortOrder sort_order)
 {
