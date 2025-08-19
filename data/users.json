@@ -10,4 +10,16 @@
 		"username":	"username3",
 		"password":	"password3",
 		"type":	2
+	}, {
+		"username":	"username4",
+		"password":	"password4",
+		"type":	2
+	}, {
+		"username":	"username5",
+		"password":	"password5",
+		"type":	1
+	}, {
+		"username":	"username6",
+		"password":	"password6",
+		"type":	1
 	}]
