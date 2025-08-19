@@ -1,15 +1,18 @@
 #ifndef USER_H
 #define USER_H
 
+#include "result.h"
+
 #define MAX_USERNAME_LENGTH 64
 #define MAX_PASSWORD_LENGTH 32
 
 /**
  * @enum UserType
- * @brief Role of the user in the ticketing system.
+ * @brief Ruolo dell'utente nel sistema di ticket.
  *
- * USER_CLIENT: standard client who can create and view tickets.
- * USER_AGENT: authorized support agent who can modify and assign tickets.
+ * Valori:
+ *  - USER_CLIENT: utente cliente (può creare e visualizzare ticket).
+ *  - USER_AGENT: agente di supporto (può modificare, assegnare e gestire i ticket).
  */
 typedef enum
 {
@@ -19,12 +22,17 @@ typedef enum
 
 /**
  * @struct User
- * @brief Represents a user account.
+ * @brief Rappresenta un account utente.
  *
- * Fields:
- *  - username: null-terminated username (unique identifier).
- *  - password: null-terminated password.
- *  - type: role of the user (client or agent).
+ * Dettagli dei campi:
+ *  - username: stringa terminata da '\0', identificatore univoco dell'utente.
+ *    La lunghezza utile massima è MAX_USERNAME_LENGTH - 1.
+ *  - password: stringa terminata da '\0'. La lunghezza utile massima è
+ *    MAX_PASSWORD_LENGTH - 1.
+ *  - type: ruolo dell'utente (tipo @ref UserType).
+ *
+ * Nota: i buffer sono statici: assicurarsi di non superare i limiti definiti
+ * da MAX_USERNAME_LENGTH / MAX_PASSWORD_LENGTH quando si scrivono le stringhe.
  */
 typedef struct
 {
@@ -32,5 +40,18 @@ typedef struct
     char password[MAX_PASSWORD_LENGTH];
     UserType type;
 } User;
+
+/**
+ * @typedef UserPtr
+ * @brief Puntatore a User.
+ *
+ * Usato insieme al macro {@code DEFINE_RESULT_TYPE} per generare il tipo
+ * risultato RUserPtr (presente in `result.h`).
+ */
+typedef User *UserPtr;
+/**
+ * @brief Tipo risultato per operazioni che restituiscono un UserPtr.
+ */
+DEFINE_RESULT_TYPE(UserPtr)
 
 #endif // USER_H

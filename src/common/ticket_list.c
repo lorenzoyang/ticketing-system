@@ -3,8 +3,8 @@
 #include <stdlib.h>
 
 #include "ticket_list.h"
-#include "result.h"
 
+// funzione privata (static) di supporto per determinare se un nuovo ticket deve essere inserito prima di un ticket esistente
 static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, const PrioritySortOrder sort_order)
 {
     if (sort_order == PRIORITY_ASC)
@@ -19,17 +19,17 @@ static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *
     }
 }
 
-TicketList *ticket_list_create(const PrioritySortOrder sort_order)
+RTicketListPtr ticket_list_create(const PrioritySortOrder sort_order)
 {
     TicketList *list = malloc(sizeof(TicketList));
     if (!list)
-        return NULL;
+        return RTicketListPtr_err("Failed to allocate memory for ticket list");
 
     list->head = NULL;
     list->sort_order = sort_order;
     list->size = 0;
 
-    return list;
+    return RTicketListPtr_ok(list);
 }
 
 void ticket_list_destroy(const TicketList *list)
@@ -48,14 +48,14 @@ void ticket_list_destroy(const TicketList *list)
     free((void *)list);
 }
 
-bool ticket_list_insert(TicketList *list, const Ticket *ticket)
+RVoid ticket_list_insert(TicketList *list, const Ticket *ticket)
 {
     if (!list || !ticket)
-        return false;
+        return RVoid_err("Invalid argument: list or ticket is NULL");
 
     TicketNode *new_node = malloc(sizeof(TicketNode));
     if (!new_node)
-        return false;
+        return RVoid_err("Failed to allocate memory for new ticket node");
     new_node->ticket = *ticket;
     new_node->next = NULL;
 
@@ -64,7 +64,7 @@ bool ticket_list_insert(TicketList *list, const Ticket *ticket)
         new_node->next = list->head;
         list->head = new_node;
         list->size++;
-        return true;
+        return RVoid_ok();
     }
 
     TicketNode *current = list->head;
@@ -77,13 +77,13 @@ bool ticket_list_insert(TicketList *list, const Ticket *ticket)
     current->next = new_node;
     list->size++;
 
-    return true;
+    return RVoid_ok();
 }
 
-bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
+RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id)
 {
     if (!list || !list->head)
-        return false;
+        return RVoid_err("Invalid argument: list or head is NULL");
 
     if (list->head->ticket.id == ticket_id)
     {
@@ -91,7 +91,7 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
         list->head = list->head->next;
         free(temp);
         list->size--;
-        return true;
+        return RVoid_ok();
     }
 
     TicketNode *current = list->head;
@@ -106,10 +106,10 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id)
         current->next = temp->next;
         free(temp);
         list->size--;
-        return true;
+        return RVoid_ok();
     }
 
-    return false;
+    return RVoid_err("Ticket with the given ID does not exist");
 }
 
 Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id)
@@ -130,14 +130,14 @@ Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id)
     return NULL;
 }
 
-bool ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
+RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
 {
     if (!list || !updated_ticket)
-        return false;
+        return RVoid_err("Invalid argument: list or updated_ticket is NULL");
 
     Ticket *existing = ticket_list_find_by_id(list, updated_ticket->id);
     if (!existing)
-        return false;
+        return RVoid_err("Ticket with the given ID does not exist");
 
     if (existing->priority != updated_ticket->priority)
     {
@@ -147,7 +147,7 @@ bool ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
     else
     {
         *existing = *updated_ticket;
-        return true;
+        return RVoid_ok();
     }
 }
 
@@ -159,82 +159,4 @@ size_t ticket_list_size(const TicketList *list)
 bool ticket_list_is_empty(const TicketList *list)
 {
     return list ? (list->head == NULL) : true;
-}
-
-TicketList *ticket_list_filter_by_status(const TicketList *list, const TicketStatus status)
-{
-    if (!list)
-        return NULL;
-
-    TicketList *filtered_list = ticket_list_create(list->sort_order);
-    if (!filtered_list)
-        return NULL;
-
-    TicketNode *current = list->head;
-    while (current)
-    {
-        if (current->ticket.status == status)
-        {
-            if (!ticket_list_insert(filtered_list, &current->ticket))
-            {
-                ticket_list_destroy(filtered_list);
-                return NULL;
-            }
-        }
-        current = current->next;
-    }
-
-    return filtered_list;
-}
-
-TicketList *ticket_list_filter_by_agent(const TicketList *list, const char *agent_username)
-{
-    if (!list || !agent_username)
-        return NULL;
-
-    TicketList *filtered_list = ticket_list_create(list->sort_order);
-    if (!filtered_list)
-        return NULL;
-
-    TicketNode *current = list->head;
-    while (current)
-    {
-        if (strcmp(current->ticket.assigned_agent_username, agent_username) == 0)
-        {
-            if (!ticket_list_insert(filtered_list, &current->ticket))
-            {
-                ticket_list_destroy(filtered_list);
-                return NULL;
-            }
-        }
-        current = current->next;
-    }
-
-    return filtered_list;
-}
-
-TicketList *ticket_list_filter_by_creator(const TicketList *list, const char *creator_username)
-{
-    if (!list || !creator_username)
-        return NULL;
-
-    TicketList *filtered_list = ticket_list_create(list->sort_order);
-    if (!filtered_list)
-        return NULL;
-
-    TicketNode *current = list->head;
-    while (current)
-    {
-        if (strcmp(current->ticket.creator_username, creator_username) == 0)
-        {
-            if (!ticket_list_insert(filtered_list, &current->ticket))
-            {
-                ticket_list_destroy(filtered_list);
-                return NULL;
-            }
-        }
-        current = current->next;
-    }
-
-    return filtered_list;
 }

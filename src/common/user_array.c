@@ -5,22 +5,22 @@
 #define INITIAL_CAPACITY 8
 #define GROWTH_FACTOR 2
 
-UserArray *user_array_create(void)
+RUserArrayPtr user_array_create(void)
 {
     UserArray *arr = malloc(sizeof(UserArray));
     if (!arr)
-        return NULL;
+        return RUserArrayPtr_err("Failed to allocate memory for UserArray");
 
     arr->data = malloc(INITIAL_CAPACITY * sizeof(User));
     if (!arr->data)
     {
         free(arr);
-        return NULL;
+        return RUserArrayPtr_err("Failed to allocate memory for User data array");
     }
 
     arr->size = 0;
     arr->capacity = INITIAL_CAPACITY;
-    return arr;
+    return RUserArrayPtr_ok(arr);
 }
 
 void user_array_destroy(const UserArray *arr)
@@ -32,57 +32,61 @@ void user_array_destroy(const UserArray *arr)
     }
 }
 
-/* Private: grow the array capacity. Returns true on success. */
-static bool user_array_grow(UserArray *arr)
+// funzione privata (static) per aumentare la capacità dell'array
+static RVoid user_array_grow(UserArray *arr)
 {
     size_t new_capacity = arr->capacity * GROWTH_FACTOR;
     User *new_data = realloc(arr->data, new_capacity * sizeof(User));
     if (!new_data)
-        return false;
+        return RVoid_err("Failed to allocate memory for UserArray growth");
 
     arr->data = new_data;
     arr->capacity = new_capacity;
-    return true;
+    return RVoid_ok();
 }
 
-bool user_array_push(UserArray *arr, const User *user)
+RVoid user_array_push(UserArray *arr, const User *user)
 {
     if (!arr || !user)
-        return false;
+        return RVoid_err("Invalid arguments: arr or user is NULL");
 
     if (arr->size >= arr->capacity)
     {
-        if (!user_array_grow(arr))
-            return false;
+        RVoid result = user_array_grow(arr);
+        if (RVoid_is_err(result))
+            return result;
     }
 
     arr->data[arr->size] = *user;
     arr->size++;
-    return true;
+    return RVoid_ok();
 }
 
-bool user_array_pop(UserArray *arr, User *user)
+RVoid user_array_pop(UserArray *arr, User *user)
 {
     if (!arr || arr->size == 0)
-        return false;
+        return RVoid_err("Invalid arguments: arr is NULL or empty");
 
     if (user)
     {
         *user = arr->data[arr->size - 1];
     }
     arr->size--;
-    return true;
+    return RVoid_ok();
 }
 
-bool user_array_insert(UserArray *arr, const size_t index, const User *user)
+RVoid user_array_insert(UserArray *arr, const size_t index, const User *user)
 {
-    if (!arr || !user || index > arr->size)
-        return false;
+    if (!arr || !user)
+        return RVoid_err("Invalid arguments: arr or user is NULL");
+    if (index > arr->size)
+        return RVoid_err("Invalid arguments: index is out of range");
 
     if (arr->size >= arr->capacity)
     {
-        if (!user_array_grow(arr))
-            return false;
+        RVoid result = user_array_grow(arr);
+        if (RVoid_is_err(result))
+            return result;
     }
 
     for (size_t i = arr->size; i > index; i--)
@@ -92,13 +96,15 @@ bool user_array_insert(UserArray *arr, const size_t index, const User *user)
 
     arr->data[index] = *user;
     arr->size++;
-    return true;
+    return RVoid_ok();
 }
 
-bool user_array_remove(UserArray *arr, const size_t index)
+RVoid user_array_remove(UserArray *arr, const size_t index)
 {
-    if (!arr || index >= arr->size)
-        return false;
+    if (!arr)
+        return RVoid_err("Invalid arguments: arr is NULL");
+    if (index >= arr->size)
+        return RVoid_err("Invalid arguments: index is out of range");
 
     for (size_t i = index; i < arr->size - 1; i++)
     {
@@ -106,22 +112,26 @@ bool user_array_remove(UserArray *arr, const size_t index)
     }
 
     arr->size--;
-    return true;
+    return RVoid_ok();
 }
 
-User *user_array_get(const UserArray *arr, const size_t index)
+RUserPtr user_array_get(const UserArray *arr, const size_t index)
 {
-    if (!arr || index >= arr->size)
-        return NULL;
-    return &arr->data[index];
+    if (!arr)
+        return RUserPtr_err("Invalid arguments: arr is NULL");
+    if (index >= arr->size)
+        return RUserPtr_err("Invalid arguments: index is out of range");
+    return RUserPtr_ok(&arr->data[index]);
 }
 
-bool user_array_set(UserArray *arr, const size_t index, const User *user)
+RVoid user_array_set(UserArray *arr, const size_t index, const User *user)
 {
-    if (!arr || !user || index >= arr->size)
-        return false;
+    if (!arr || !user)
+        return RVoid_err("Invalid arguments: arr or user is NULL");
+    if (index >= arr->size)
+        return RVoid_err("Invalid arguments: index is out of range");
     arr->data[index] = *user;
-    return true;
+    return RVoid_ok();
 }
 
 size_t user_array_size(const UserArray *arr)
@@ -147,31 +157,18 @@ void user_array_clear(UserArray *arr)
     }
 }
 
-bool user_array_resize(UserArray *arr, const size_t new_capacity)
+RVoid user_array_resize(UserArray *arr, const size_t new_capacity)
 {
-    if (!arr || new_capacity < arr->size)
-        return false;
+    if (!arr)
+        return RVoid_err("Invalid arguments: arr is NULL");
+    if (new_capacity < arr->size)
+        return RVoid_err("Invalid arguments: new_capacity is less than current size");
 
     User *new_data = realloc(arr->data, new_capacity * sizeof(User));
     if (!new_data)
-        return false;
+        return RVoid_err("Failed to allocate memory for UserArray resize");
 
     arr->data = new_data;
     arr->capacity = new_capacity;
-    return true;
-}
-
-int user_array_find_by_username(const UserArray *arr, const char *username)
-{
-    if (!arr || !username)
-        return -1;
-
-    for (size_t i = 0; i < arr->size; i++)
-    {
-        if (strcmp(arr->data[i].username, username) == 0)
-        {
-            return (int)i;
-        }
-    }
-    return -1;
+    return RVoid_ok();
 }

@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include "ticket.h"
+#include "result.h"
 
 /**
  * @struct TicketNode
@@ -52,11 +53,19 @@ typedef struct
 } TicketList;
 
 /**
- * @brief Create a ticket list with given priority sort order.
- * @param sort_order Order for priority sorting (PRIORITY_ASC or PRIORITY_DESC).
- * @return Allocated TicketList or NULL on failure.
+ * @typedef TicketListPtr
+ * @brief Puntatore a TicketList.
+ *
+ * Usato insieme al macro {@code DEFINE_RESULT_TYPE} per generare il tipo
+ * risultato RTicketListPtr (presente in `result.h`).
  */
-TicketList *ticket_list_create(const PrioritySortOrder sort_order);
+typedef TicketList *TicketListPtr;
+/**
+ * @brief Tipo risultato per operazioni che restituiscono un TicketListPtr.
+ */
+DEFINE_RESULT_TYPE(TicketListPtr)
+
+RTicketListPtr ticket_list_create(const PrioritySortOrder sort_order);
 
 /**
  * @brief Destroy a TicketList and free all nodes.
@@ -64,21 +73,9 @@ TicketList *ticket_list_create(const PrioritySortOrder sort_order);
  */
 void ticket_list_destroy(const TicketList *list);
 
-/**
- * @brief Insert a ticket into the list, preserving priority order.
- * @param list Target list.
- * @param ticket Ticket to insert (copied into a new node).
- * @return true on success, false on invalid args or allocation failure.
- */
-bool ticket_list_insert(TicketList *list, const Ticket *ticket);
+RVoid ticket_list_insert(TicketList *list, const Ticket *ticket);
 
-/**
- * @brief Remove a ticket with the given id from the list.
- * @param list Target list.
- * @param ticket_id ID of ticket to remove.
- * @return true if removed, false if not found or invalid args.
- */
-bool ticket_list_remove_by_id(TicketList *list, int ticket_id);
+RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
 
 /**
  * @brief Find a ticket by id.
@@ -90,14 +87,7 @@ bool ticket_list_remove_by_id(TicketList *list, int ticket_id);
  */
 Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id);
 
-/**
- * @brief Update an existing ticket in the list. If priority changed, the ticket
- *        is reinserted to maintain ordering.
- * @param list Target list.
- * @param updated_ticket Ticket containing updated fields (must have valid id).
- * @return true on success, false if ticket not found or invalid args.
- */
-bool ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
+RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
 
 /**
  * @brief Number of tickets in the list.
@@ -108,21 +98,5 @@ size_t ticket_list_size(const TicketList *list);
  * @brief Check whether the list is empty.
  */
 bool ticket_list_is_empty(const TicketList *list);
-
-/**
- * @brief Create a new list with tickets filtered by status.
- * @return New TicketList containing copies of matching tickets, or NULL on error.
- */
-TicketList *ticket_list_filter_by_status(const TicketList *list, const TicketStatus status);
-
-/**
- * @brief Create a new list with tickets assigned to agent_username.
- */
-TicketList *ticket_list_filter_by_agent(const TicketList *list, const char *agent_username);
-
-/**
- * @brief Create a new list with tickets created by creator_username.
- */
-TicketList *ticket_list_filter_by_creator(const TicketList *list, const char *creator_username);
 
 #endif // TICKET_LIST_H

@@ -5,24 +5,29 @@
 #include <stdbool.h>
 
 #include "user.h"
+#include "result.h"
 
 #define MAX_TITLE_LENGTH 100
 #define MAX_DESCRIPTION_LENGTH 256
 
 /**
  * @enum TicketStatus
- * @brief Lifecycle status of a ticket.
+ * @brief Stato di avanzamento del ticket.
+ *
+ * Rappresenta le possibili fasi del ciclo di vita di un ticket.
  */
 typedef enum
 {
-    STATUS_OPEN = 1,
-    STATUS_IN_PROGRESS,
-    STATUS_CLOSED
+    STATUS_OPEN = 1,    // Ticket appena aperto, non ancora preso in carico
+    STATUS_IN_PROGRESS, // Ticket in lavorazione da parte di un agente
+    STATUS_CLOSED       // Ticket risolto o chiuso
 } TicketStatus;
 
 /**
  * @enum TicketPriority
- * @brief Priority levels for a ticket.
+ * @brief Livello di priorità del ticket.
+ *
+ * Valori numerici crescenti indicano priorità maggiore.
  */
 typedef enum
 {
@@ -33,21 +38,15 @@ typedef enum
 
 /**
  * @struct Ticket
- * @brief Represents a single support ticket.
+ * @brief Struttura che rappresenta un ticket.
  *
- * Fields:
- *  - id: unique identifier assigned by ticket_create / ticket_set_next_id.
- *  - title: short title describing the issue.
- *  - description: detailed description of the issue.
- *  - creation_date: time_t when the ticket was created.
- *  - priority: priority level.
- *  - status: current status.
- *  - assigned_agent_username: username of assigned agent (empty string if none).
- *  - creator_username: username of the user who created the ticket.
+ * Contiene le informazioni principali associate a un ticket:
+ * identificatore univoco, titolo, descrizione, data di creazione,
+ * priorità, stato, utente creatore e agente assegnato.
  */
 typedef struct
 {
-    int id;
+    int id; // Identificatore univoco del ticket (generato automaticamente)
     char title[MAX_TITLE_LENGTH];
     char description[MAX_DESCRIPTION_LENGTH];
     time_t creation_date;
@@ -58,24 +57,50 @@ typedef struct
 } Ticket;
 
 /**
- * @brief Create a new ticket.
- * @param title Null-terminated title (must be shorter than MAX_TITLE_LENGTH).
- * @param description Null-terminated description (must be shorter than MAX_DESCRIPTION_LENGTH).
- * @param priority Priority for the ticket.
- * @param creator_username Username of the creator (must be shorter than MAX_USERNAME_LENGTH).
- * @return Pointer to an allocated Ticket on success, or NULL on invalid args or allocation failure.
+ * @typedef TicketPtr
+ * @brief Puntatore a Ticket.
+ *
+ * Usato insieme al macro {@code DEFINE_RESULT_TYPE} per generare il tipo
+ * risultato RTicketPtr (presente in `result.h`).
  */
-Ticket *ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator_username);
+typedef Ticket *TicketPtr;
+/**
+ * @brief Tipo risultato per operazioni che restituiscono un TicketPtr.
+ */
+DEFINE_RESULT_TYPE(TicketPtr)
 
 /**
- * @brief Free a ticket allocated by ticket_create.
- * @param ticket Pointer returned by ticket_create (NULL allowed).
+ * @brief Crea un nuovo ticket.
+ *
+ * Alloca dinamicamente un oggetto {@link Ticket}, lo inizializza e ne assegna
+ * un identificatore univoco incrementale.
+ *
+ * @param title Titolo del ticket (stringa C, non NULL).
+ * @param description Descrizione del ticket (stringa C, non NULL).
+ * @param priority Priorità del ticket.
+ * @param creator_username Username del creatore (non NULL).
+ * @return RTicketPtr risultato: in caso di successo contiene il puntatore al
+ *         nuovo Ticket; in caso di errore contiene una stringa descrittiva.
+ */
+RTicketPtr ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator_username);
+
+/**
+ * @brief Distrugge un ticket precedentemente creato.
+ *
+ * Libera la memoria associata al ticket. L'oggetto passato non deve più
+ * essere utilizzato dopo la chiamata.
+ *
+ * @param ticket Puntatore al Ticket da rilasciare (può essere NULL).
  */
 void ticket_destroy(const Ticket *ticket);
 
 /**
- * @brief Set the next ticket id to be used by ticket_create.
- * @param next_id Next ID value (must be > 0).
+ * @brief Imposta il prossimo ID assegnabile ai ticket.
+ *
+ * Utile per caricare dati persistenti ed evitare collisioni di ID.
+ * Se @p next_id <= 0 la chiamata viene ignorata.
+ *
+ * @param next_id Nuovo valore del prossimo ID (deve essere > 0 per avere effetto).
  */
 void ticket_set_next_id(const int next_id);
 
