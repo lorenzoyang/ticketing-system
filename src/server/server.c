@@ -11,8 +11,8 @@
 #include "protocol.h"
 #include "user_array.h"
 
-// bool save_user_array_to_file(const UserArray *arr, const char *filepath);
-// UserArray *load_user_array_from_file(const char *filepath);
+RVoid save_user_array_to_file(const UserArray *users, const char *filename);
+RUserArrayPtr load_user_array_from_file(const char *filename);
 
 /* Private: signal handler for SIGINT to stop the server gracefully. */
 static void sigint_handler(int sig);
@@ -28,26 +28,32 @@ static int server_fd = -1;
 
 int main(void)
 {
-    // UserArray *users = user_array_create();
-    // User user1 = {
-    //     .username = "username1",
-    //     .password = "password1",
-    //     .type = USER_CLIENT};
-    // User user2 = {
-    //     .username = "username2",
-    //     .password = "password2",
-    //     .type = USER_CLIENT};
-    // User user3 = {
-    //     .username = "username3",
-    //     .password = "password3",
-    //     .type = USER_AGENT};
-    // user_array_push(users, &user1);
-    // user_array_push(users, &user2);
-    // user_array_push(users, &user3);
-    // if (!save_user_array_to_file(users, "users.json"))
-    // {
-    //     fprintf(stderr, "Failed to save user data to file\n");
-    // }
+    RUserArrayPtr result_users = user_array_create();
+    if (RUserArrayPtr_is_err(result_users))
+    {
+        fprintf(stderr, "Failed to create user array: %s\n", result_users.err_msg);
+        return 1;
+    }
+    UserArrayPtr users = result_users.value;
+    User user1 = {
+        .username = "username1",
+        .password = "password1",
+        .type = USER_CLIENT};
+    User user2 = {
+        .username = "username2",
+        .password = "password2",
+        .type = USER_CLIENT};
+    User user3 = {
+        .username = "username3",
+        .password = "password3",
+        .type = USER_AGENT};
+    user_array_push(users, &user1);
+    user_array_push(users, &user2);
+    user_array_push(users, &user3);
+    if (RVoid_is_err(save_user_array_to_file(users, "../data/users.json")))
+    {
+        fprintf(stderr, "Failed to save user data to file\n");
+    }
 
     // --------------------------------------------------------------------
 
