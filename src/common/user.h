@@ -8,11 +8,15 @@
 
 /**
  * @enum UserType
- * @brief Ruolo dell'utente nel sistema di ticket.
+ * @brief Tipologia di utente gestita dal sistema di ticket.
  *
- * Valori:
- *  - USER_CLIENT: utente cliente (può creare e visualizzare ticket).
- *  - USER_AGENT: agente di supporto (può modificare, assegnare e gestire i ticket).
+ * Definisce le principali categorie di utenti che possono interagire con
+ * il sistema. Ogni valore identifica un diverso tipo di utente e determina
+ * i permessi e le operazioni disponibili.
+ *
+ * Valori disponibili:
+ *  - USER_CLIENT: utente di tipo cliente, in grado di creare e consultare i propri ticket.
+ *  - USER_AGENT: utente di tipo agente, con funzioni di gestione e intervento sui ticket.
  */
 typedef enum
 {
@@ -24,15 +28,6 @@ typedef enum
  * @struct User
  * @brief Rappresenta un account utente.
  *
- * Dettagli dei campi:
- *  - username: stringa terminata da '\0', identificatore univoco dell'utente.
- *    La lunghezza utile massima è MAX_USERNAME_LENGTH - 1.
- *  - password: stringa terminata da '\0'. La lunghezza utile massima è
- *    MAX_PASSWORD_LENGTH - 1.
- *  - type: ruolo dell'utente (tipo @ref UserType).
- *
- * Nota: i buffer sono statici: assicurarsi di non superare i limiti definiti
- * da MAX_USERNAME_LENGTH / MAX_PASSWORD_LENGTH quando si scrivono le stringhe.
  */
 typedef struct
 {
@@ -41,17 +36,7 @@ typedef struct
     UserType type;
 } User;
 
-/**
- * @typedef UserPtr
- * @brief Puntatore a User.
- *
- * Usato insieme al macro {@code DEFINE_RESULT_TYPE} per generare il tipo
- * risultato RUserPtr (presente in `result.h`).
- */
 typedef User *UserPtr;
-/**
- * @brief Tipo risultato per operazioni che restituiscono un UserPtr.
- */
 DEFINE_RESULT_TYPE(UserPtr)
 
 #endif // USER_H

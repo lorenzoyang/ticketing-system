@@ -51,7 +51,7 @@ void ticket_list_destroy(const TicketList *list)
 RVoid ticket_list_insert(TicketList *list, const Ticket *ticket)
 {
     if (!list || !ticket)
-        return RVoid_err("Invalid argument: list or ticket is NULL");
+        return RVoid_err("Invalid arguments: list or ticket is NULL");
 
     TicketNode *new_node = malloc(sizeof(TicketNode));
     if (!new_node)
@@ -83,7 +83,7 @@ RVoid ticket_list_insert(TicketList *list, const Ticket *ticket)
 RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id)
 {
     if (!list || !list->head)
-        return RVoid_err("Invalid argument: list or head is NULL");
+        return RVoid_err("Invalid arguments: list or head is NULL");
 
     if (list->head->ticket.id == ticket_id)
     {
@@ -133,7 +133,7 @@ Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id)
 RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
 {
     if (!list || !updated_ticket)
-        return RVoid_err("Invalid argument: list or updated_ticket is NULL");
+        return RVoid_err("Invalid arguments: list or updated_ticket is NULL");
 
     Ticket *existing = ticket_list_find_by_id(list, updated_ticket->id);
     if (!existing)

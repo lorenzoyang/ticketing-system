@@ -16,7 +16,8 @@
  * @brief Macro per dichiarare un tipo Result parametrizzato.
  *
  * Questa macro definisce:
- * - un record R<Type> che contiene: bool ok, Type value e const char *err_msg;
+ * - un record R<Type> che contiene: uno stato di successo (ok), un valore (value)
+ *   e un messaggio di errore (err_msg);
  * - funzioni inline per costruire risultati di successo e di errore;
  * - una funzione inline per testare se il risultato rappresenta un errore.
  *
@@ -69,19 +70,11 @@ typedef struct
     const char *err_msg;
 } RVoid;
 
-/** @brief Costruisce un RVoid di successo (err_msg == NULL).
- * @return Un RVoid che indica successo (ok == true, err_msg == NULL).
- */
 static inline RVoid RVoid_ok(void)
 {
     return (RVoid){true, NULL};
 }
 
-/**
- * @brief Costruisce un RVoid in errore.
- * @param msg Messaggio di errore; se NULL verrà usato UNKNOWN_ERROR.
- * @return Un RVoid che indica errore (ok == false, err_msg == msg o UNKNOWN_ERROR).
- */
 static inline RVoid RVoid_err(const char *msg)
 {
     if (msg == NULL)
@@ -89,13 +82,6 @@ static inline RVoid RVoid_err(const char *msg)
     return (RVoid){false, msg};
 }
 
-/**
- * @brief Verifica se un RVoid rappresenta un errore.
- *
- * @param r Il risultato da verificare (passato per valore).
- * @return true se @p r è un errore (r.ok == false), false se rappresenta
- *         un risultato di successo (r.ok == true).
- */
 static inline bool RVoid_is_err(RVoid r)
 {
     return !r.ok;

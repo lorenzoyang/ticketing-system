@@ -8,11 +8,12 @@
 
 /**
  * @struct TicketNode
- * @brief Node in a singly-linked list that stores a Ticket.
+ * @brief Nodo di una lista semplicemente concatenata che contiene un Ticket.
  *
- * The node stores a copy of the Ticket value. Nodes are allocated and freed
- * by the list implementation; callers receive pointers to Ticket values that
- * are valid until the node is removed or the list is destroyed.
+ * Ogni nodo mantiene una copia locale di un oggetto `Ticket` e un puntatore
+ * al nodo successivo nella lista. I nodi vengono allocati e liberati
+ * internamente dall'implementazione della `TicketList`.
+ *
  */
 typedef struct TicketNode
 {
@@ -22,10 +23,10 @@ typedef struct TicketNode
 
 /**
  * @enum PrioritySortOrder
- * @brief Sort order used by the ticket list to keep tickets ordered by priority.
+ * @brief Criterio di ordinamento per i Ticket nella lista.
  *
- * PRIORITY_ASC  - lower numeric priority values come first (ascending).
- * PRIORITY_DESC - higher numeric priority values come first (descending).
+ * Definisce se i Ticket devono essere mantenuti in ordine crescente o
+ * decrescente in base al campo `priority`.
  */
 typedef enum
 {
@@ -35,15 +36,15 @@ typedef enum
 
 /**
  * @struct TicketList
- * @brief An ordered, singly-linked container of Ticket elements.
+ * @brief Lista semplicemente concatenata di Ticket ordinata per priorità.
  *
- * Fields:
- *  - head: Pointer to the first node in the list (NULL when empty).
- *  - sort_order: Determines ordering by ticket->priority.
- *  - size: Number of tickets currently stored.
+ * La lista mantiene copie dei Ticket all'interno di nodi `TicketNode`
+ * e garantisce che siano memorizzati in base al criterio di ordinamento
+ * specificato.
  *
- * The list stores copies of Ticket values inside nodes. The API is responsible
- * for allocating and freeing TicketList and its nodes.
+ * - `head`: puntatore al primo nodo della lista (NULL se vuota).
+ * - `sort_order`: criterio di ordinamento definito da `PrioritySortOrder`.
+ * - `size`: numero totale di Ticket contenuti nella lista.
  */
 typedef struct
 {
@@ -52,51 +53,23 @@ typedef struct
     size_t size;
 } TicketList;
 
-/**
- * @typedef TicketListPtr
- * @brief Puntatore a TicketList.
- *
- * Usato insieme al macro {@code DEFINE_RESULT_TYPE} per generare il tipo
- * risultato RTicketListPtr (presente in `result.h`).
- */
 typedef TicketList *TicketListPtr;
-/**
- * @brief Tipo risultato per operazioni che restituiscono un TicketListPtr.
- */
 DEFINE_RESULT_TYPE(TicketListPtr)
 
 RTicketListPtr ticket_list_create(const PrioritySortOrder sort_order);
 
-/**
- * @brief Destroy a TicketList and free all nodes.
- * @param list List to destroy (NULL allowed).
- */
 void ticket_list_destroy(const TicketList *list);
 
 RVoid ticket_list_insert(TicketList *list, const Ticket *ticket);
 
 RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
 
-/**
- * @brief Find a ticket by id.
- * @param list Target list.
- * @param ticket_id ID to search.
- * @return Pointer to ticket within the list, or NULL if not found.
- *
- * Note: the returned pointer is valid until the ticket is removed or the list is destroyed.
- */
 Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id);
 
 RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
 
-/**
- * @brief Number of tickets in the list.
- */
 size_t ticket_list_size(const TicketList *list);
 
-/**
- * @brief Check whether the list is empty.
- */
 bool ticket_list_is_empty(const TicketList *list);
 
 #endif // TICKET_LIST_H
