@@ -19,6 +19,8 @@
     "result.h": "c",
     "utils.h": "c",
     "type_traits": "c",
-    "cjson.h": "c"
+    "cjson.h": "c",
+    "protocol.h": "c",
+    "request_handler.h": "c"
   }
 }

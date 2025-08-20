@@ -44,6 +44,8 @@ RVoid user_array_remove(UserArray *arr, const size_t index);
 
 RUserPtr user_array_get(const UserArray *arr, const size_t index);
 
+User *user_array_find_by_username(const UserArray *arr, const char *username);
+
 RVoid user_array_set(UserArray *arr, const size_t index, const User *user);
 
 size_t user_array_size(const UserArray *arr);

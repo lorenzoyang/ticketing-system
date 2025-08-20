@@ -10,14 +10,11 @@
 
 #include "protocol.h"
 #include "user_array.h"
-
-RUserArrayPtr load_user_array_from_file(const char *filename);
+#include "user_data_manager.h"
+#include "response_sender.h"
 
 /* Private: signal handler for SIGINT to stop the server gracefully. */
 static void sigint_handler(int sig);
-
-/* Private: handle a connected client in child process. */
-static void handle_client(int client_fd, struct sockaddr_in client_address);
 
 /* Private: cleanup server resources (close socket and reap children). */
 static void cleanup_server();
@@ -63,6 +60,15 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
+    RUserArrayPtr users_result = load_user_array_from_file(USERS_JSON);
+    if (RUserArrayPtr_is_err(users_result))
+    {
+        fprintf(stderr, "Failed to load users from %s: %s\n", USERS_JSON, users_result.err_msg);
+        close(server_fd);
+        exit(EXIT_FAILURE);
+    }
+    UserArray *users = users_result.value;
+
     printf("Server listening on port %d\n", SERVER_PORT);
 
     // Registrazione degli handler per i segnali
@@ -104,7 +110,11 @@ int main(void)
             // Processo figlio
             printf("Child process created for client %s:%d\n", inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
             close(server_fd); // Il figlio non ha bisogno del socket di ascolto
-            handle_client(client_fd, client_address);
+            RVoid result = send_login_response(client_fd, users);
+            if (RVoid_is_err(result))
+            {
+                fprintf(stderr, "Failed to send login response: %s\n", result.err_msg);
+            }
             close(client_fd);
             exit(EXIT_SUCCESS);
         }
@@ -129,11 +139,6 @@ static void sigint_handler(int sig)
         close(server_fd);
         server_fd = -1; // Segnala che è chiuso
     }
-}
-
-static void handle_client(int client_fd, struct sockaddr_in client_address)
-{
-    sleep(2); // ritarda la terminazione di ogni figlio
 }
 
 static void cleanup_server()

@@ -2,6 +2,7 @@
 #define RESULT_H
 
 #include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Messaggio di errore di default se non viene fornito uno specifico.

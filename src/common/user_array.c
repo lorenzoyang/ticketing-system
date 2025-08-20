@@ -124,6 +124,21 @@ RUserPtr user_array_get(const UserArray *arr, const size_t index)
     return RUserPtr_ok(&arr->data[index]);
 }
 
+User *user_array_find_by_username(const UserArray *arr, const char *username)
+{
+    if (!arr || !username)
+        return NULL;
+
+    for (size_t i = 0; i < arr->size; i++)
+    {
+        if (strcmp(arr->data[i].username, username) == 0)
+        {
+            return &arr->data[i];
+        }
+    }
+    return NULL;
+}
+
 RVoid user_array_set(UserArray *arr, const size_t index, const User *user)
 {
     if (!arr || !user)
