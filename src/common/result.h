@@ -16,19 +16,25 @@
  * @def DEFINE_RESULT_TYPE(Type)
  * @brief Macro per dichiarare un tipo Result parametrizzato.
  *
- * Questa macro definisce:
- * - un record R<Type> che contiene: uno stato di successo (ok), un valore (value)
- *   e un messaggio di errore (err_msg);
+ * Questa macro definisce automaticamente:
+ * - una struct `R<Type>` che contiene: lo stato di successo (`ok`),
+ *   un valore (`value`) e un messaggio di errore (`err_msg`);
  * - funzioni inline per costruire risultati di successo e di errore;
- * - una funzione inline per testare se il risultato rappresenta un errore.
+ * - una funzione inline per verificare se il risultato rappresenta un errore.
  *
  * Convenzioni:
- * - Se ok == true -> value contiene il valore valido e err_msg == NULL.
- * - Se ok == false -> value viene inizializzato al valore "zero" (usando (Type){0})
- *   e err_msg punta a una stringa descrittiva (mai NULL: se l'utente passa NULL
- *   viene usato UNKNOWN_ERROR).
+ * - Se `ok == true` → `value` contiene un valore valido e `err_msg == NULL`.
+ * - Se `ok == false` → `value` non viene inizializzato esplicitamente.
+ *   Non si utilizza `(Type){0}` perché:
+ *     - se `Type` è uno struct annidato, il compilatore richiederebbe
+ *       la forma `{(Type){0}}`, altrimenti segnala un warning;
+ *     - se `Type` è un tipo primitivo, quell’inizializzazione genererebbe
+ *       a sua volta warning o addirittura errori di compilazione.
  *
- * Esempio d'uso:
+ *   In questo caso `err_msg` punta sempre a una stringa descrittiva:
+ *   se l’utente passa NULL, viene usata `UNKNOWN_ERROR`.
+ *
+ * Esempio d’uso:
  * @code
  * DEFINE_RESULT_TYPE(int);
  * Rint r = Rint_ok(42);
@@ -59,11 +65,11 @@
 
 /**
  * @struct RVoid
- * @brief Tipo Result specializzato per funzioni che non restituiscono valore.
+ * @brief Tipo Result specializzato per funzioni che non restituiscono valori.
  *
- * Poiché in C non è possibile avere un campo di tipo `void` per contenere il
- * valore, `RVoid` rappresenta il risultato di funzioni che comunicano solo
- * successo/fallimento e un messaggio di errore opzionale.
+ * Poiché in C non è possibile avere un campo di tipo `void`,
+ * `RVoid` rappresenta il risultato di funzioni che segnalano solo
+ * successo/fallimento ed eventualmente un messaggio di errore.
  */
 typedef struct
 {
