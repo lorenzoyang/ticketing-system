@@ -21,6 +21,8 @@
     "type_traits": "c",
     "cjson.h": "c",
     "protocol.h": "c",
-    "request_handler.h": "c"
+    "request_handler.h": "c",
+    "menu.h": "c",
+    "response_sender.h": "c"
   }
 }

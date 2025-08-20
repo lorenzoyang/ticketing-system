@@ -1,6 +1,7 @@
-#include "user_array.h"
 #include <stdlib.h>
 #include <string.h>
+
+#include "user_array.h"
 
 #define INITIAL_CAPACITY 8
 #define GROWTH_FACTOR 2

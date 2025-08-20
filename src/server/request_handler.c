@@ -4,6 +4,7 @@
 
 #include "request_handler.h"
 #include "cJSON.h"
+#include "protocol.h"
 
 RVoid handle_login_response(const int client_fd, const UserArray *users)
 {

@@ -38,5 +38,6 @@ typedef struct
 
 typedef User *UserPtr;
 DEFINE_RESULT_TYPE(UserPtr)
+DEFINE_RESULT_TYPE(User)
 
 #endif // USER_H

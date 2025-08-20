@@ -1,5 +1,6 @@
 #include "response_sender.h"
 #include "request_handler.h"
+#include "protocol.h"
 #include "cJSON.h"
 
 /**

@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "user_data_manager.h"
 #include "cJSON.h"
-#include "user_array.h"
 
 RVoid save_user_array_to_file(const UserArray *users, const char *filename)
 {

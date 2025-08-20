@@ -25,25 +25,10 @@ RVoid send_login_request(const int client_fd, const User *user)
 
     cJSON_AddItemToObject(request_root, "data", data);
     char *request_json = cJSON_Print(request_root);
-
-    size_t request_size = htonl(strlen(request_json));
-    RVoid send_result = send_all(client_fd, &request_size, sizeof(request_size));
-    if (RVoid_is_err(send_result))
-    {
-        cJSON_Delete(request_root);
-        cJSON_free(request_json);
-        return send_result;
-    }
-
-    send_result = send_all(client_fd, request_json, strlen(request_json));
-    if (RVoid_is_err(send_result))
-    {
-        cJSON_Delete(request_root);
-        cJSON_free(request_json);
-        return send_result;
-    }
-
     cJSON_Delete(request_root);
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
     cJSON_free(request_json);
-    return RVoid_ok();
+
+    return send_result;
 }

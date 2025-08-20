@@ -24,8 +24,8 @@ COMMON_OBJS = $(COMMON_SRCS:$(COMMON_DIR)/%.c=$(BUILD_DIR)/common/%.o)
 CJSON_OBJS = $(CJSON_SRCS:$(CJSON_DIR)/%.c=$(BUILD_DIR)/lib/cjson/%.o)
 
 # Target executables
-CLIENT_TARGET = $(BUILD_DIR)/client.exe
-SERVER_TARGET = $(BUILD_DIR)/server.exe
+CLIENT_TARGET = $(BUILD_DIR)/appclient
+SERVER_TARGET = $(BUILD_DIR)/appserver
 
 # Default target
 all: $(CLIENT_TARGET) $(SERVER_TARGET)

@@ -35,26 +35,26 @@
  * if (Rint_is_err(r)) { handle_error(r.err_msg); }
  * @endcode
  */
-#define DEFINE_RESULT_TYPE(Type)                         \
-    typedef struct                                       \
-    {                                                    \
-        bool ok;                                         \
-        Type value;                                      \
-        const char *err_msg;                             \
-    } R##Type;                                           \
-    static inline R##Type R##Type##_ok(Type v)           \
-    {                                                    \
-        return (R##Type){true, v, NULL};                 \
-    }                                                    \
-    static inline R##Type R##Type##_err(const char *msg) \
-    {                                                    \
-        if (msg == NULL)                                 \
-            msg = UNKNOWN_ERROR;                         \
-        return (R##Type){false, (Type){0}, msg};         \
-    }                                                    \
-    static inline bool R##Type##_is_err(R##Type r)       \
-    {                                                    \
-        return !r.ok;                                    \
+#define DEFINE_RESULT_TYPE(Type)                                   \
+    typedef struct R##Type##_s                                     \
+    {                                                              \
+        bool ok;                                                   \
+        Type value;                                                \
+        const char *err_msg;                                       \
+    } R##Type;                                                     \
+    static inline R##Type R##Type##_ok(Type v)                     \
+    {                                                              \
+        return (R##Type){.ok = true, .value = v, .err_msg = NULL}; \
+    }                                                              \
+    static inline R##Type R##Type##_err(const char *msg)           \
+    {                                                              \
+        if (msg == NULL)                                           \
+            msg = UNKNOWN_ERROR;                                   \
+        return (R##Type){.ok = false, .err_msg = msg};             \
+    }                                                              \
+    static inline bool R##Type##_is_err(R##Type r)                 \
+    {                                                              \
+        return !r.ok;                                              \
     }
 
 /**
