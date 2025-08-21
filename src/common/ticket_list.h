@@ -34,6 +34,8 @@ typedef enum
     PRIORITY_DESC = 1
 } PrioritySortOrder;
 
+#define DEFAULT_PRIORITY_SORT_ORDER PRIORITY_DESC
+
 /**
  * @struct TicketList
  * @brief Lista semplicemente concatenata di Ticket ordinata per priorità.
