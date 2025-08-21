@@ -23,6 +23,7 @@
     "protocol.h": "c",
     "request_handler.h": "c",
     "menu.h": "c",
-    "response_sender.h": "c"
+    "response_sender.h": "c",
+    "data_manager.h": "c"
   }
 }

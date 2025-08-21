@@ -15,7 +15,7 @@
  *      ./run_seed_data.sh
  *
  * 3. Compilare manualmente questo file e lanciare l’eseguibile:
- *      gcc -o seed_data seed_data.c ../src/common/user_array.c ../src/server/user_data_manager.c ../lib/cjson/cJSON.c -I../src/common -I../lib/cjson
+ *      gcc -o seed_data seed_data.c ../src/common/user_array.c ../src/common/ticket_list.c ../src/common/ticket.c ../src/server/data_manager.c ../lib/cjson/cJSON.c -I../src/common -I../lib/cjson
  *
  */
 

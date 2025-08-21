@@ -6,16 +6,23 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
+#include <signal.h>
 
 #include "protocol.h"
 #include "user.h"
 #include "menu.h"
 
+// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
+static void sigint_handler(int sig);
+
+// Variabile privata globale solo nel file attuale
+static int client_fd = -1;
+
 int main(void)
 {
     printf("Starting Ticketing System Client (PID: %d)...\n", getpid());
 
-    int client_fd = socket(AF_INET, SOCK_STREAM, DEFAULT_PROTOCOL);
+    client_fd = socket(AF_INET, SOCK_STREAM, DEFAULT_PROTOCOL);
     if (client_fd < 0)
     {
         perror("Socket creation failed");
@@ -35,6 +42,9 @@ int main(void)
     }
 
     printf("Connected to server %s:%d (Client PID: %d)\n", SERVER_IP, SERVER_PORT, getpid());
+
+    // Registrazione degli handler per i segnali
+    signal(SIGINT, sigint_handler); // Ctrl+C
 
     User user;
     bool logged_in = false;
@@ -56,4 +66,16 @@ int main(void)
     exit(EXIT_SUCCESS);
 
     return 0;
+}
+
+static void sigint_handler(int sig)
+{
+    printf("\nReceived signal %d, exiting...\n", sig);
+    // Chiudi client_fd solo se valido
+    if (client_fd != -1)
+    {
+        close(client_fd);
+        client_fd = -1; // Segnala che è chiuso
+    }
+    exit(EXIT_SUCCESS);
 }

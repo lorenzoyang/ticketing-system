@@ -10,15 +10,16 @@
 
 #include "protocol.h"
 #include "user_array.h"
-#include "user_data_manager.h"
+#include "data_manager.h"
 #include "response_sender.h"
 
-/* Private: signal handler for SIGINT to stop the server gracefully. */
+// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
 static void sigint_handler(int sig);
 
-/* Private: cleanup server resources (close socket and reap children). */
+// Funzione privata: pulizia delle risorse del server (chiusura del socket e terminazione dei processi figli).
 static void cleanup_server();
 
+// Variabili private globali solo nel file attuale
 static int running = 1;
 static int server_fd = -1;
 

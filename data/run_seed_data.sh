@@ -2,7 +2,12 @@
 
 EXEC=seed_data
 
-gcc -o "$EXEC" seed_data.c ../src/common/user_array.c ../src/server/user_data_manager.c ../lib/cjson/cJSON.c \
+gcc -o "$EXEC" seed_data.c \
+    ../src/common/user_array.c \
+    ../src/common/ticket_list.c \
+    ../src/common/ticket.c \
+    ../src/server/data_manager.c \
+    ../lib/cjson/cJSON.c \
     -I../src/common -I../lib/cjson
 
 if [ $? -ne 0 ]; then
