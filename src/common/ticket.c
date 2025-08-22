@@ -34,13 +34,13 @@ RTicketPtr ticket_create(const char *title, const char *description, const Ticke
     strncpy(ticket->description, description, MAX_DESCRIPTION_LENGTH - 1);
     ticket->description[MAX_DESCRIPTION_LENGTH - 1] = '\0';
 
-    strncpy(ticket->creator_username, creator_username, MAX_USERNAME_LENGTH - 1);
-    ticket->creator_username[MAX_USERNAME_LENGTH - 1] = '\0';
+    strncpy(ticket->creator, creator_username, MAX_USERNAME_LENGTH - 1);
+    ticket->creator[MAX_USERNAME_LENGTH - 1] = '\0';
 
     ticket->creation_date = time(NULL);
     ticket->priority = priority;
     ticket->status = STATUS_OPEN;
-    ticket->assigned_agent_username[0] = '\0';
+    ticket->assignee[0] = '\0';
 
     return RTicketPtr_ok(ticket);
 }

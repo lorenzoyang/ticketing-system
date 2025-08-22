@@ -53,14 +53,30 @@ int main(void)
         RUser login_result = login_menu(client_fd);
         if (RUser_is_err(login_result))
         {
-            printf("Login failed: %s\n", login_result.err_msg);
+            printf("\n❌ Accesso fallito: %s\n", login_result.err_msg);
             continue;
         }
         user = login_result.value;
         logged_in = true;
-        printf("Login successful!\n");
+        printf("\n✅ Accesso effettuato con successo!\n");
     }
-    printf("Welcome, %s!\n", user.username);
+    printf("\n👋 Benvenuto, %s!\n\n", user.username);
+
+    MenuFunc user_menu = user.type == USER_STANDARD ? standard_user_menu : agent_user_menu;
+    int option = EXIT_OPTION;
+    do
+    {
+        option = user_menu();
+        switch (option)
+        {
+        case 1:
+            // Invia un nuovo ticket
+            break;
+        case 2:
+            // Visualizza lo stato dei tuoi ticket
+            break;
+        }
+    } while (option != EXIT_OPTION);
 
     close(client_fd);
     exit(EXIT_SUCCESS);
@@ -78,4 +94,30 @@ static void sigint_handler(int sig)
         client_fd = -1; // Segnala che è chiuso
     }
     exit(EXIT_SUCCESS);
+}
+
+static void handle_standard_user_option(const int option)
+{
+    switch (option)
+    {
+    case 1:
+        // Invia un nuovo ticket
+        break;
+    case 2:
+        // Visualizza lo stato dei tuoi ticket
+        break;
+    }
+}
+
+static void handle_agent_user_option(const int option)
+{
+    switch (option)
+    {
+    case 1:
+        // Invia un nuovo ticket
+        break;
+    case 2:
+        // Visualizza lo stato dei tuoi ticket
+        break;
+    }
 }

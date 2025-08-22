@@ -24,4 +24,10 @@ RVoid send_with_size_prefix(int socket_fd, const char *message);
 
 RCharPtr recv_with_size_prefix(int socket_fd);
 
+#define LOGIN_COMMAND "login"
+#define CREATE_TICKET_COMMAND "create_ticket"
+
+#define JSON_STATUS_SUCCESS "success"
+#define JSON_STATUS_ERROR "error"
+
 #endif // PROTOCOL_H

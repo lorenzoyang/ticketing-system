@@ -3,6 +3,6 @@
 
 #include "user_array.h"
 
-RVoid handle_login_response(const int client_fd, const UserArray *users);
+RVoid handle_login_request(const int client_fd, const UserArray *users);
 
 #endif // REQUEST_HANDLER_H

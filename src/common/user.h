@@ -15,12 +15,12 @@
  * i permessi e le operazioni disponibili.
  *
  * Valori disponibili:
- *  - USER_CLIENT: utente di tipo cliente, in grado di creare e consultare i propri ticket.
+ *  - USER_STANDARD: utente di tipo cliente, in grado di creare e consultare i propri ticket.
  *  - USER_AGENT: utente di tipo agente, con funzioni di gestione e intervento sui ticket.
  */
 typedef enum
 {
-    USER_CLIENT = 1,
+    USER_STANDARD = 1,
     USER_AGENT
 } UserType;
 
@@ -39,5 +39,9 @@ typedef struct
 typedef User *UserPtr;
 DEFINE_RESULT_TYPE(UserPtr)
 DEFINE_RESULT_TYPE(User)
+
+#define USERNAME_FIELD "username"
+#define PASSWORD_FIELD "password"
+#define USER_TYPE_FIELD "type"
 
 #endif // USER_H

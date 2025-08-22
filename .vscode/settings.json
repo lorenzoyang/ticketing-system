@@ -24,6 +24,8 @@
     "request_handler.h": "c",
     "menu.h": "c",
     "response_sender.h": "c",
-    "data_manager.h": "c"
+    "data_manager.h": "c",
+    "request_sender.h": "c",
+    "response_handler.h": "c"
   }
 }

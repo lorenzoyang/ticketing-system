@@ -6,15 +6,12 @@
 #include "cJSON.h"
 #include "protocol.h"
 
-RVoid handle_login_response(const int client_fd, const UserArray *users)
+RVoid handle_login_request(const int client_fd, const UserArray *users)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
     if (RCharPtr_is_err(result))
         return RVoid_err(result.err_msg);
     CharPtr request = result.value;
-
-    // debug
-    printf("Received login request: %s\n", request);
 
     cJSON *request_root = cJSON_Parse(request);
     free(request);
@@ -28,7 +25,7 @@ RVoid handle_login_response(const int client_fd, const UserArray *users)
         return RVoid_err("Malformed request: missing command");
     }
 
-    if (strcmp(jcommand->valuestring, "login") == 0)
+    if (strcmp(jcommand->valuestring, LOGIN_COMMAND) == 0)
     {
         cJSON *jdata = cJSON_GetObjectItemCaseSensitive(request_root, "data");
         if (!jdata || !cJSON_IsObject(jdata))
@@ -37,8 +34,8 @@ RVoid handle_login_response(const int client_fd, const UserArray *users)
             return RVoid_err("Malformed login request: missing data");
         }
 
-        cJSON *jusername = cJSON_GetObjectItemCaseSensitive(jdata, "username");
-        cJSON *jpassword = cJSON_GetObjectItemCaseSensitive(jdata, "password");
+        cJSON *jusername = cJSON_GetObjectItemCaseSensitive(jdata, USERNAME_FIELD);
+        cJSON *jpassword = cJSON_GetObjectItemCaseSensitive(jdata, PASSWORD_FIELD);
         if (!jusername || !cJSON_IsString(jusername) || !jpassword || !cJSON_IsString(jpassword))
         {
             cJSON_Delete(request_root);

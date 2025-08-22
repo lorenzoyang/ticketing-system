@@ -52,14 +52,23 @@ typedef struct
     time_t creation_date;
     TicketPriority priority;
     TicketStatus status;
-    char assigned_agent_username[MAX_USERNAME_LENGTH];
-    char creator_username[MAX_USERNAME_LENGTH];
+    char assignee[MAX_USERNAME_LENGTH]; // identificatore dell'user: username
+    char creator[MAX_USERNAME_LENGTH];  // identificatore dell'user: username
 } Ticket;
 
 typedef Ticket *TicketPtr;
 DEFINE_RESULT_TYPE(TicketPtr)
 
-RTicketPtr ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator_username);
+#define ID_FIELD "id"
+#define TITLE_FIELD "title"
+#define DESCRIPTION_FIELD "description"
+#define CREATION_DATE_FIELD "creation_date"
+#define PRIORITY_FIELD "priority"
+#define STATUS_FIELD "status"
+#define ASSIGNEE_FIELD "assignee"
+#define CREATOR_FIELD "creator"
+
+RTicketPtr ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator);
 
 void ticket_destroy(const Ticket *ticket);
 

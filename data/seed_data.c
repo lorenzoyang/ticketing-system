@@ -47,12 +47,12 @@ void populate_users()
     User user1 = {
         .username = "username1",
         .password = "password1",
-        .type = USER_CLIENT};
+        .type = USER_STANDARD};
     user_array_push(users, &user1);
     User user2 = {
         .username = "username2",
         .password = "password2",
-        .type = USER_CLIENT};
+        .type = USER_STANDARD};
     user_array_push(users, &user2);
     User user3 = {
         .username = "username3",
@@ -67,12 +67,12 @@ void populate_users()
     User user5 = {
         .username = "username5",
         .password = "password5",
-        .type = USER_CLIENT};
+        .type = USER_STANDARD};
     user_array_push(users, &user5);
     User user6 = {
         .username = "username6",
         .password = "password6",
-        .type = USER_CLIENT};
+        .type = USER_STANDARD};
     user_array_push(users, &user6);
     /******************************************************************/
 

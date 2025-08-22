@@ -33,11 +33,11 @@ RVoid save_user_array_to_file(const UserArray *users, const char *filename)
             return RVoid_err("Failed to create JSON object");
         }
 
-        if (!cJSON_AddStringToObject(obj, "username", u->username))
+        if (!cJSON_AddStringToObject(obj, USERNAME_FIELD, u->username))
             return RVoid_err("Failed to add username to JSON object");
-        if (!cJSON_AddStringToObject(obj, "password", u->password))
+        if (!cJSON_AddStringToObject(obj, PASSWORD_FIELD, u->password))
             return RVoid_err("Failed to add password to JSON object");
-        if (!cJSON_AddNumberToObject(obj, "type", (int)u->type))
+        if (!cJSON_AddNumberToObject(obj, USER_TYPE_FIELD, (int)u->type))
             return RVoid_err("Failed to add type to JSON object");
 
         cJSON_AddItemToArray(root, obj);
@@ -133,9 +133,9 @@ RUserArrayPtr load_user_array_from_file(const char *filename)
             return RUserArrayPtr_err("Invalid JSON object for User");
         }
 
-        cJSON *jusername = cJSON_GetObjectItem(item, "username");
-        cJSON *jpassword = cJSON_GetObjectItem(item, "password");
-        cJSON *jtype = cJSON_GetObjectItem(item, "type");
+        cJSON *jusername = cJSON_GetObjectItem(item, USERNAME_FIELD);
+        cJSON *jpassword = cJSON_GetObjectItem(item, PASSWORD_FIELD);
+        cJSON *jtype = cJSON_GetObjectItem(item, USER_TYPE_FIELD);
 
         if (!jusername || !cJSON_IsString(jusername) || !jpassword || !cJSON_IsString(jpassword) || !jtype || !cJSON_IsNumber(jtype))
         {
@@ -183,45 +183,45 @@ RVoid save_ticket_list_to_file(const TicketList *list, const char *filename)
             return RVoid_err("Failed to create JSON object");
         }
 
-        if (!cJSON_AddNumberToObject(obj, "id", t->id))
+        if (!cJSON_AddNumberToObject(obj, ID_FIELD, t->id))
         {
             cJSON_Delete(root);
             return RVoid_err("Failed to add id to JSON object");
         }
-        if (!cJSON_AddStringToObject(obj, "title", t->title))
+        if (!cJSON_AddStringToObject(obj, TITLE_FIELD, t->title))
         {
             cJSON_Delete(root);
             return RVoid_err("Failed to add title to JSON object");
         }
-        if (!cJSON_AddStringToObject(obj, "description", t->description))
+        if (!cJSON_AddStringToObject(obj, DESCRIPTION_FIELD, t->description))
         {
             cJSON_Delete(root);
             return RVoid_err("Failed to add description to JSON object");
         }
-        if (!cJSON_AddNumberToObject(obj, "creation_date", (double)t->creation_date))
+        if (!cJSON_AddNumberToObject(obj, CREATION_DATE_FIELD, (double)t->creation_date))
         {
             cJSON_Delete(root);
             return RVoid_err("Failed to add creation_date to JSON object");
         }
-        if (!cJSON_AddNumberToObject(obj, "priority", (int)t->priority))
+        if (!cJSON_AddNumberToObject(obj, PRIORITY_FIELD, (int)t->priority))
         {
             cJSON_Delete(root);
             return RVoid_err("Failed to add priority to JSON object");
         }
-        if (!cJSON_AddNumberToObject(obj, "status", (int)t->status))
+        if (!cJSON_AddNumberToObject(obj, STATUS_FIELD, (int)t->status))
         {
             cJSON_Delete(root);
             return RVoid_err("Failed to add status to JSON object");
         }
-        if (!cJSON_AddStringToObject(obj, "assigned_agent_username", t->assigned_agent_username))
+        if (!cJSON_AddStringToObject(obj, ASSIGNEE_FIELD, t->assignee))
         {
             cJSON_Delete(root);
-            return RVoid_err("Failed to add assigned_agent_username to JSON object");
+            return RVoid_err("Failed to add assignee to JSON object");
         }
-        if (!cJSON_AddStringToObject(obj, "creator_username", t->creator_username))
+        if (!cJSON_AddStringToObject(obj, CREATOR_FIELD, t->creator))
         {
             cJSON_Delete(root);
-            return RVoid_err("Failed to add creator_username to JSON object");
+            return RVoid_err("Failed to add creator to JSON object");
         }
 
         cJSON_AddItemToArray(root, obj);
@@ -325,14 +325,14 @@ RTicketListPtr load_ticket_list_from_file(const char *filename, PrioritySortOrde
             return RTicketListPtr_err("Invalid JSON object for Ticket");
         }
 
-        cJSON *jid = cJSON_GetObjectItem(item, "id");
-        cJSON *jtitle = cJSON_GetObjectItem(item, "title");
-        cJSON *jdesc = cJSON_GetObjectItem(item, "description");
-        cJSON *jcreation = cJSON_GetObjectItem(item, "creation_date");
-        cJSON *jpriority = cJSON_GetObjectItem(item, "priority");
-        cJSON *jstatus = cJSON_GetObjectItem(item, "status");
-        cJSON *jassigned = cJSON_GetObjectItem(item, "assigned_agent_username");
-        cJSON *jcreator = cJSON_GetObjectItem(item, "creator_username");
+        cJSON *jid = cJSON_GetObjectItem(item, ID_FIELD);
+        cJSON *jtitle = cJSON_GetObjectItem(item, TITLE_FIELD);
+        cJSON *jdesc = cJSON_GetObjectItem(item, DESCRIPTION_FIELD);
+        cJSON *jcreation = cJSON_GetObjectItem(item, CREATION_DATE_FIELD);
+        cJSON *jpriority = cJSON_GetObjectItem(item, PRIORITY_FIELD);
+        cJSON *jstatus = cJSON_GetObjectItem(item, STATUS_FIELD);
+        cJSON *jassignee = cJSON_GetObjectItem(item, ASSIGNEE_FIELD);
+        cJSON *jcreator = cJSON_GetObjectItem(item, CREATOR_FIELD);
 
         if (!jid || !cJSON_IsNumber(jid) ||
             !jtitle || !cJSON_IsString(jtitle) ||
@@ -340,7 +340,7 @@ RTicketListPtr load_ticket_list_from_file(const char *filename, PrioritySortOrde
             !jcreation || !cJSON_IsNumber(jcreation) ||
             !jpriority || !cJSON_IsNumber(jpriority) ||
             !jstatus || !cJSON_IsNumber(jstatus) ||
-            !jassigned || !cJSON_IsString(jassigned) ||
+            !jassignee || !cJSON_IsString(jassignee) ||
             !jcreator || !cJSON_IsString(jcreator))
         {
             ticket_list_destroy(list);
@@ -358,8 +358,8 @@ RTicketListPtr load_ticket_list_from_file(const char *filename, PrioritySortOrde
         t.creation_date = (time_t)(long)cJSON_GetNumberValue(jcreation);
         t.priority = (TicketPriority)(int)cJSON_GetNumberValue(jpriority);
         t.status = (TicketStatus)(int)cJSON_GetNumberValue(jstatus);
-        snprintf(t.assigned_agent_username, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jassigned));
-        snprintf(t.creator_username, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jcreator));
+        snprintf(t.assignee, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jassignee));
+        snprintf(t.creator, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jcreator));
 
         RVoid r = ticket_list_insert(list, &t);
         if (RVoid_is_err(r))

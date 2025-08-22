@@ -5,18 +5,18 @@
 
 /**
  * {
- *     "status": "success",
+ *     "status": JSON_STATUS_SUCCESS,
  *     "message": "Login successful"
  * }
  *
  * {
- *     "status": "error",
+ *     "status": JSON_STATUS_ERROR,
  *     "message": "Login failed"
  * }
  */
 RVoid send_login_response(const int client_fd, const UserArray *users)
 {
-    RVoid result = handle_login_response(client_fd, users);
+    RVoid result = handle_login_request(client_fd, users);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
@@ -24,12 +24,12 @@ RVoid send_login_response(const int client_fd, const UserArray *users)
 
     if (RVoid_is_err(result))
     {
-        cJSON_AddStringToObject(response_root, "status", "error");
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
         cJSON_AddStringToObject(response_root, "message", result.err_msg);
     }
     else
     {
-        cJSON_AddStringToObject(response_root, "status", "success");
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
         cJSON_AddStringToObject(response_root, "message", "Login successful");
     }
 

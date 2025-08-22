@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "request_handler.h"
+#include "response_handler.h"
 #include "protocol.h"
 #include "cJSON.h"
 
@@ -13,9 +13,6 @@ RVoid handle_login_response(const int client_fd)
         return RVoid_err(result.err_msg);
 
     CharPtr response = result.value;
-
-    // Debug
-    printf("Received login response: %s\n", response);
 
     cJSON *root = cJSON_Parse(response);
     free(response);
@@ -36,7 +33,7 @@ RVoid handle_login_response(const int client_fd)
         return RVoid_err("Malformed response: missing message");
     }
 
-    if (strcmp(jstatus->valuestring, "success") == 0)
+    if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
     {
         cJSON_Delete(root);
         return RVoid_ok();
