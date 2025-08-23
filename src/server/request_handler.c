@@ -5,6 +5,7 @@
 #include "request_handler.h"
 #include "cJSON.h"
 #include "protocol.h"
+#include "data_manager.h"
 
 RVoid handle_login_request(const int client_fd, const UserArray *users)
 {
@@ -111,11 +112,12 @@ RVoid handle_create_ticket_request(const int client_fd)
             return RVoid_err("Malformed create ticket data");
         }
 
-        const char *title = jtitle->valuestring;
-        const char *desc = jdesc->valuestring;
-        int priority = jpriority->valueint;
-        int status = jstatus->valueint;
-        const char *creator = jcreator->valuestring;
+        CreateTicketContext create_ticket_context = {
+            .title = jtitle->valuestring,
+            .description = jdesc->valuestring,
+            .priority = jpriority->valueint,
+            .status = jstatus->valueint,
+            .creator = jcreator->valuestring};
     }
     else
     {
