@@ -6,6 +6,7 @@
 
 #include "user.h"
 #include "result.h"
+#include "protocol.h"
 
 /**
  * @struct UserArray
@@ -57,5 +58,9 @@ bool user_array_empty(const UserArray *arr);
 void user_array_clear(UserArray *arr);
 
 RVoid user_array_resize(UserArray *arr, const size_t new_capacity);
+
+RCharPtr user_array_to_json(const UserArray *arr);
+
+RUserArrayPtr user_array_from_json(const char *json);
 
 #endif // USER_ARRAY_H

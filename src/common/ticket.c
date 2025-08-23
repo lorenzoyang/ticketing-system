@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "ticket.h"
+#include "cJSON.h"
 
 // variabile privata (static), per tenere traccia del prossimo ID ticket disponibile
 static int next_ticket_id = 1;

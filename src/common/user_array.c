@@ -1,7 +1,9 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 #include "user_array.h"
+#include "cJSON.h"
 
 #define INITIAL_CAPACITY 8
 #define GROWTH_FACTOR 2
@@ -187,4 +189,125 @@ RVoid user_array_resize(UserArray *arr, const size_t new_capacity)
     arr->data = new_data;
     arr->capacity = new_capacity;
     return RVoid_ok();
+}
+
+RCharPtr user_array_to_json(const UserArray *users)
+{
+    if (!users)
+        return RCharPtr_err("Invalid argument: users is NULL");
+
+    cJSON *root = cJSON_CreateArray();
+    if (!root)
+        return RCharPtr_err("Failed to create JSON array");
+
+    size_t n = user_array_size(users);
+    for (size_t i = 0; i < n; ++i)
+    {
+        RUserPtr r = user_array_get(users, i);
+        if (RUserPtr_is_err(r))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err(r.err_msg);
+        }
+
+        User *u = r.value;
+
+        cJSON *obj = cJSON_CreateObject();
+        if (!obj)
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to create JSON object");
+        }
+
+        if (!cJSON_AddStringToObject(obj, USERNAME_FIELD, u->username))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add username to JSON object");
+        }
+        if (!cJSON_AddStringToObject(obj, PASSWORD_FIELD, u->password))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add password to JSON object");
+        }
+        if (!cJSON_AddNumberToObject(obj, USER_TYPE_FIELD, (int)u->type))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add type to JSON object");
+        }
+
+        cJSON_AddItemToArray(root, obj);
+    }
+
+    char *json = cJSON_Print(root);
+    cJSON_Delete(root);
+    if (!json)
+        return RCharPtr_err("Failed to convert JSON to string");
+
+    return RCharPtr_ok(json);
+}
+
+RUserArrayPtr user_array_from_json(const char *json)
+{
+    if (!json)
+        return RUserArrayPtr_err("Invalid argument: json is NULL");
+
+    cJSON *root = cJSON_Parse(json);
+    cJSON_free((void *)json);
+    if (!root)
+        return RUserArrayPtr_err("Failed to parse JSON");
+
+    if (!cJSON_IsArray(root))
+    {
+        cJSON_Delete(root);
+        return RUserArrayPtr_err("JSON root is not an array");
+    }
+
+    RUserArrayPtr result_arr = user_array_create();
+    if (RUserArrayPtr_is_err(result_arr))
+    {
+        cJSON_Delete(root);
+        return result_arr;
+    }
+
+    UserArray *arr = result_arr.value;
+
+    int count = cJSON_GetArraySize(root);
+    for (int i = 0; i < count; ++i)
+    {
+        cJSON *item = cJSON_GetArrayItem(root, i);
+        if (!item || !cJSON_IsObject(item))
+        {
+            user_array_destroy(arr);
+            cJSON_Delete(root);
+            return RUserArrayPtr_err("Invalid JSON object for User");
+        }
+
+        cJSON *jusername = cJSON_GetObjectItem(item, USERNAME_FIELD);
+        cJSON *jpassword = cJSON_GetObjectItem(item, PASSWORD_FIELD);
+        cJSON *jtype = cJSON_GetObjectItem(item, USER_TYPE_FIELD);
+
+        if (!jusername || !cJSON_IsString(jusername) || !jpassword || !cJSON_IsString(jpassword) || !jtype || !cJSON_IsNumber(jtype))
+        {
+            user_array_destroy(arr);
+            cJSON_Delete(root);
+            return RUserArrayPtr_err("Malformed user object");
+        }
+
+        User u;
+        memset(&u, 0, sizeof(u));
+        snprintf(u.username, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jusername));
+        snprintf(u.password, MAX_PASSWORD_LENGTH, "%s", cJSON_GetStringValue(jpassword));
+        u.type = (UserType)(int)cJSON_GetNumberValue(jtype);
+
+        RVoid result_push = user_array_push(arr, &u);
+        if (RVoid_is_err(result_push))
+        {
+            user_array_destroy(arr);
+            cJSON_Delete(root);
+            return RUserArrayPtr_err(result_push.err_msg);
+        }
+    }
+
+    cJSON_Delete(root);
+    return RUserArrayPtr_ok(arr);
 }

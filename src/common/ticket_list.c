@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "ticket_list.h"
+#include "cJSON.h"
 
 // funzione privata (static) di supporto per determinare se un nuovo ticket deve essere inserito prima di un ticket esistente
 static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, const PrioritySortOrder sort_order)
@@ -159,4 +160,168 @@ size_t ticket_list_size(const TicketList *list)
 bool ticket_list_is_empty(const TicketList *list)
 {
     return list ? (list->head == NULL) : true;
+}
+
+RCharPtr ticket_list_to_json(const TicketList *list)
+{
+    if (!list)
+        return RCharPtr_err("Invalid argument: list is NULL");
+
+    cJSON *root = cJSON_CreateArray();
+    if (!root)
+        return RCharPtr_err("Failed to create JSON array");
+
+    TicketNode *current = list->head;
+    while (current)
+    {
+        const Ticket *t = &current->ticket;
+        cJSON *obj = cJSON_CreateObject();
+        if (!obj)
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to create JSON object");
+        }
+
+        if (!cJSON_AddNumberToObject(obj, ID_FIELD, t->id))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add id to JSON object");
+        }
+        if (!cJSON_AddStringToObject(obj, TITLE_FIELD, t->title))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add title to JSON object");
+        }
+        if (!cJSON_AddStringToObject(obj, DESCRIPTION_FIELD, t->description))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add description to JSON object");
+        }
+        if (!cJSON_AddNumberToObject(obj, CREATION_DATE_FIELD, (double)t->creation_date))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add creation_date to JSON object");
+        }
+        if (!cJSON_AddNumberToObject(obj, PRIORITY_FIELD, (int)t->priority))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add priority to JSON object");
+        }
+        if (!cJSON_AddNumberToObject(obj, STATUS_FIELD, (int)t->status))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add status to JSON object");
+        }
+        if (!cJSON_AddStringToObject(obj, ASSIGNEE_FIELD, t->assignee))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add assignee to JSON object");
+        }
+        if (!cJSON_AddStringToObject(obj, CREATOR_FIELD, t->creator))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err("Failed to add creator to JSON object");
+        }
+
+        cJSON_AddItemToArray(root, obj);
+        current = current->next;
+    }
+
+    char *json = cJSON_Print(root);
+    cJSON_Delete(root);
+    if (!json)
+        return RCharPtr_err("Failed to convert JSON to string");
+
+    return RCharPtr_ok(json);
+}
+
+RTicketListPtr ticket_list_from_json(const char *json)
+{
+    if (!json)
+        return RTicketListPtr_err("Invalid argument: json is NULL");
+
+    cJSON *root = cJSON_Parse(json);
+    cJSON_free((void *)json);
+    if (!root)
+        return RTicketListPtr_err("Failed to parse JSON");
+
+    if (!cJSON_IsArray(root))
+    {
+        cJSON_Delete(root);
+        return RTicketListPtr_err("JSON root is not an array");
+    }
+
+    RTicketListPtr result_list = ticket_list_create(DEFAULT_PRIORITY_SORT_ORDER);
+    if (RTicketListPtr_is_err(result_list))
+    {
+        cJSON_Delete(root);
+        return result_list;
+    }
+    TicketList *list = result_list.value;
+
+    int count = cJSON_GetArraySize(root);
+    int max_id = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        cJSON *item = cJSON_GetArrayItem(root, i);
+        if (!item || !cJSON_IsObject(item))
+        {
+            ticket_list_destroy(list);
+            cJSON_Delete(root);
+            return RTicketListPtr_err("Invalid JSON object for Ticket");
+        }
+
+        cJSON *jid = cJSON_GetObjectItem(item, ID_FIELD);
+        cJSON *jtitle = cJSON_GetObjectItem(item, TITLE_FIELD);
+        cJSON *jdesc = cJSON_GetObjectItem(item, DESCRIPTION_FIELD);
+        cJSON *jcreation = cJSON_GetObjectItem(item, CREATION_DATE_FIELD);
+        cJSON *jpriority = cJSON_GetObjectItem(item, PRIORITY_FIELD);
+        cJSON *jstatus = cJSON_GetObjectItem(item, STATUS_FIELD);
+        cJSON *jassignee = cJSON_GetObjectItem(item, ASSIGNEE_FIELD);
+        cJSON *jcreator = cJSON_GetObjectItem(item, CREATOR_FIELD);
+
+        if (!jid || !cJSON_IsNumber(jid) ||
+            !jtitle || !cJSON_IsString(jtitle) ||
+            !jdesc || !cJSON_IsString(jdesc) ||
+            !jcreation || !cJSON_IsNumber(jcreation) ||
+            !jpriority || !cJSON_IsNumber(jpriority) ||
+            !jstatus || !cJSON_IsNumber(jstatus) ||
+            !jassignee || !cJSON_IsString(jassignee) ||
+            !jcreator || !cJSON_IsString(jcreator))
+        {
+            ticket_list_destroy(list);
+            cJSON_Delete(root);
+            return RTicketListPtr_err("Malformed ticket object");
+        }
+
+        Ticket t;
+        memset(&t, 0, sizeof(t));
+        t.id = (int)cJSON_GetNumberValue(jid);
+        if (t.id > max_id)
+            max_id = t.id;
+        snprintf(t.title, MAX_TITLE_LENGTH, "%s", cJSON_GetStringValue(jtitle));
+        snprintf(t.description, MAX_DESCRIPTION_LENGTH, "%s", cJSON_GetStringValue(jdesc));
+        t.creation_date = (time_t)(long)cJSON_GetNumberValue(jcreation);
+        t.priority = (TicketPriority)(int)cJSON_GetNumberValue(jpriority);
+        t.status = (TicketStatus)(int)cJSON_GetNumberValue(jstatus);
+        snprintf(t.assignee, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jassignee));
+        snprintf(t.creator, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jcreator));
+
+        RVoid r = ticket_list_insert(list, &t);
+        if (RVoid_is_err(r))
+        {
+            ticket_list_destroy(list);
+            cJSON_Delete(root);
+            return RTicketListPtr_err(r.err_msg);
+        }
+    }
+
+    // imposta l'ID del prossimo ticket a max_id + 1 per evitare collisioni
+    if (max_id > 0)
+    {
+        ticket_set_next_id(max_id + 1);
+    }
+
+    cJSON_Delete(root);
+    return RTicketListPtr_ok(list);
 }

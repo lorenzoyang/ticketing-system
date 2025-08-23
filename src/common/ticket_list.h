@@ -5,6 +5,7 @@
 
 #include "ticket.h"
 #include "result.h"
+#include "protocol.h"
 
 /**
  * @struct TicketNode
@@ -73,5 +74,9 @@ RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
 size_t ticket_list_size(const TicketList *list);
 
 bool ticket_list_is_empty(const TicketList *list);
+
+RCharPtr ticket_list_to_json(const TicketList *list);
+
+RTicketListPtr ticket_list_from_json(const char *json);
 
 #endif // TICKET_LIST_H
