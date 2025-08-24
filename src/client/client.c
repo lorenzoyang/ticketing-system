@@ -9,17 +9,11 @@
 #include <signal.h>
 
 #include "protocol.h"
-#include "user.h"
 #include "menu.h"
-#include "request_sender.h"
-#include "client_input.h"
-#include "response_handler.h"
+#include "user_operation.h"
 
 // Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
 static void sigint_handler(int sig);
-
-static void handle_standard_user_option(const int option, const User *user);
-static void handle_agent_user_option(const int option, const User *user);
 
 // Variabile privata globale solo nel file attuale
 static int client_fd = -1;
@@ -69,12 +63,12 @@ int main(void)
     printf("\nBenvenuto, %s!\n\n", user.username);
 
     MenuFunc user_menu = user.type == USER_STANDARD ? standard_user_menu : agent_user_menu;
-    void (*handle_option)(const int, const User *) = user.type == USER_STANDARD ? handle_standard_user_option : handle_agent_user_option;
+    UserOptionOperationFunc user_operation = user.type == USER_STANDARD ? standard_user_option_operation : agent_user_option_operation;
     int option = EXIT_OPTION;
     do
     {
         option = user_menu();
-        handle_option(option, &user);
+        user_operation(client_fd, option, &user);
     } while (option != EXIT_OPTION);
 
     close(client_fd);
@@ -93,57 +87,4 @@ static void sigint_handler(int sig)
         client_fd = -1; // Segnala che è chiuso
     }
     exit(EXIT_SUCCESS);
-}
-
-static void handle_standard_user_option(const int option, const User *user)
-{
-    switch (option)
-    {
-    case EXIT_OPTION:
-        break;
-    case 1:
-        char title[MAX_TITLE_LENGTH];
-        char description[MAX_DESCRIPTION_LENGTH];
-        TicketPriority priority;
-
-        RVoid result = ticket_data_from_client(title, MAX_TITLE_LENGTH, description, MAX_DESCRIPTION_LENGTH, &priority);
-        if (RVoid_is_err(result))
-        {
-            fprintf(stderr, "Impossibile leggere i dati del ticket: %s\n", result.err_msg);
-            break;
-        }
-        RVoid send_result = send_create_ticket_request(client_fd, title, description, priority, user->username);
-        if (RVoid_is_err(send_result))
-        {
-            fprintf(stderr, "Impossibile inviare la richiesta di creazione del ticket: %s\n", send_result.err_msg);
-            break;
-        }
-        RVoid response_result = handle_create_ticket_response(client_fd);
-        if (RVoid_is_err(response_result))
-        {
-            fprintf(stderr, "Errore nella creazione del ticket: %s\n", response_result.err_msg);
-            break;
-        }
-        printf("Ticket creato con successo:\n");
-        printf("    Titolo: %s\n", title);
-        printf("    Descrizione: %s\n", description);
-        printf("    Priorità: %d\n", (int)priority);
-        printf("    Stato: %s\n", ticket_status_to_string(INITIAL_TICKET_STATUS));
-        break;
-    case 2:
-        break;
-    }
-}
-
-static void handle_agent_user_option(const int option, const User *user)
-{
-    switch (option)
-    {
-    case EXIT_OPTION:
-        break;
-    case 1:
-        break;
-    case 2:
-        break;
-    }
 }

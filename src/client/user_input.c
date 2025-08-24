@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "client_input.h"
+#include "user_input.h"
 
 static void clear_input_buffer();
 

@@ -1,5 +1,5 @@
-#ifndef CLEINT_INPUT_H
-#define CLIENT_INPUT_H
+#ifndef USER_INPUT_H
+#define USER_INPUT_H
 
 #include "result.h"
 #include "ticket.h"
@@ -12,4 +12,4 @@ int read_int(const char *prompt);
 
 void clear_screen();
 
-#endif // CLIENT_INPUT_H
+#endif // USER_INPUT_H

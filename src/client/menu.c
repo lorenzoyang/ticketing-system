@@ -5,7 +5,7 @@
 #include "menu.h"
 #include "response_handler.h"
 #include "request_sender.h"
-#include "client_input.h"
+#include "user_input.h"
 
 // funzione privata di supporto
 static int show_menu(const char *title, const char *options[], int option_count);
@@ -61,6 +61,18 @@ int agent_user_menu()
         "Visualizza tutti i ticket",
         "Modifica un ticket (stato, priorità, assegnazione)"};
     return show_menu("MENU AGENTE DI SUPPORTO", options, 3);
+}
+
+int ticket_search_field_menu()
+{
+    const char *options[] = {
+        "Annulla",
+        "Titolo",
+        "Creatore",
+        "Priorità",
+        "Stato",
+        "Agente assegnato"};
+    return show_menu("RICERCA TICKET - Seleziona campo", options, 6);
 }
 
 static int show_menu(const char *title, const char *options[], int option_count)
