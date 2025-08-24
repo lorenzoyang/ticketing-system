@@ -6,10 +6,8 @@
 #include "response_handler.h"
 #include "request_sender.h"
 
+// funzione privata di supporto
 static int show_menu(const char *title, const char *options[], int option_count);
-static RVoid read_line(char *buffer, const int size);
-static int read_int(const char *prompt);
-static void clear_screen();
 
 RUser login_menu(const int client_fd)
 {
@@ -43,11 +41,7 @@ RUser login_menu(const int client_fd)
     if (RVoid_is_err(login_result))
         return RUser_err(login_result.err_msg);
 
-    RVoid response_result = handle_login_response(client_fd);
-    if (RVoid_is_err(response_result))
-        return RUser_err(response_result.err_msg);
-
-    return RUser_ok(user);
+    return handle_login_response(client_fd);
 }
 
 int standard_user_menu()
@@ -111,45 +105,14 @@ RVoid get_ticket_data_from_user(char *title, const int title_size, char *descrip
     return RVoid_ok();
 }
 
-/**
- * Le funzioni private di supporto
- */
-
-static int show_menu(const char *title, const char *options[], int option_count)
-{
-    int choice;
-
-    while (1)
-    {
-        clear_screen();
-        printf("========================================\n");
-        printf("           %s\n", title);
-        printf("========================================\n");
-
-        for (int i = 0; i < option_count; i++)
-        {
-            printf("  %d. %s\n", i, options[i]);
-        }
-        printf("----------------------------------------\n");
-
-        choice = read_int("➡️  Scegli un'opzione: ");
-
-        if (choice >= 0 && choice < option_count)
-        {
-            return choice;
-        }
-        printf("❌ Opzione non valida. Riprova.\n\n");
-    }
-}
-
-static void clear_input_buffer()
+void clear_input_buffer()
 {
     int c;
     while ((c = getchar()) != '\n' && c != EOF)
         ;
 }
 
-static RVoid read_line(char *buffer, const int size)
+RVoid read_line(char *buffer, const int size)
 {
     if (fgets(buffer, size, stdin) == NULL)
     {
@@ -171,7 +134,7 @@ static RVoid read_line(char *buffer, const int size)
     return RVoid_ok();
 }
 
-static int read_int(const char *prompt)
+int read_int(const char *prompt)
 {
     char buffer[64];
     long value;
@@ -207,11 +170,38 @@ static int read_int(const char *prompt)
     }
 }
 
-static void clear_screen()
+void clear_screen()
 {
 #ifdef _WIN32
     system("cls");
 #else
     system("clear");
 #endif
+}
+
+static int show_menu(const char *title, const char *options[], int option_count)
+{
+    int choice;
+
+    while (1)
+    {
+        // clear_screen();
+        printf("========================================\n");
+        printf("           %s\n", title);
+        printf("========================================\n");
+
+        for (int i = 0; i < option_count; i++)
+        {
+            printf("  %d. %s\n", i, options[i]);
+        }
+        printf("----------------------------------------\n");
+
+        choice = read_int("➡️  Scegli un'opzione: ");
+
+        if (choice >= 0 && choice < option_count)
+        {
+            return choice;
+        }
+        printf("❌ Opzione non valida. Riprova.\n\n");
+    }
 }

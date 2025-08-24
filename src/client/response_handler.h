@@ -2,7 +2,8 @@
 #define RESPONSE_HANDLER_H
 
 #include "result.h"
+#include "user.h"
 
-RVoid handle_login_response(const int client_fd);
+RUser handle_login_response(const int client_fd);
 
 #endif // RESPONSE_HANDLER_H

@@ -219,22 +219,9 @@ RCharPtr user_array_to_json(const UserArray *users)
             return RCharPtr_err("Failed to create JSON object");
         }
 
-        if (!cJSON_AddStringToObject(obj, USERNAME_FIELD, u->username))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add username to JSON object");
-        }
-        if (!cJSON_AddStringToObject(obj, PASSWORD_FIELD, u->password))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add password to JSON object");
-        }
-        if (!cJSON_AddNumberToObject(obj, USER_TYPE_FIELD, (int)u->type))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add type to JSON object");
-        }
-
+        cJSON_AddStringToObject(obj, USERNAME_FIELD, u->username);
+        cJSON_AddStringToObject(obj, PASSWORD_FIELD, u->password);
+        cJSON_AddNumberToObject(obj, USER_TYPE_FIELD, (int)u->type);
         cJSON_AddItemToArray(root, obj);
     }
 

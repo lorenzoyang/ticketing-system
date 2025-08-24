@@ -7,6 +7,6 @@
 
 RVoid send_login_request(const int client_fd, const User *user);
 
-RVoid send_create_ticket_request(const int client_fd, const char *title, const char *description, const TicketPriority priority, const TicketStatus status, const char *creator);
+RVoid send_create_ticket_request(const int client_fd, const char *title, const char *description, const TicketPriority priority, const char *creator);
 
 #endif // REQUEST_SENDER_H

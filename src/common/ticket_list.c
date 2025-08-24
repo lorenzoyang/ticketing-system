@@ -182,47 +182,14 @@ RCharPtr ticket_list_to_json(const TicketList *list)
             return RCharPtr_err("Failed to create JSON object");
         }
 
-        if (!cJSON_AddNumberToObject(obj, ID_FIELD, t->id))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add id to JSON object");
-        }
-        if (!cJSON_AddStringToObject(obj, TITLE_FIELD, t->title))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add title to JSON object");
-        }
-        if (!cJSON_AddStringToObject(obj, DESCRIPTION_FIELD, t->description))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add description to JSON object");
-        }
-        if (!cJSON_AddNumberToObject(obj, CREATION_DATE_FIELD, (double)t->creation_date))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add creation_date to JSON object");
-        }
-        if (!cJSON_AddNumberToObject(obj, PRIORITY_FIELD, (int)t->priority))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add priority to JSON object");
-        }
-        if (!cJSON_AddNumberToObject(obj, STATUS_FIELD, (int)t->status))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add status to JSON object");
-        }
-        if (!cJSON_AddStringToObject(obj, ASSIGNEE_FIELD, t->assignee))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add assignee to JSON object");
-        }
-        if (!cJSON_AddStringToObject(obj, CREATOR_FIELD, t->creator))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err("Failed to add creator to JSON object");
-        }
-
+        cJSON_AddNumberToObject(obj, ID_FIELD, t->id);
+        cJSON_AddStringToObject(obj, TITLE_FIELD, t->title);
+        cJSON_AddStringToObject(obj, DESCRIPTION_FIELD, t->description);
+        cJSON_AddNumberToObject(obj, CREATION_DATE_FIELD, (double)t->creation_date);
+        cJSON_AddNumberToObject(obj, PRIORITY_FIELD, (int)t->priority);
+        cJSON_AddNumberToObject(obj, STATUS_FIELD, (int)t->status);
+        cJSON_AddStringToObject(obj, ASSIGNEE_FIELD, t->assignee);
+        cJSON_AddStringToObject(obj, CREATOR_FIELD, t->creator);
         cJSON_AddItemToArray(root, obj);
         current = current->next;
     }

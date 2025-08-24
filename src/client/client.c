@@ -11,9 +11,13 @@
 #include "protocol.h"
 #include "user.h"
 #include "menu.h"
+#include "request_sender.h"
 
 // Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
 static void sigint_handler(int sig);
+
+static void handle_standard_user_option(const int option, const User *user);
+static void handle_agent_user_option(const int option, const User *user);
 
 // Variabile privata globale solo nel file attuale
 static int client_fd = -1;
@@ -41,10 +45,10 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
-    printf("Connected to server %s:%d (Client PID: %d)\n", SERVER_IP, SERVER_PORT, getpid());
-
     // Registrazione degli handler per i segnali
     signal(SIGINT, sigint_handler); // Ctrl+C
+
+    printf("Connected to server %s:%d (Client PID: %d)\n", SERVER_IP, SERVER_PORT, getpid());
 
     User user;
     bool logged_in = false;
@@ -53,29 +57,22 @@ int main(void)
         RUser login_result = login_menu(client_fd);
         if (RUser_is_err(login_result))
         {
-            printf("\n❌ Accesso fallito: %s\n", login_result.err_msg);
+            printf("\nAccesso fallito: %s\n", login_result.err_msg);
             continue;
         }
         user = login_result.value;
         logged_in = true;
-        printf("\n✅ Accesso effettuato con successo!\n");
+        printf("\nAccesso effettuato con successo!\n");
     }
     printf("\n👋 Benvenuto, %s!\n\n", user.username);
 
     MenuFunc user_menu = user.type == USER_STANDARD ? standard_user_menu : agent_user_menu;
+    void (*handle_option)(const int, const User *) = user.type == USER_STANDARD ? handle_standard_user_option : handle_agent_user_option;
     int option = EXIT_OPTION;
     do
     {
         option = user_menu();
-        switch (option)
-        {
-        case 1:
-            // Invia un nuovo ticket
-            break;
-        case 2:
-            // Visualizza lo stato dei tuoi ticket
-            break;
-        }
+        handle_option(option, &user);
     } while (option != EXIT_OPTION);
 
     close(client_fd);
@@ -96,28 +93,44 @@ static void sigint_handler(int sig)
     exit(EXIT_SUCCESS);
 }
 
-static void handle_standard_user_option(const int option)
+static void handle_standard_user_option(const int option, const User *user)
 {
     switch (option)
     {
+    case EXIT_OPTION:
+        break;
     case 1:
-        // Invia un nuovo ticket
+        char title[MAX_TITLE_LENGTH];
+        char description[MAX_DESCRIPTION_LENGTH];
+        TicketPriority priority;
+
+        RVoid result = get_ticket_data_from_user(title, MAX_TITLE_LENGTH, description, MAX_DESCRIPTION_LENGTH, &priority);
+        if (RVoid_is_err(result))
+        {
+            printf("❌ Impossibile leggere i dati del ticket: %s\n", result.err_msg);
+            break;
+        }
+        RVoid send_result = send_create_ticket_request(client_fd, title, description, priority, user->username);
+        // printf("\n✅ Ticket raccolto:\n");
+        // printf("Titolo: %s\n", title);
+        // printf("Descrizione: %s\n", description);
+        // printf("Priorità: %d\n", (int)priority);
+        // printf("Stato: %s\n", ticket_status_to_string(INITIAL_TICKET_STATUS));
         break;
     case 2:
-        // Visualizza lo stato dei tuoi ticket
         break;
     }
 }
 
-static void handle_agent_user_option(const int option)
+static void handle_agent_user_option(const int option, const User *user)
 {
     switch (option)
     {
+    case EXIT_OPTION:
+        break;
     case 1:
-        // Invia un nuovo ticket
         break;
     case 2:
-        // Visualizza lo stato dei tuoi ticket
         break;
     }
 }

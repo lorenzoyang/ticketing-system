@@ -23,6 +23,10 @@ typedef enum
     STATUS_CLOSED       // Ticket risolto o chiuso
 } TicketStatus;
 
+#define INITIAL_TICKET_STATUS STATUS_OPEN
+
+const char* ticket_status_to_string(TicketStatus status);
+
 /**
  * @enum TicketPriority
  * @brief Livello di priorità del ticket.

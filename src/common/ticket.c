@@ -40,7 +40,7 @@ RTicketPtr ticket_create(const char *title, const char *description, const Ticke
 
     ticket->creation_date = time(NULL);
     ticket->priority = priority;
-    ticket->status = STATUS_OPEN;
+    ticket->status = INITIAL_TICKET_STATUS; // Imposta lo stato iniziale del ticket
     ticket->assignee[0] = '\0';
 
     return RTicketPtr_ok(ticket);
@@ -59,5 +59,20 @@ void ticket_set_next_id(const int next_id)
     if (next_id > 0)
     {
         next_ticket_id = next_id;
+    }
+}
+
+const char *ticket_status_to_string(TicketStatus status)
+{
+    switch (status)
+    {
+    case STATUS_OPEN:
+        return "Aperto";
+    case STATUS_IN_PROGRESS:
+        return "In Lavorazione";
+    case STATUS_CLOSED:
+        return "Chiuso";
+    default:
+        return "Sconosciuto";
     }
 }

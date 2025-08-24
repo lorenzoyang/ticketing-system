@@ -2,7 +2,12 @@
 #define RESPONSE_SENDER_H
 
 #include "user_array.h"
+#include "cJSON.h"
 
-RVoid send_login_response(const int client_fd, const UserArray *users);
+RVoid send_client_response(const int client_fd, const UserArray *users);
+
+RVoid send_login_response(const int client_fd, cJSON *request_root, const UserArray *users);
+
+RVoid send_create_ticket_response(const int client_fd, cJSON *request_root);
 
 #endif // RESPONSE_SENDER_H

@@ -5,19 +5,20 @@
 #include "response_handler.h"
 #include "protocol.h"
 #include "cJSON.h"
+#include "user.h"
 
-RVoid handle_login_response(const int client_fd)
+RUser handle_login_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
     if (RCharPtr_is_err(result))
-        return RVoid_err(result.err_msg);
+        return RUser_err(result.err_msg);
 
     CharPtr response = result.value;
 
     cJSON *root = cJSON_Parse(response);
     free(response);
     if (!root)
-        return RVoid_err("Failed to parse response JSON");
+        return RUser_err("Failed to parse response JSON");
 
     cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
     cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
@@ -25,21 +26,47 @@ RVoid handle_login_response(const int client_fd)
     if (!jstatus || !cJSON_IsString(jstatus))
     {
         cJSON_Delete(root);
-        return RVoid_err("Malformed response: missing status");
+        return RUser_err("Malformed response: missing status");
     }
     if (!jmessage || !cJSON_IsString(jmessage))
     {
         cJSON_Delete(root);
-        return RVoid_err("Malformed response: missing message");
+        return RUser_err("Malformed response: missing message");
     }
 
     if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
     {
+        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
+        if (!data || !cJSON_IsObject(data))
+        {
+            cJSON_Delete(root);
+            return RUser_err("Malformed response: missing data");
+        }
+
+        cJSON *jusername = cJSON_GetObjectItemCaseSensitive(data, USERNAME_FIELD);
+        cJSON *jpassword = cJSON_GetObjectItemCaseSensitive(data, PASSWORD_FIELD);
+        cJSON *jtype = cJSON_GetObjectItemCaseSensitive(data, USER_TYPE_FIELD);
+
+        if (!jusername || !cJSON_IsString(jusername) ||
+            !jpassword || !cJSON_IsString(jpassword) ||
+            !jtype || !cJSON_IsNumber(jtype))
+        {
+            cJSON_Delete(root);
+            return RUser_err("Malformed response: invalid data");
+        }
+
+        User user;
+        strncpy(user.username, cJSON_GetStringValue(jusername), MAX_USERNAME_LENGTH - 1);
+        user.username[MAX_USERNAME_LENGTH - 1] = '\0';
+        strncpy(user.password, cJSON_GetStringValue(jpassword), MAX_PASSWORD_LENGTH - 1);
+        user.password[MAX_PASSWORD_LENGTH - 1] = '\0';
+        user.type = (UserType)(int)cJSON_GetNumberValue(jtype);
+
         cJSON_Delete(root);
-        return RVoid_ok();
+        return RUser_ok(user);
     }
 
-    RVoid err = RVoid_err(jmessage->valuestring);
+    RUser err = RUser_err(cJSON_GetStringValue(jmessage));
     cJSON_Delete(root);
     return err;
 }

@@ -1,5 +1,6 @@
 #include <arpa/inet.h>
 #include <string.h>
+#include <stdio.h>
 
 #include "request_sender.h"
 #include "cJSON.h"
@@ -26,20 +27,14 @@ RVoid send_login_request(const int client_fd, const User *user)
     cJSON_AddStringToObject(request_root, "command", LOGIN_COMMAND);
 
     cJSON *data = cJSON_CreateObject();
-
-    if (!cJSON_AddStringToObject(data, USERNAME_FIELD, user->username))
+    if (!data)
     {
-        cJSON_Delete(data);
         cJSON_Delete(request_root);
-        return RVoid_err("Failed to add username to JSON object");
-    }
-    if (!cJSON_AddStringToObject(data, PASSWORD_FIELD, user->password))
-    {
-        cJSON_Delete(data);
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to add password to JSON object");
+        return RVoid_err("Failed to create JSON data object");
     }
 
+    cJSON_AddStringToObject(data, USERNAME_FIELD, user->username);
+    cJSON_AddStringToObject(data, PASSWORD_FIELD, user->password);
     cJSON_AddItemToObject(request_root, "data", data);
 
     char *request_json = cJSON_Print(request_root);
@@ -60,12 +55,11 @@ RVoid send_login_request(const int client_fd, const User *user)
  *          TITLE_FIELD: "<ticket_title>",
  *          DESCRIPTION_FIELD: "<ticket_description>",
  *          PRIORITY_FIELD: "<ticket_priority>",
- *          STATUS_FIELD: "<ticket_status>",
  *          CREATOR_FIELD: "<ticket_creator>"
  *      }
  * }
  */
-RVoid send_create_ticket_request(const int client_fd, const char *title, const char *description, const TicketPriority priority, const TicketStatus status, const char *creator)
+RVoid send_create_ticket_request(const int client_fd, const char *title, const char *description, const TicketPriority priority, const char *creator)
 {
     if (!title || !description || !creator)
         return RVoid_err("Invalid argument: title, description, or creator is NULL");
@@ -83,38 +77,12 @@ RVoid send_create_ticket_request(const int client_fd, const char *title, const c
         return RVoid_err("Failed to create JSON data object");
     }
 
-    if (!cJSON_AddStringToObject(data, TITLE_FIELD, title))
-    {
-        cJSON_Delete(data);
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to add title to JSON object");
-    }
-    if (!cJSON_AddStringToObject(data, DESCRIPTION_FIELD, description))
-    {
-        cJSON_Delete(data);
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to add description to JSON object");
-    }
-    if (!cJSON_AddNumberToObject(data, PRIORITY_FIELD, (int)priority))
-    {
-        cJSON_Delete(data);
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to add priority to JSON object");
-    }
-    if (!cJSON_AddNumberToObject(data, STATUS_FIELD, (int)status))
-    {
-        cJSON_Delete(data);
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to add status to JSON object");
-    }
-    if (!cJSON_AddStringToObject(data, CREATOR_FIELD, creator))
-    {
-        cJSON_Delete(data);
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to add creator to JSON object");
-    }
-
+    cJSON_AddStringToObject(data, TITLE_FIELD, title);
+    cJSON_AddStringToObject(data, DESCRIPTION_FIELD, description);
+    cJSON_AddNumberToObject(data, PRIORITY_FIELD, (int)priority);
+    cJSON_AddStringToObject(data, CREATOR_FIELD, creator);
     cJSON_AddItemToObject(request_root, "data", data);
+
     char *request_json = cJSON_Print(request_root);
     cJSON_Delete(request_root);
     if (!request_json)

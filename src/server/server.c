@@ -61,6 +61,9 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
+    // Registrazione degli handler per i segnali
+    signal(SIGINT, sigint_handler); // Ctrl+C
+
     RUserArrayPtr users_result = load_user_array_from_file(USERS_JSON);
     if (RUserArrayPtr_is_err(users_result))
     {
@@ -68,12 +71,9 @@ int main(void)
         close(server_fd);
         exit(EXIT_FAILURE);
     }
-    UserArray *users = users_result.value;
+    const UserArray *users = users_result.value;
 
     printf("Server listening on port %d\n", SERVER_PORT);
-
-    // Registrazione degli handler per i segnali
-    signal(SIGINT, sigint_handler); // Ctrl+C
 
     while (running)
     {
@@ -111,11 +111,20 @@ int main(void)
             // Processo figlio
             printf("Child process created for client %s:%d\n", inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
             close(server_fd); // Il figlio non ha bisogno del socket di ascolto
-            RVoid result = send_login_response(client_fd, users);
-            if (RVoid_is_err(result))
+
+            // Loop: gestisce richieste multiple dal client finché non si disconnette o si verifica un errore
+            while (1)
             {
-                fprintf(stderr, "Failed to send login response: %s\n", result.err_msg);
+                RVoid result = send_client_response(client_fd, users);
+                if (RVoid_is_err(result))
+                {
+                    // Log dell'errore / disconnessione e uscita dal loop
+                    fprintf(stderr, "Client handler error or disconnect: %s\n", result.err_msg);
+                    break;
+                }
+                // Continua a ricevere la prossima richiesta
             }
+
             close(client_fd);
             exit(EXIT_SUCCESS);
         }

@@ -3,9 +3,10 @@
 
 #include "user_array.h"
 #include "ticket_list.h"
+#include "cJSON.h"
 
-RVoid handle_login_request(const int client_fd, const UserArray *users);
+RUserPtr handle_login_request(cJSON *request_root, const UserArray *users);
 
-RVoid handle_create_ticket_request(const int client_fd);
+RVoid handle_create_ticket_request(cJSON *request_root);
 
 #endif // REQUEST_HANDLER_H
