@@ -87,7 +87,8 @@ RVoid handle_create_ticket_request(cJSON *request_root)
 
     return execute_ticket_list_operation(
         TICKETS_JSON,
+        false,
         DEFAULT_PRIORITY_SORT_ORDER,
         add_ticket_operation,
-        &add_ticket_context);
+        (const void *)&add_ticket_context);
 }

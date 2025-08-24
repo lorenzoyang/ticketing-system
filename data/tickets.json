@@ -1,0 +1,28 @@
+[{
+		"id":	1,
+		"title":	"il primo ticket",
+		"description":	"la descrizione del primo ticket",
+		"creation_date":	1756053527,
+		"priority":	3,
+		"status":	1,
+		"assignee":	"",
+		"creator":	"username1"
+	}, {
+		"id":	2,
+		"title":	"titolo3",
+		"description":	"descrizioneione3",
+		"creation_date":	1756053838,
+		"priority":	1,
+		"status":	1,
+		"assignee":	"",
+		"creator":	"username2"
+	}, {
+		"id":	3,
+		"title":	"titolo2",
+		"description":	"descrizioneione2",
+		"creation_date":	1756053845,
+		"priority":	1,
+		"status":	1,
+		"assignee":	"",
+		"creator":	"username1"
+	}]

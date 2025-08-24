@@ -4,9 +4,9 @@
 #include "ticket_list.h"
 
 // Function pointer type per le operazioni sulla lista dei ticket
-typedef RVoid (*TicketListOperation)(TicketList *list, const void *context);
+typedef RVoid (*TicketListOperationFunc)(TicketList *list, const void *context);
 
-RVoid execute_ticket_list_operation(const char *filename, const PrioritySortOrder sort_order, const TicketListOperation operation, const void *context);
+RVoid execute_ticket_list_operation(const char *filename, bool readonly, const PrioritySortOrder sort_order, const TicketListOperationFunc operation, const void *context);
 
 typedef struct
 {
@@ -16,6 +16,6 @@ typedef struct
     const char *creator;
 } AddTicketContext;
 
-RVoid add_ticket_operation(TicketList *list, const AddTicketContext *context);
+RVoid add_ticket_operation(TicketList *list, const void *context);
 
 #endif // DATA_OPERATOR_H

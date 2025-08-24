@@ -4,7 +4,7 @@
 #include "data_operator.h"
 #include "data_manager.h"
 
-RVoid execute_ticket_list_operation(const char *filename, const PrioritySortOrder sort_order, const TicketListOperation operation, const void *context)
+RVoid execute_ticket_list_operation(const char *filename, bool readonly, const PrioritySortOrder sort_order, const TicketListOperationFunc operation, const void *context)
 {
     if (!filename || !operation)
         return RVoid_err("Invalid arguments: filename or operation is NULL");
@@ -13,7 +13,8 @@ RVoid execute_ticket_list_operation(const char *filename, const PrioritySortOrde
     TicketList *list = NULL;
     RVoid return_status = RVoid_ok(); // valore di ritorno predefinito: ok
 
-    fd = open(filename, O_RDWR | O_CREAT, 0666);
+    int open_flags = readonly ? O_RDONLY : (O_RDWR | O_CREAT);
+    fd = open(filename, open_flags, 0666);
     if (fd == -1)
     {
         return_status = RVoid_err("Failed to open file");
@@ -22,7 +23,7 @@ RVoid execute_ticket_list_operation(const char *filename, const PrioritySortOrde
 
     // Acquisire un lock di scrittura bloccante
     struct flock lock = {
-        .l_type = F_WRLCK,
+        .l_type = readonly ? F_RDLCK : F_WRLCK,
         .l_whence = SEEK_SET,
         .l_start = 0,
         .l_len = 0 // bloccare l’intero file
@@ -52,12 +53,15 @@ RVoid execute_ticket_list_operation(const char *filename, const PrioritySortOrde
         goto cleanup_unlock;
     }
 
-    // Scrivere i dati modificati nel file
-    RVoid save_status = save_ticket_list_to_fd(fd, list);
-    if (RVoid_is_err(save_status))
+    if (!readonly)
     {
-        return_status = save_status;
-        goto cleanup_unlock;
+        // Scrivere i dati modificati nel file
+        RVoid save_status = save_ticket_list_to_fd(fd, list);
+        if (RVoid_is_err(save_status))
+        {
+            return_status = save_status;
+            goto cleanup_unlock;
+        }
     }
 
     // --- Fine sezione critica ---
@@ -86,22 +90,22 @@ cleanup:
     return return_status;
 }
 
-RVoid add_ticket_operation(TicketList *list, const AddTicketContext *context)
+RVoid add_ticket_operation(TicketList *list, const void *context)
 {
     if (!list || !context)
         return RVoid_err("Invalid arguments: list or context is NULL");
+    const AddTicketContext *add_ticket_context = (const AddTicketContext *)context;
 
-    RTicketPtr result_ticket = ticket_create(context->title, context->description, context->priority, context->creator);
+    RTicketPtr result_ticket = ticket_create(
+        add_ticket_context->title,
+        add_ticket_context->description,
+        add_ticket_context->priority,
+        add_ticket_context->creator);
     if (RTicketPtr_is_err(result_ticket))
         return RVoid_err(result_ticket.err_msg);
     Ticket *new_ticket = result_ticket.value;
 
     RVoid insert_result = ticket_list_insert(list, new_ticket);
-    if (RVoid_is_err(insert_result))
-    {
-        ticket_destroy(new_ticket);
-        return RVoid_err(insert_result.err_msg);
-    }
-
-    return RVoid_ok();
+    ticket_destroy(new_ticket);
+    return insert_result;
 }

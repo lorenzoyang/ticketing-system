@@ -70,3 +70,41 @@ RUser handle_login_response(const int client_fd)
     cJSON_Delete(root);
     return err;
 }
+
+RVoid handle_create_ticket_response(const int client_fd)
+{
+    RCharPtr result = recv_with_size_prefix(client_fd);
+    if (RCharPtr_is_err(result))
+        return RVoid_err(result.err_msg);
+
+    CharPtr response = result.value;
+
+    cJSON *root = cJSON_Parse(response);
+    free(response);
+    if (!root)
+        return RVoid_err("Failed to parse response JSON");
+
+    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
+    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
+
+    if (!jstatus || !cJSON_IsString(jstatus))
+    {
+        cJSON_Delete(root);
+        return RVoid_err("Malformed response: missing status");
+    }
+    if (!jmessage || !cJSON_IsString(jmessage))
+    {
+        cJSON_Delete(root);
+        return RVoid_err("Malformed response: missing message");
+    }
+
+    if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
+    {
+        cJSON_Delete(root);
+        return RVoid_ok();
+    }
+
+    RVoid err = RVoid_err(cJSON_GetStringValue(jmessage));
+    cJSON_Delete(root);
+    return err;
+}
