@@ -108,3 +108,66 @@ RVoid handle_create_ticket_response(const int client_fd)
     cJSON_Delete(root);
     return err;
 }
+
+RTicketListPtr handle_get_user_tickets_response(const int client_fd)
+{
+    RCharPtr result = recv_with_size_prefix(client_fd);
+    if (RCharPtr_is_err(result))
+        return RTicketListPtr_err(result.err_msg);
+
+    CharPtr response = result.value;
+
+    cJSON *root = cJSON_Parse(response);
+    free(response);
+    if (!root)
+    {
+        return RTicketListPtr_err("Failed to parse response JSON");
+    }
+
+    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
+    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
+
+    if (!jstatus || !cJSON_IsString(jstatus))
+    {
+        cJSON_Delete(root);
+        return RTicketListPtr_err("Malformed response: missing status");
+    }
+    if (!jmessage || !cJSON_IsString(jmessage))
+    {
+        cJSON_Delete(root);
+        return RTicketListPtr_err("Malformed response: missing message");
+    }
+
+    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
+    {
+        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
+        if (!data)
+        {
+            cJSON_Delete(root);
+            return RTicketListPtr_err("Malformed response: missing data");
+        }
+
+        cJSON *jtickets = cJSON_GetObjectItemCaseSensitive(data, TICKETS_FIELD);
+
+        if (!jtickets || !cJSON_IsArray(jtickets))
+        {
+            cJSON_Delete(root);
+            return RTicketListPtr_err("Malformed response: missing tickets or invalid format");
+        }
+
+        char *tickets_json = cJSON_Print(jtickets);
+        if (!tickets_json)
+        {
+            cJSON_Delete(root);
+            return RTicketListPtr_err("Failed to serialize tickets array");
+        }
+
+        RTicketListPtr list_result = ticket_list_from_json(tickets_json);
+        cJSON_Delete(root);
+        return list_result;
+    }
+
+    RTicketListPtr err = RTicketListPtr_err(cJSON_GetStringValue(jmessage));
+    cJSON_Delete(root);
+    return err;
+}

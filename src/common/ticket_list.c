@@ -81,6 +81,98 @@ RVoid ticket_list_insert(TicketList *list, const Ticket *ticket)
     return RVoid_ok();
 }
 
+RTicketListPtr ticket_list_filter_by_creator(const TicketList *list, const char *creator)
+{
+    if (!list || !creator)
+        return RTicketListPtr_err("Invalid arguments: list or creator is NULL");
+
+    RTicketListPtr create_result = ticket_list_create(list->sort_order);
+    if (RTicketListPtr_is_err(create_result))
+        return RTicketListPtr_err("Failed to create filtered ticket list");
+
+    TicketList *filtered_tickets = create_result.value;
+
+    TicketNode *current = list->head;
+    while (current)
+    {
+        if (strcmp(current->ticket.creator, creator) == 0)
+        {
+            RVoid insert_result = ticket_list_insert(filtered_tickets, &current->ticket);
+            if (RVoid_is_err(insert_result))
+            {
+                ticket_list_destroy(filtered_tickets);
+                return RTicketListPtr_err(insert_result.err_msg);
+            }
+        }
+        current = current->next;
+    }
+
+    return RTicketListPtr_ok(filtered_tickets);
+}
+
+RVoid ticket_list_print(const TicketList *list)
+{
+    if (!list)
+        return RVoid_err("Invalid argument: list is NULL");
+
+    if (ticket_list_is_empty(list))
+    {
+        printf("Nessun ticket disponibile.\n");
+        return RVoid_ok();
+    }
+
+    printf("Elenco ticket (totale: %zu):\n", list->size);
+    TicketNode *current = list->head;
+    char date_buf[64];
+    while (current)
+    {
+        const Ticket *t = &current->ticket;
+
+        struct tm *tm_info = localtime(&t->creation_date);
+        if (tm_info)
+        {
+            if (strftime(date_buf, sizeof(date_buf), "%Y-%m-%d %H:%M:%S", tm_info) == 0)
+                snprintf(date_buf, sizeof(date_buf), "unknown");
+        }
+        else
+        {
+            snprintf(date_buf, sizeof(date_buf), "unknown");
+        }
+
+        const char *priority_str;
+        switch (t->priority)
+        {
+        case PRIORITY_LOW:
+            priority_str = "Bassa";
+            break;
+        case PRIORITY_MEDIUM:
+            priority_str = "Media";
+            break;
+        case PRIORITY_HIGH:
+            priority_str = "Alta";
+            break;
+        default:
+            priority_str = "Sconosciuta";
+            break;
+        }
+
+        printf("----------------------------------------\n");
+        printf("ID: %d\n", t->id);
+        printf("Titolo: %s\n", t->title);
+        printf("Descrizione: %s\n", t->description);
+        printf("Data creazione: %s\n", date_buf);
+        printf("Priorità: %s (%d)\n", priority_str, (int)t->priority);
+        printf("Stato: %s\n", ticket_status_to_string(t->status));
+        printf("Agente assegnato: %s\n", t->assignee[0] ? t->assignee : "(nessuno)");
+        printf("Creatore: %s\n", t->creator);
+
+        current = current->next;
+    }
+    printf("----------------------------------------\n");
+
+    return RVoid_ok();
+}
+
 RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id)
 {
     if (!list || !list->head)

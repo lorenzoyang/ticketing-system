@@ -1,3 +1,17 @@
+/**
+ * Questo modulo definisce le funzioni responsabili dell'invio delle risposte ai client.
+ *
+ * Convenzione:
+ * - Tutte le funzioni di invio delle risposte iniziano con il prefisso "send_".
+ * - Il file server.c invoca unicamente la funzione 'send_client_response'.
+ *   Quest’ultima, in base al comando ricevuto dal client, seleziona e chiama
+ *   la funzione di invio specifica corrispondente.
+ *
+ * Gestione della memoria:
+ * - Le funzioni specifiche di invio (quindi tutte tranne 'send_client_response')
+ *   hanno la responsabilità di liberare la memoria allocata per 'request_root'.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -34,6 +48,10 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         return send_create_ticket_response(client_fd, request_root);
     }
+    if (strcmp(cJSON_GetStringValue(jcommand), GET_USER_TICKETS_COMMAND) == 0)
+    {
+        return send_get_user_tickets_response(client_fd, request_root);
+    }
     // TODO
     // Implement response handling for invalid commands
     return RVoid_err("Unknown command");
@@ -57,11 +75,18 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
  */
 RVoid send_login_response(const int client_fd, cJSON *request_root, const UserArray *users)
 {
+    if (!request_root || !users)
+        return RVoid_err("Invalid arguments: request_root or users is NULL");
+
+    // user contenuto nel RUserPtr fa parte del UserArray (users)
     RUserPtr result = handle_login_request(request_root, users);
+    cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
+    {
         return RVoid_err("Failed to create response JSON");
+    }
 
     if (RUserPtr_is_err(result))
     {
@@ -75,26 +100,28 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
 
         User *user = result.value;
 
-        cJSON *data_obj = cJSON_CreateObject();
-        if (!data_obj)
+        cJSON *data = cJSON_CreateObject();
+        if (!data)
         {
-            cJSON_Delete(response_root);
             return RVoid_err("Failed to create data object in response JSON");
         }
 
-        cJSON_AddStringToObject(data_obj, USERNAME_FIELD, user->username);
-        cJSON_AddStringToObject(data_obj, PASSWORD_FIELD, user->password);
-        cJSON_AddNumberToObject(data_obj, USER_TYPE_FIELD, (int)user->type);
-        cJSON_AddItemToObject(response_root, "data", data_obj);
+        cJSON_AddStringToObject(data, USERNAME_FIELD, user->username);
+        cJSON_AddStringToObject(data, PASSWORD_FIELD, user->password);
+        cJSON_AddNumberToObject(data, USER_TYPE_FIELD, (int)user->type);
+        cJSON_AddItemToObject(response_root, "data", data);
     }
 
     char *response_json = cJSON_Print(response_root);
     cJSON_Delete(response_root);
     if (!response_json)
+    {
         return RVoid_err("Failed to serialize response JSON");
+    }
 
     RVoid send_result = send_with_size_prefix(client_fd, response_json);
     cJSON_free(response_json);
+
     return send_result;
 }
 
@@ -109,13 +136,20 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
  *      "message": "Ticket creation failed"
  * }
  */
+// devo rilasciare anche la memoria allocata per 'request_root'
 RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
 {
+    if (!request_root)
+        return RVoid_err("Invalid argument: request_root is NULL");
+
     RVoid result = handle_create_ticket_request(request_root);
+    cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
+    {
         return RVoid_err("Failed to create response JSON");
+    }
 
     if (RVoid_is_err(result))
     {
@@ -130,10 +164,118 @@ RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
 
     char *response_json = cJSON_Print(response_root);
     cJSON_Delete(response_root);
+
     if (!response_json)
+    {
         return RVoid_err("Failed to serialize response JSON");
+    }
 
     RVoid send_result = send_with_size_prefix(client_fd, response_json);
     cJSON_free(response_json);
+
+    return send_result;
+}
+
+/**
+ * {
+ *      "status": JSON_STATUS_SUCCESS,
+ *      "message": "Tickets retrieved successfully",
+ *      "data": {
+ *          TICKETS_FIELD: [
+ *              {
+ *                  ID_FIELD: <id>,
+ *                  TITLE_FIELD: "<title>",
+ *                  DESCRIPTION_FIELD: "<description>",
+ *                  CREATION_DATE_FIELD: <creation_date>,
+ *                  PRIORITY_FIELD: <priority>,
+ *                  STATUS_FIELD: <status>,
+ *                  ASSIGNEE_FIELD: "<assignee>",
+ *                  CREATOR_FIELD: "<creator>"
+ *              },
+ *              {
+ *                  ...
+ *              }
+ *          ]
+ *      }
+ * }
+ *
+ * {
+ *      "status": JSON_STATUS_ERROR,
+ *      "message": "Failed to retrieve user tickets"
+ * }
+ */
+// devo rilasciare anche la memoria allocata per 'request_root'
+RVoid send_get_user_tickets_response(const int client_fd, cJSON *request_root)
+{
+    if (!request_root)
+        return RVoid_err("Invalid argument: request_root is NULL");
+
+    RTicketListPtr filtered_list_result = handle_get_user_tickets_request(request_root);
+    cJSON_Delete(request_root);
+
+    cJSON *response_root = cJSON_CreateObject();
+    if (!response_root)
+    {
+        if (!RTicketListPtr_is_err(filtered_list_result))
+            ticket_list_destroy(filtered_list_result.value);
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    if (RTicketListPtr_is_err(filtered_list_result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", filtered_list_result.err_msg);
+    }
+    else
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+        cJSON_AddStringToObject(response_root, "message", "Tickets retrieved successfully");
+
+        TicketList *filtered_list = filtered_list_result.value;
+
+        cJSON *data = cJSON_CreateObject();
+        if (!data)
+        {
+            ticket_list_destroy(filtered_list);
+            cJSON_Delete(response_root);
+            return RVoid_err("Failed to create data object in response JSON");
+        }
+
+        RCharPtr tickets_json_result = ticket_list_to_json(filtered_list);
+        ticket_list_destroy(filtered_list);
+
+        if (RCharPtr_is_err(tickets_json_result))
+        {
+            cJSON_Delete(data);
+            cJSON_Delete(response_root);
+            return RVoid_err(tickets_json_result.err_msg);
+        }
+
+        char *tickets_json = tickets_json_result.value;
+        cJSON *tickets_array = cJSON_Parse(tickets_json);
+        cJSON_free(tickets_json);
+
+        if (!tickets_array)
+        {
+            cJSON_Delete(data);
+            cJSON_Delete(response_root);
+            return RVoid_err("Failed to parse tickets JSON");
+        }
+
+        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_array);
+        cJSON_AddItemToObject(response_root, "data", data);
+    }
+
+    char *response_json = cJSON_Print(response_root);
+    cJSON_Delete(response_root);
+
+    if (!response_json)
+    {
+        return RVoid_err("Failed to serialize response JSON");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, response_json);
+    cJSON_free(response_json);
+
     return send_result;
 }

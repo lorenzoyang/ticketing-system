@@ -7,6 +7,8 @@
 #include "result.h"
 #include "protocol.h"
 
+#define TICKETS_FIELD "tickets"
+
 /**
  * @struct TicketNode
  * @brief Nodo di una lista semplicemente concatenata che contiene un Ticket.
@@ -64,6 +66,10 @@ RTicketListPtr ticket_list_create(const PrioritySortOrder sort_order);
 void ticket_list_destroy(const TicketList *list);
 
 RVoid ticket_list_insert(TicketList *list, const Ticket *ticket);
+
+RTicketListPtr ticket_list_filter_by_creator(const TicketList *list, const char *creator);
+
+RVoid ticket_list_print(const TicketList *list);
 
 RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
 

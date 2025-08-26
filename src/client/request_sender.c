@@ -93,3 +93,85 @@ RVoid send_create_ticket_request(const int client_fd, const char *title, const c
 
     return send_result;
 }
+
+/**
+ * {
+ *     "command": GET_USER_TICKETS_COMMAND,
+ *     "data": {
+ *         USERNAME_FIELD: "<username>"
+ *     }
+ * }
+ */
+RVoid send_get_user_tickets_request(const int client_fd, const char *username)
+{
+    if (!username)
+        return RVoid_err("Invalid argument: username is NULL");
+
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+        return RVoid_err("Failed to create JSON object");
+
+    cJSON_AddStringToObject(request_root, "command", GET_USER_TICKETS_COMMAND);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+
+    cJSON_AddStringToObject(data, USERNAME_FIELD, username);
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+        return RVoid_err("Failed to serialize JSON request");
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}
+
+/**
+ * {
+ *     "command": SEARCH_TICKETS_COMMAND,
+ *     "data": {
+ *         SEARCH_FIELD: "<search_field>",
+ *         SEARCH_VALUE: "<search_value>"
+ *     }
+ * }
+ */
+RVoid send_search_tickets_request(const int client_fd, const char *search_field, const char *search_value)
+{
+    if (!search_field || !search_value)
+        return RVoid_err("Invalid argument: search_field or search_value is NULL");
+
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+        return RVoid_err("Failed to create JSON object");
+
+    cJSON_AddStringToObject(request_root, "command", SEARCH_TICKETS_COMMAND);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+
+    cJSON_AddStringToObject(data, SEARCH_FIELD, search_field);
+    cJSON_AddStringToObject(data, SEARCH_VALUE, search_value);
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+        return RVoid_err("Failed to serialize JSON request");
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}

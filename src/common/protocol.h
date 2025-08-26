@@ -26,8 +26,13 @@ RCharPtr recv_with_size_prefix(int socket_fd);
 
 #define LOGIN_COMMAND "login"
 #define CREATE_TICKET_COMMAND "create_ticket"
+#define GET_USER_TICKETS_COMMAND "get_user_tickets"
+#define SEARCH_TICKETS_COMMAND "search_tickets"
 
 #define JSON_STATUS_SUCCESS "success"
 #define JSON_STATUS_ERROR "error"
+
+#define SEARCH_FIELD "search_field"
+#define SEARCH_VALUE "search_value"
 
 #endif // PROTOCOL_H

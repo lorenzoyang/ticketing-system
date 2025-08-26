@@ -109,3 +109,19 @@ RVoid add_ticket_operation(TicketList *list, const void *context)
     ticket_destroy(new_ticket);
     return insert_result;
 }
+
+RVoid get_user_tickets_operation(TicketList *list, const void *context)
+{
+    if (!list || !context)
+        return RVoid_err("Invalid arguments: list or context is NULL");
+    GetUserTicketsContext *get_user_tickets_context = (GetUserTicketsContext *)context;
+
+    RTicketListPtr result_filtered_list = ticket_list_filter_by_creator(list, get_user_tickets_context->username);
+    if (RTicketListPtr_is_err(result_filtered_list))
+        return RVoid_err(result_filtered_list.err_msg);
+
+    TicketList *filtered_list = result_filtered_list.value;
+    get_user_tickets_context->filtered_list = filtered_list;
+
+    return RVoid_ok();
+}
