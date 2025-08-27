@@ -52,7 +52,7 @@ const char *ticket_priority_to_string(TicketPriority priority);
  */
 typedef struct
 {
-    int id; // Identificatore univoco del ticket (generato automaticamente)
+    int id; // identificatore univoco del ticket (generato automaticamente)
     char title[MAX_TITLE_LENGTH];
     char description[MAX_DESCRIPTION_LENGTH];
     time_t creation_date;

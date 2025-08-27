@@ -26,7 +26,6 @@ RCharPtr recv_with_size_prefix(int socket_fd);
 
 #define LOGIN_COMMAND "login"
 #define CREATE_TICKET_COMMAND "create_ticket"
-#define GET_USER_TICKETS_COMMAND "get_user_tickets"
 #define SEARCH_TICKETS_COMMAND "search_tickets"
 
 #define JSON_STATUS_SUCCESS "success"
@@ -34,5 +33,19 @@ RCharPtr recv_with_size_prefix(int socket_fd);
 
 #define SEARCH_FIELD "search_field"
 #define SEARCH_VALUE "search_value"
+
+/**
+ * @enum FieldType
+ * @brief Enum che rappresenta i possibili tipi di campo per la ricerca dei ticket.
+ *
+ * Utilizzato nelle richieste di ricerca per specificare la natura del campo (stringa o intero).
+ */
+typedef enum
+{
+    FIELD_TYPE_STR = 0,
+    FIELD_TYPE_INT = 1
+} FieldType;
+
+#define FIELD_TYPE "field_type"
 
 #endif // PROTOCOL_H

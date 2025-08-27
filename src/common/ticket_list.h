@@ -67,15 +67,7 @@ void ticket_list_destroy(const TicketList *list);
 
 RVoid ticket_list_insert(TicketList *list, const Ticket *ticket);
 
-RTicketListPtr ticket_list_filter_by_creator(const TicketList *list, const char *creator);
-
 RVoid ticket_list_print(const TicketList *list);
-
-RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
-
-Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id);
-
-RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
 
 size_t ticket_list_size(const TicketList *list);
 
@@ -84,5 +76,17 @@ bool ticket_list_is_empty(const TicketList *list);
 RCharPtr ticket_list_to_json(const TicketList *list);
 
 RTicketListPtr ticket_list_from_json(const char *json);
+
+RTicketListPtr ticket_list_filter_by_field(const TicketList *list, const char *search_field, const void *search_value);
+
+/** Da ancora utilizzare */
+RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
+
+Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id);
+
+RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
+/** */
+
+typedef RVoid (*TicketSearchFunc)(const Ticket *, const void *);
 
 #endif // TICKET_LIST_H

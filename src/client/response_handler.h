@@ -9,6 +9,6 @@ RUser handle_login_response(const int client_fd);
 
 RVoid handle_create_ticket_response(const int client_fd);
 
-RTicketListPtr handle_get_user_tickets_response(const int client_fd);
+RTicketListPtr handle_search_tickets_response(const int client_fd);
 
 #endif // RESPONSE_HANDLER_H

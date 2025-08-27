@@ -109,7 +109,7 @@ RVoid handle_create_ticket_response(const int client_fd)
     return err;
 }
 
-RTicketListPtr handle_get_user_tickets_response(const int client_fd)
+RTicketListPtr handle_search_tickets_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
     if (RCharPtr_is_err(result))

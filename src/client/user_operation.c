@@ -23,6 +23,7 @@ void standard_user_option_operation(const int client_fd, const int option, const
         break;
     }
 }
+
 static void standard_user_create_ticket_option(const int client_fd, const User *user)
 {
     char title[MAX_TITLE_LENGTH];
@@ -54,15 +55,17 @@ static void standard_user_create_ticket_option(const int client_fd, const User *
     printf("    Stato: %s\n", ticket_status_to_string(INITIAL_TICKET_STATUS));
 }
 
+static RVoid handle_ticket_search(const int client_fd, const int search_field);
+
 static void standard_user_view_tickets_option(const int client_fd, const User *user)
 {
-    RVoid send_result = send_get_user_tickets_request(client_fd, user->username);
+    RVoid send_result = send_search_tickets_request(client_fd, CREATOR_FIELD, FIELD_TYPE_STR, user->username);
     if (RVoid_is_err(send_result))
     {
         fprintf(stderr, "Impossibile inviare la richiesta di recupero ticket: %s\n", send_result.err_msg);
         return;
     }
-    RTicketListPtr response_result = handle_get_user_tickets_response(client_fd);
+    RTicketListPtr response_result = handle_search_tickets_response(client_fd);
     if (RTicketListPtr_is_err(response_result))
     {
         fprintf(stderr, "Errore nel recupero dei ticket: %s\n", response_result.err_msg);
@@ -77,71 +80,90 @@ static void standard_user_view_tickets_option(const int client_fd, const User *u
     {
         return;
     }
+
+    RVoid search_result = handle_ticket_search(client_fd, search_field);
+    if (RVoid_is_err(search_result))
+    {
+        fprintf(stderr, "Errore durante la ricerca: %s\n", search_result.err_msg);
+    }
+}
+
+static RVoid handle_ticket_search(const int client_fd, const int search_field)
+{
+    RVoid send_result;
+    RTicketListPtr response_result;
+    TicketList *ticket_list;
+
     switch (search_field)
     {
     case 1: // titolo
     {
         char search_value[MAX_TITLE_LENGTH];
         RVoid input_result = str_search_value_from_client("Titolo", search_value, MAX_TITLE_LENGTH);
-
         if (RVoid_is_err(input_result))
         {
-            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
-            return;
+            return RVoid_err("Impossibile leggere il valore di ricerca per il titolo");
         }
 
-        // DEBUG
-        printf("Valore di ricerca per '%s': %s\n", "Titolo", search_value);
+        send_result = send_search_tickets_request(client_fd, TITLE_FIELD, FIELD_TYPE_STR, search_value);
+        break;
     }
-    break;
     case 2: // priorità
     {
         TicketPriority priority;
         RVoid input_result = ticket_priority_from_client(&priority);
-
         if (RVoid_is_err(input_result))
         {
-            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
-            return;
+            return RVoid_err("Impossibile leggere il valore di ricerca per la priorità");
         }
 
-        // DEBUG
-        printf("Valore di ricerca per '%s': %d\n", "Priorità", (int)priority);
+        send_result = send_search_tickets_request(client_fd, PRIORITY_FIELD, FIELD_TYPE_INT, (int *)&priority);
+        break;
     }
-    break;
     case 3: // stato
     {
         TicketStatus status;
         RVoid input_result = ticket_status_from_client(&status);
-
         if (RVoid_is_err(input_result))
         {
-            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
-            return;
+            return RVoid_err("Impossibile leggere il valore di ricerca per lo stato");
         }
 
-        // DEBUG
-        printf("Valore di ricerca per '%s': %d\n", "Stato", (int)status);
+        send_result = send_search_tickets_request(client_fd, STATUS_FIELD, FIELD_TYPE_INT, (int *)&status);
+        break;
     }
-    break;
     case 4: // agente assegnato
     {
         char search_value[MAX_USERNAME_LENGTH];
         RVoid input_result = str_search_value_from_client("Agente Assegnato", search_value, MAX_USERNAME_LENGTH);
-
         if (RVoid_is_err(input_result))
         {
-            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
-            return;
+            return RVoid_err("Impossibile leggere il valore di ricerca per l'agente assegnato");
         }
 
-        // DEBUG
-        printf("Valore di ricerca per '%s': %s\n", "Agente Assegnato", search_value);
-    }
-    break;
-    default:
+        send_result = send_search_tickets_request(client_fd, ASSIGNEE_FIELD, FIELD_TYPE_STR, search_value);
         break;
     }
+    default:
+        return RVoid_err("Campo di ricerca non valido");
+    }
+
+    if (RVoid_is_err(send_result))
+    {
+        return RVoid_err("Impossibile inviare la richiesta di ricerca ticket");
+    }
+
+    response_result = handle_search_tickets_response(client_fd);
+    if (RTicketListPtr_is_err(response_result))
+    {
+        return RVoid_err("Errore nella ricerca dei ticket");
+    }
+
+    ticket_list = response_result.value;
+    ticket_list_print(ticket_list);
+    ticket_list_destroy(ticket_list);
+
+    return RVoid_ok();
 }
 
 void agent_user_option_operation(const int client_fd, const int option, const User *user)

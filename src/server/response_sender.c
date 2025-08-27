@@ -14,6 +14,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 #include "response_sender.h"
 #include "request_handler.h"
@@ -48,9 +49,9 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         return send_create_ticket_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), GET_USER_TICKETS_COMMAND) == 0)
+    if (strcmp(cJSON_GetStringValue(jcommand), SEARCH_TICKETS_COMMAND) == 0)
     {
-        return send_get_user_tickets_response(client_fd, request_root);
+        return send_search_tickets_response(client_fd, request_root);
     }
     // TODO
     // Implement response handling for invalid commands
@@ -136,7 +137,6 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
  *      "message": "Ticket creation failed"
  * }
  */
-// devo rilasciare anche la memoria allocata per 'request_root'
 RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
@@ -204,13 +204,12 @@ RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
  *      "message": "Failed to retrieve user tickets"
  * }
  */
-// devo rilasciare anche la memoria allocata per 'request_root'
-RVoid send_get_user_tickets_response(const int client_fd, cJSON *request_root)
+RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
         return RVoid_err("Invalid argument: request_root is NULL");
 
-    RTicketListPtr filtered_list_result = handle_get_user_tickets_request(request_root);
+    RTicketListPtr filtered_list_result = handle_search_tickets_request(request_root);
     cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();

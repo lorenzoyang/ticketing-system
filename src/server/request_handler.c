@@ -83,57 +83,64 @@ RVoid handle_create_ticket_request(cJSON *request_root)
         (const void *)&add_ticket_context);
 }
 
-RTicketListPtr handle_get_user_tickets_request(cJSON *request_root)
+RTicketListPtr handle_search_tickets_request(cJSON *request_root)
 {
     cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
     if (!data || !cJSON_IsObject(data))
     {
-        return RTicketListPtr_err("Malformed get user tickets request: missing data");
+        return RTicketListPtr_err("Malformed search tickets request: missing data");
     }
 
-    cJSON *jusername = cJSON_GetObjectItemCaseSensitive(data, USERNAME_FIELD);
-    if (!jusername || !cJSON_IsString(jusername))
+    cJSON *jsearch_field = cJSON_GetObjectItemCaseSensitive(data, SEARCH_FIELD);
+    cJSON *jfield_type = cJSON_GetObjectItemCaseSensitive(data, FIELD_TYPE);
+    if (!jsearch_field || !cJSON_IsString(jsearch_field) ||
+        !jfield_type || !cJSON_IsNumber(jfield_type))
     {
-        return RTicketListPtr_err("Malformed get user tickets data: missing username");
+        return RTicketListPtr_err("Malformed search tickets data");
     }
 
-    const char *username = cJSON_GetStringValue(jusername);
+    const char *search_field = cJSON_GetStringValue(jsearch_field);
+    FieldType field_type = (FieldType)(int)cJSON_GetNumberValue(jfield_type);
+    const void *search_value = NULL;
 
-    GetUserTicketsContext get_user_tickets_context = {
-        .username = username,
+    int search_value_int;
+    cJSON *jsearch_value = cJSON_GetObjectItemCaseSensitive(data, SEARCH_VALUE);
+    switch (field_type)
+    {
+    case FIELD_TYPE_STR:
+        if (!jsearch_value || !cJSON_IsString(jsearch_value))
+        {
+            return RTicketListPtr_err("Malformed search tickets data");
+        }
+        search_value = cJSON_GetStringValue(jsearch_value);
+        break;
+    case FIELD_TYPE_INT:
+        if (!jsearch_value || !cJSON_IsNumber(jsearch_value))
+        {
+            return RTicketListPtr_err("Malformed search tickets data");
+        }
+        search_value_int = (int)cJSON_GetNumberValue(jsearch_value);
+        search_value = (const void *)&search_value_int;
+        break;
+    default:
+        return RTicketListPtr_err("Malformed search tickets data: invalid field_type");
+        break;
+    }
+
+    SearchTicketsContext search_tickets_context = {
+        .search_field = search_field,
+        .search_value = search_value,
         .filtered_list = NULL};
 
     RVoid result = execute_ticket_list_operation(
         TICKETS_JSON,
         true,
         DEFAULT_PRIORITY_SORT_ORDER,
-        get_user_tickets_operation,
-        (const void *)&get_user_tickets_context);
+        search_tickets_operation,
+        (const void *)&search_tickets_context);
 
     if (RVoid_is_err(result))
         return RTicketListPtr_err(result.err_msg);
 
-    return RTicketListPtr_ok(get_user_tickets_context.filtered_list);
+    return RTicketListPtr_ok(search_tickets_context.filtered_list);
 }
-
-// RTicketListPtr handle_search_tickets_request(cJSON *request_root)
-// {
-//     cJSON *jdata = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-//     if (!jdata || !cJSON_IsObject(jdata))
-//     {
-//         cJSON_Delete(request_root);
-//         return RTicketListPtr_err("Malformed search tickets request: missing data");
-//     }
-
-//     cJSON *jsearch_field = cJSON_GetObjectItemCaseSensitive(jdata, SEARCH_FIELD);
-//     cJSON *jsearch_value = cJSON_GetObjectItemCaseSensitive(jdata, SEARCH_VALUE);
-//     if (!jsearch_field || !cJSON_IsString(jsearch_field) ||
-//         !jsearch_value || !cJSON_IsString(jsearch_value))
-//     {
-//         cJSON_Delete(request_root);
-//         return RTicketListPtr_err("Malformed search tickets data");
-//     }
-
-//     const char *search_field = cJSON_GetStringValue(jsearch_field);
-//     const char *search_value = cJSON_GetStringValue(jsearch_value);
-// }

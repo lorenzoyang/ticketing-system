@@ -94,4 +94,9 @@ static inline bool RVoid_is_err(RVoid r)
     return !r.ok;
 }
 
+static inline bool RVoid_is_ok(RVoid r)
+{
+    return r.ok;
+}
+
 #endif // RESULT_H

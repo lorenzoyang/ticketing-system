@@ -1,4 +1,5 @@
 #include <fcntl.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "data_operator.h"
@@ -110,18 +111,18 @@ RVoid add_ticket_operation(TicketList *list, const void *context)
     return insert_result;
 }
 
-RVoid get_user_tickets_operation(TicketList *list, const void *context)
+RVoid search_tickets_operation(TicketList *list, const void *context)
 {
     if (!list || !context)
         return RVoid_err("Invalid arguments: list or context is NULL");
-    GetUserTicketsContext *get_user_tickets_context = (GetUserTicketsContext *)context;
+    SearchTicketsContext *search_tickets_context = (SearchTicketsContext *)context;
 
-    RTicketListPtr result_filtered_list = ticket_list_filter_by_creator(list, get_user_tickets_context->username);
+    RTicketListPtr result_filtered_list = ticket_list_filter_by_field(list, search_tickets_context->search_field, search_tickets_context->search_value);
     if (RTicketListPtr_is_err(result_filtered_list))
         return RVoid_err(result_filtered_list.err_msg);
 
     TicketList *filtered_list = result_filtered_list.value;
-    get_user_tickets_context->filtered_list = filtered_list;
+    search_tickets_context->filtered_list = filtered_list;
 
     return RVoid_ok();
 }

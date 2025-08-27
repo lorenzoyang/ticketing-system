@@ -81,35 +81,6 @@ RVoid ticket_list_insert(TicketList *list, const Ticket *ticket)
     return RVoid_ok();
 }
 
-RTicketListPtr ticket_list_filter_by_creator(const TicketList *list, const char *creator)
-{
-    if (!list || !creator)
-        return RTicketListPtr_err("Invalid arguments: list or creator is NULL");
-
-    RTicketListPtr create_result = ticket_list_create(list->sort_order);
-    if (RTicketListPtr_is_err(create_result))
-        return RTicketListPtr_err("Failed to create filtered ticket list");
-
-    TicketList *filtered_tickets = create_result.value;
-
-    TicketNode *current = list->head;
-    while (current)
-    {
-        if (strcmp(current->ticket.creator, creator) == 0)
-        {
-            RVoid insert_result = ticket_list_insert(filtered_tickets, &current->ticket);
-            if (RVoid_is_err(insert_result))
-            {
-                ticket_list_destroy(filtered_tickets);
-                return RTicketListPtr_err(insert_result.err_msg);
-            }
-        }
-        current = current->next;
-    }
-
-    return RTicketListPtr_ok(filtered_tickets);
-}
-
 RVoid ticket_list_print(const TicketList *list)
 {
     if (!list)
@@ -142,77 +113,6 @@ RVoid ticket_list_print(const TicketList *list)
     printf("----------------------------------------\n");
 
     return RVoid_ok();
-}
-
-RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id)
-{
-    if (!list || !list->head)
-        return RVoid_err("Invalid arguments: list or head is NULL");
-
-    if (list->head->ticket.id == ticket_id)
-    {
-        TicketNode *temp = list->head;
-        list->head = list->head->next;
-        free(temp);
-        list->size--;
-        return RVoid_ok();
-    }
-
-    TicketNode *current = list->head;
-    while (current->next && current->next->ticket.id != ticket_id)
-    {
-        current = current->next;
-    }
-
-    if (current->next)
-    {
-        TicketNode *temp = current->next;
-        current->next = temp->next;
-        free(temp);
-        list->size--;
-        return RVoid_ok();
-    }
-
-    return RVoid_err("Ticket with the given ID does not exist");
-}
-
-Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id)
-{
-    if (!list)
-        return NULL;
-
-    TicketNode *current = list->head;
-    while (current)
-    {
-        if (current->ticket.id == ticket_id)
-        {
-            return &current->ticket;
-        }
-        current = current->next;
-    }
-
-    return NULL;
-}
-
-RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
-{
-    if (!list || !updated_ticket)
-        return RVoid_err("Invalid arguments: list or updated_ticket is NULL");
-
-    Ticket *existing = ticket_list_find_by_id(list, updated_ticket->id);
-    if (!existing)
-        return RVoid_err("Ticket with the given ID does not exist");
-
-    if (existing->priority != updated_ticket->priority)
-    {
-        ticket_list_remove_by_id(list, updated_ticket->id);
-        return ticket_list_insert(list, updated_ticket);
-    }
-    else
-    {
-        *existing = *updated_ticket;
-        return RVoid_ok();
-    }
 }
 
 size_t ticket_list_size(const TicketList *list)
@@ -354,4 +254,179 @@ RTicketListPtr ticket_list_from_json(const char *json)
 
     cJSON_Delete(root);
     return RTicketListPtr_ok(list);
+}
+
+/**
+ * Le funzioni private di ricerca
+ */
+
+// Funzione privata di ricerca per il creatore del ticket
+static RVoid search_ticket_by_creator(const Ticket *ticket, const void *search_value)
+{
+    const char *search_creator = (const char *)search_value;
+    if (strcmp(ticket->creator, search_creator) == 0)
+        return RVoid_ok();
+    return RVoid_err("No match found");
+}
+
+// Funzione privata di ricerca per il titolo del ticket
+static RVoid search_ticket_by_title(const Ticket *ticket, const void *search_value)
+{
+    const char *search_title = (const char *)search_value;
+    if (strcmp(ticket->title, search_title) == 0)
+        return RVoid_ok();
+    return RVoid_err("No match found");
+}
+
+// Funzione privata di ricerca per la priorità del ticket
+static RVoid search_ticket_by_priority(const Ticket *ticket, const void *search_value)
+{
+    const int search_priority = *((const int *)search_value);
+    if ((int)ticket->priority == search_priority)
+        return RVoid_ok();
+    return RVoid_err("No match found");
+}
+
+// Funzione privata di ricerca per lo stato del ticket
+static RVoid search_ticket_by_status(const Ticket *ticket, const void *search_value)
+{
+    const int search_status = *((const int *)search_value);
+    if ((int)ticket->status == search_status)
+        return RVoid_ok();
+    return RVoid_err("No match found");
+}
+
+// Funzione privata di ricerca per l'agente assegnato del ticket
+static RVoid search_ticket_by_assignee(const Ticket *ticket, const void *search_value)
+{
+    const char *search_assignee = (const char *)search_value;
+    if (strcmp(ticket->assignee, search_assignee) == 0)
+        return RVoid_ok();
+    return RVoid_err("No match found");
+}
+
+RTicketListPtr ticket_list_filter_by_field(const TicketList *list, const char *search_field, const void *search_value)
+{
+    if (!list || !search_field || !search_value)
+        return RTicketListPtr_err("Invalid arguments: list, search_field or search_value is NULL");
+
+    TicketSearchFunc search_func = NULL;
+    if (strcmp(search_field, CREATOR_FIELD) == 0)
+    {
+        search_func = search_ticket_by_creator;
+    }
+    else if (strcmp(search_field, TITLE_FIELD) == 0)
+    {
+        search_func = search_ticket_by_title;
+    }
+    else if (strcmp(search_field, PRIORITY_FIELD) == 0)
+    {
+        search_func = search_ticket_by_priority;
+    }
+    else if (strcmp(search_field, STATUS_FIELD) == 0)
+    {
+        search_func = search_ticket_by_status;
+    }
+    else if (strcmp(search_field, ASSIGNEE_FIELD) == 0)
+    {
+        search_func = search_ticket_by_assignee;
+    }
+
+    if (!search_func)
+        return RTicketListPtr_err("Invalid search field");
+
+    RTicketListPtr create_result = ticket_list_create(list->sort_order);
+    if (RTicketListPtr_is_err(create_result))
+        return RTicketListPtr_err("Failed to create filtered ticket list");
+
+    TicketList *filtered_tickets = create_result.value;
+
+    TicketNode *current = list->head;
+    while (current)
+    {
+        RVoid match_result = search_func(&current->ticket, search_value);
+        if (RVoid_is_ok(match_result))
+        {
+            RVoid insert_result = ticket_list_insert(filtered_tickets, &current->ticket);
+            if (RVoid_is_err(insert_result))
+            {
+                ticket_list_destroy(filtered_tickets);
+                return RTicketListPtr_err(insert_result.err_msg);
+            }
+        }
+        current = current->next;
+    }
+
+    return RTicketListPtr_ok(filtered_tickets);
+}
+
+RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id)
+{
+    if (!list || !list->head)
+        return RVoid_err("Invalid arguments: list or head is NULL");
+
+    if (list->head->ticket.id == ticket_id)
+    {
+        TicketNode *temp = list->head;
+        list->head = list->head->next;
+        free(temp);
+        list->size--;
+        return RVoid_ok();
+    }
+
+    TicketNode *current = list->head;
+    while (current->next && current->next->ticket.id != ticket_id)
+    {
+        current = current->next;
+    }
+
+    if (current->next)
+    {
+        TicketNode *temp = current->next;
+        current->next = temp->next;
+        free(temp);
+        list->size--;
+        return RVoid_ok();
+    }
+
+    return RVoid_err("Ticket with the given ID does not exist");
+}
+
+Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id)
+{
+    if (!list)
+        return NULL;
+
+    TicketNode *current = list->head;
+    while (current)
+    {
+        if (current->ticket.id == ticket_id)
+        {
+            return &current->ticket;
+        }
+        current = current->next;
+    }
+
+    return NULL;
+}
+
+RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket)
+{
+    if (!list || !updated_ticket)
+        return RVoid_err("Invalid arguments: list or updated_ticket is NULL");
+
+    Ticket *existing = ticket_list_find_by_id(list, updated_ticket->id);
+    if (!existing)
+        return RVoid_err("Ticket with the given ID does not exist");
+
+    if (existing->priority != updated_ticket->priority)
+    {
+        ticket_list_remove_by_id(list, updated_ticket->id);
+        return ticket_list_insert(list, updated_ticket);
+    }
+    else
+    {
+        *existing = *updated_ticket;
+        return RVoid_ok();
+    }
 }

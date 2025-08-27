@@ -10,6 +10,6 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
 
 RVoid send_create_ticket_response(const int client_fd, cJSON *request_root);
 
-RVoid send_get_user_tickets_response(const int client_fd, cJSON *request_root);
+RVoid send_search_tickets_response(const int client_fd, cJSON *request_root);
 
 #endif // RESPONSE_SENDER_H
