@@ -4,27 +4,37 @@
 
 #include "user_input.h"
 
+/**
+ * Funzioni private di supporto
+ */
 static void clear_input_buffer();
+static void print_input_header(const char *title);
 
 RVoid ticket_data_from_client(char *title, const int title_size, char *description, const int description_size, TicketPriority *priority)
 {
     if (!title || !description || !priority)
         return RVoid_err("Invalid argument: title, description, or priority is NULL");
 
-    printf("Inserisci il titolo del ticket: ");
+    clear_screen();
+    print_input_header("CREAZIONE NUOVO TICKET");
+
+    printf("Inserisci il titolo del ticket:\n");
+    printf("> ");
     RVoid read_result = read_line(title, title_size);
     if (RVoid_is_err(read_result))
         return read_result;
     if (title[0] == '\0')
         return RVoid_err("Title cannot be empty");
 
-    printf("Inserisci la descrizione del ticket: ");
+    printf("\nInserisci la descrizione del ticket:\n");
+    printf("> ");
     read_result = read_line(description, description_size);
     if (RVoid_is_err(read_result))
         return read_result;
     if (description[0] == '\0')
         return RVoid_err("Description cannot be empty");
 
+    printf("\n");
     RVoid priority_result = ticket_priority_from_client(priority);
     if (RVoid_is_err(priority_result))
         return priority_result;
@@ -37,7 +47,8 @@ RVoid str_search_value_from_client(const char *field_name, char *search_value, c
     if (!field_name || !search_value)
         return RVoid_err("Invalid argument: field_name or search_value is NULL");
 
-    printf("Inserisci il valore da cercare per '%s': ", field_name);
+    printf("\nInserisci il valore da cercare per '%s':\n", field_name);
+    printf("> ");
     RVoid read_result = read_line(search_value, search_value_size);
     if (RVoid_is_err(read_result))
         return read_result;
@@ -79,11 +90,13 @@ RVoid ticket_priority_from_client(TicketPriority *priority)
 
     while (1)
     {
-        printf("Seleziona la priorità del ticket:\n");
-        printf("1. Bassa\n");
-        printf("2. Media\n");
-        printf("3. Alta\n");
-        priority_input = read_int("Inserisci il numero corrispondente alla priorità: ");
+        printf("Seleziona la priorita del ticket:\n");
+        printf("   1. Bassa\n");
+        printf("   2. Media\n");
+        printf("   3. Alta\n");
+        printf("---------------------------------------------\n");
+
+        priority_input = read_int("Inserisci il numero corrispondente alla priorita: ");
 
         if (priority_input >= PRIORITY_LOW && priority_input <= PRIORITY_HIGH)
         {
@@ -92,7 +105,10 @@ RVoid ticket_priority_from_client(TicketPriority *priority)
         }
         else
         {
-            printf("Opzione non valida. Riprova.\n");
+            printf("\n❌ Opzione non valida. Riprova.\n");
+            printf("Premi Invio per continuare...");
+            getchar();
+            printf("\n");
         }
     }
 
@@ -109,9 +125,11 @@ RVoid ticket_status_from_client(TicketStatus *status)
     while (1)
     {
         printf("Seleziona lo stato del ticket:\n");
-        printf("1. Aperto\n");
-        printf("2. In Lavorazione\n");
-        printf("3. Chiuso\n");
+        printf("   1. Aperto\n");
+        printf("   2. In Lavorazione\n");
+        printf("   3. Chiuso\n");
+        printf("---------------------------------------------\n");
+
         status_input = read_int("Inserisci il numero corrispondente allo stato: ");
 
         if (status_input >= STATUS_OPEN && status_input <= STATUS_CLOSED)
@@ -121,7 +139,10 @@ RVoid ticket_status_from_client(TicketStatus *status)
         }
         else
         {
-            printf("Opzione non valida. Riprova.\n");
+            printf("\n❌ Opzione non valida. Riprova.\n");
+            printf("Premi Invio per continuare...");
+            getchar();
+            printf("\n");
         }
     }
 
@@ -140,13 +161,13 @@ int read_int(const char *prompt)
 
         if (!fgets(buffer, sizeof(buffer), stdin))
         {
-            fprintf(stderr, "Errore di input.\n");
+            printf("\n❌ Errore di input.\n");
             continue;
         }
 
         if (strlen(buffer) == sizeof(buffer) - 1 && buffer[sizeof(buffer) - 2] != '\n')
         {
-            fprintf(stderr, "Input troppo lungo. Inserisci un numero più corto.\n");
+            printf("❌ Input troppo lungo. Inserisci un numero più corto.\n");
             // Scarta il contenuto rimanente nel buffer.
             clear_input_buffer();
             continue;
@@ -156,7 +177,7 @@ int read_int(const char *prompt)
 
         if (endptr == buffer || (*endptr != '\n' && *endptr != '\0'))
         {
-            fprintf(stderr, "Input non valido. Inserisci un numero.\n");
+            printf("❌ Input non valido. Inserisci un numero.\n");
             continue;
         }
 
@@ -178,4 +199,13 @@ static void clear_input_buffer()
     int c;
     while ((c = getchar()) != '\n' && c != EOF)
         ;
+}
+
+static void print_input_header(const char *title)
+{
+    printf("\n");
+    printf("=============================================================\n");
+    printf("%*s%s%*s\n", (int)(32 - strlen(title) / 2), "", title, (int)(32 - strlen(title) / 2), "");
+    printf("=============================================================\n");
+    printf("\n");
 }

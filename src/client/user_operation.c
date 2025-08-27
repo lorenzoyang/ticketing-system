@@ -33,47 +33,85 @@ static void standard_user_create_ticket_option(const int client_fd, const User *
     RVoid result = ticket_data_from_client(title, MAX_TITLE_LENGTH, description, MAX_DESCRIPTION_LENGTH, &priority);
     if (RVoid_is_err(result))
     {
-        fprintf(stderr, "Impossibile leggere i dati del ticket: %s\n", result.err_msg);
+        printf("\n❌ Impossibile leggere i dati del ticket: %s\n", result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
         return;
     }
+
+    printf("\nInvio richiesta di creazione ticket...\n");
+
     RVoid send_result = send_create_ticket_request(client_fd, title, description, priority, user->username);
     if (RVoid_is_err(send_result))
     {
-        fprintf(stderr, "Impossibile inviare la richiesta di creazione del ticket: %s\n", send_result.err_msg);
+        printf("\n❌ Impossibile inviare la richiesta di creazione del ticket: %s\n", send_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
         return;
     }
+
     RVoid response_result = handle_create_ticket_response(client_fd);
     if (RVoid_is_err(response_result))
     {
-        fprintf(stderr, "Errore nella creazione del ticket: %s\n", response_result.err_msg);
+        printf("\n❌ Errore nella creazione del ticket: %s\n", response_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
         return;
     }
-    printf("Ticket creato con successo:\n");
-    printf("    Titolo: %s\n", title);
-    printf("    Descrizione: %s\n", description);
-    printf("    Priorità: %d\n", (int)priority);
-    printf("    Stato: %s\n", ticket_status_to_string(INITIAL_TICKET_STATUS));
+
+    printf("\n");
+    printf("=============================================================\n");
+    printf("                     TICKET CREATO!                        \n");
+    printf("=============================================================\n");
+    printf("\n");
+    printf("Dettagli del ticket:\n");
+    printf("-------------------------------------------------------------\n");
+    printf("   Titolo: %s\n", title);
+    printf("   Descrizione: %s\n", description);
+    printf("   Priorita: %s\n", ticket_priority_to_string(priority));
+    printf("   Stato: %s\n", ticket_status_to_string(INITIAL_TICKET_STATUS));
+    printf("-------------------------------------------------------------\n");
+    printf("\nIl tuo ticket e stato creato con successo!\n");
+    printf("Premi Invio per continuare...");
+    getchar();
+    clear_screen();
 }
 
 static RVoid handle_ticket_search(const int client_fd, const int search_field);
 
 static void standard_user_view_tickets_option(const int client_fd, const User *user)
 {
+    printf("\nRecupero dei tuoi ticket...\n");
+
     RVoid send_result = send_search_tickets_request(client_fd, CREATOR_FIELD, FIELD_TYPE_STR, user->username);
     if (RVoid_is_err(send_result))
     {
-        fprintf(stderr, "Impossibile inviare la richiesta di recupero ticket: %s\n", send_result.err_msg);
+        printf("\n❌ Impossibile inviare la richiesta di recupero ticket: %s\n", send_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
         return;
     }
+
     RTicketListPtr response_result = handle_search_tickets_response(client_fd);
     if (RTicketListPtr_is_err(response_result))
     {
-        fprintf(stderr, "Errore nel recupero dei ticket: %s\n", response_result.err_msg);
+        printf("\n❌ Errore nel recupero dei ticket: %s\n", response_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
         return;
     }
+
     TicketList *ticket_list = response_result.value;
+
+    printf("\n");
+    printf("=============================================================\n");
+    printf("                       I TUOI TICKET                       \n");
+    printf("=============================================================\n");
+
     ticket_list_print(ticket_list);
     ticket_list_destroy(ticket_list);
+
+    printf("\nVuoi effettuare una ricerca specifica?\n");
 
     int search_field = ticket_search_field_menu();
     if (search_field == 0)
@@ -84,7 +122,9 @@ static void standard_user_view_tickets_option(const int client_fd, const User *u
     RVoid search_result = handle_ticket_search(client_fd, search_field);
     if (RVoid_is_err(search_result))
     {
-        fprintf(stderr, "Errore durante la ricerca: %s\n", search_result.err_msg);
+        printf("\n❌ Errore durante la ricerca: %s\n", search_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
     }
 }
 
@@ -153,6 +193,8 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
         return RVoid_err("Impossibile inviare la richiesta di ricerca ticket");
     }
 
+    printf("\nRicerca in corso...\n");
+
     response_result = handle_search_tickets_response(client_fd);
     if (RTicketListPtr_is_err(response_result))
     {
@@ -160,8 +202,18 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
     }
 
     ticket_list = response_result.value;
+
+    printf("\n");
+    printf("=============================================================\n");
+    printf("                   RISULTATI RICERCA                       \n");
+    printf("=============================================================\n");
+
     ticket_list_print(ticket_list);
     ticket_list_destroy(ticket_list);
+
+    printf("\nPremi Invio per continuare...");
+    getchar();
+    clear_screen();
 
     return RVoid_ok();
 }

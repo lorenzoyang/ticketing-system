@@ -7,19 +7,28 @@
 #include "request_sender.h"
 #include "user_input.h"
 
-// funzione privata di supporto
+/**
+ * funzioni private di supporto
+ */
 static int show_menu(const char *title, const char *options[], int option_count);
+static void print_header(const char *title);
+static void print_separator();
 
 RUser login_menu(const int client_fd)
 {
     User user;
 
-    printf("========================================\n");
-    printf("        SISTEMA DI TICKETING            \n");
-    printf("            Accesso Utente              \n");
-    printf("========================================\n");
-    printf("Inserisci le tue credenziali per accedere.\n");
-    printf("(Premi Ctrl+C per annullare in qualsiasi momento)\n\n");
+    clear_screen();
+    printf("\n");
+    printf("=============================================================\n");
+    printf("                   SISTEMA DI TICKETING                    \n");
+    printf("                     Accesso Utente                       \n");
+    printf("=============================================================\n");
+    printf("\n");
+    printf("Inserisci le tue credenziali per accedere\n");
+    printf("Suggerimento: Premi Ctrl+C per annullare in qualsiasi momento\n");
+    printf("\n");
+    print_separator();
 
     printf("Nome utente: ");
     RVoid read_result = read_line(user.username, MAX_USERNAME_LENGTH);
@@ -59,7 +68,7 @@ int agent_user_menu()
     const char *options[] = {
         "Esci",
         "Visualizza tutti i ticket",
-        "Modifica un ticket (stato, priorità, assegnazione)"};
+        "Modifica un ticket (stato, priorita, assegnazione)"};
     return show_menu("MENU AGENTE DI SUPPORTO", options, 3);
 }
 
@@ -68,7 +77,7 @@ int ticket_search_field_menu()
     const char *options[] = {
         "Annulla",
         "Titolo",
-        "Priorità",
+        "Priorita",
         "Stato",
         "Agente assegnato"};
     return show_menu("RICERCA TICKET - Seleziona campo", options, 5);
@@ -80,15 +89,17 @@ static int show_menu(const char *title, const char *options[], int option_count)
 
     while (1)
     {
-        printf("========================================\n");
-        printf("           %s\n", title);
-        printf("========================================\n");
+        print_header(title);
 
         for (int i = 0; i < option_count; i++)
         {
-            printf("  %d. %s\n", i, options[i]);
+            if (i == 0)
+                printf("  %d. ❌ %s\n", i, options[i]);
+            else
+                printf("  %d. %s\n", i, options[i]);
         }
-        printf("----------------------------------------\n");
+
+        print_separator();
 
         choice = read_int("Scegli un'opzione: ");
 
@@ -96,6 +107,22 @@ static int show_menu(const char *title, const char *options[], int option_count)
         {
             return choice;
         }
-        printf("Opzione non valida. Riprova.\n\n");
+        printf("\n❌ Opzione non valida. Riprova.\n");
+        printf("Premi Invio per continuare...");
+        getchar();
     }
+}
+
+static void print_header(const char *title)
+{
+    printf("\n");
+    printf("=============================================================\n");
+    printf("%*s%s%*s\n", (int)(32 - strlen(title) / 2), "", title, (int)(32 - strlen(title) / 2), "");
+    printf("=============================================================\n");
+    printf("\n");
+}
+
+static void print_separator()
+{
+    printf("-------------------------------------------------------------\n");
 }

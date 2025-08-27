@@ -88,29 +88,44 @@ RVoid ticket_list_print(const TicketList *list)
 
     if (ticket_list_is_empty(list))
     {
-        printf("Nessun ticket disponibile.\n");
+        printf("\n");
+        printf("=============================================================\n");
+        printf("                       NESSUN TICKET                       \n");
+        printf("=============================================================\n");
+        printf("\nNon ci sono ticket disponibili al momento.\n");
+
         return RVoid_ok();
     }
 
-    printf("\nElenco ticket (totale: %zu):\n", list->size);
+    printf("\n");
+    printf("=============================================================\n");
+    printf("                      ELENCO TICKET                        \n");
+    printf("                      Totale: %zu                          \n", list->size);
+    printf("=============================================================\n");
+
     TicketNode *current = list->head;
+    int count = 1;
     while (current)
     {
         const Ticket *t = &current->ticket;
 
-        printf("----------------------------------------\n");
-        printf("ID: %d\n", t->id);
-        printf("Titolo: %s\n", t->title);
-        printf("Descrizione: %s\n", t->description);
-        printf("Data creazione: %s\n", format_datetime(t->creation_date));
-        printf("Priorità: %s (%d)\n", ticket_priority_to_string(t->priority), (int)t->priority);
-        printf("Stato: %s\n", ticket_status_to_string(t->status));
-        printf("Agente assegnato: %s\n", t->assignee[0] ? t->assignee : "(nessuno)");
-        printf("Creatore: %s\n", t->creator);
+        printf("\n[TICKET #%d]\n", count);
+        printf("-------------------------------------------------------------\n");
+        printf(" ID: %d\n", t->id);
+        printf(" Titolo: %s\n", t->title);
+        printf(" Descrizione: %s\n", t->description);
+        printf(" Data creazione: %s\n", format_datetime(t->creation_date));
+        printf(" Priorita: %s\n", ticket_priority_to_string(t->priority));
+        printf(" Stato: %s\n", ticket_status_to_string(t->status));
+        printf(" Agente assegnato: %s\n", t->assignee[0] ? t->assignee : "(nessuno)");
+        printf(" Creatore: %s\n", t->creator);
+        printf("-------------------------------------------------------------\n");
 
         current = current->next;
+        count++;
     }
-    printf("----------------------------------------\n");
+
+    printf("\nVisualizzazione completata - %zu ticket mostrati\n", list->size);
 
     return RVoid_ok();
 }
