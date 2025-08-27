@@ -11,8 +11,6 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
     if (!title || !description || !priority)
         return RVoid_err("Invalid argument: title, description, or priority is NULL");
 
-    int priority_input;
-
     printf("Inserisci il titolo del ticket: ");
     RVoid read_result = read_line(title, title_size);
     if (RVoid_is_err(read_result))
@@ -27,24 +25,25 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
     if (description[0] == '\0')
         return RVoid_err("Description cannot be empty");
 
-    while (1)
-    {
-        printf("Seleziona la priorità del ticket:\n");
-        printf("1. Bassa\n");
-        printf("2. Media\n");
-        printf("3. Alta\n");
-        priority_input = read_int("➡️  Inserisci il numero corrispondente alla priorità: ");
+    RVoid priority_result = ticket_priority_from_client(priority);
+    if (RVoid_is_err(priority_result))
+        return priority_result;
 
-        if (priority_input >= PRIORITY_LOW && priority_input <= PRIORITY_HIGH)
-        {
-            *priority = (TicketPriority)priority_input;
-            break;
-        }
-        else
-        {
-            printf("Opzione non valida. Riprova.\n");
-        }
-    }
+    return RVoid_ok();
+}
+
+RVoid str_search_value_from_client(const char *field_name, char *search_value, const int search_value_size)
+{
+    if (!field_name || !search_value)
+        return RVoid_err("Invalid argument: field_name or search_value is NULL");
+
+    printf("Inserisci il valore da cercare per '%s': ", field_name);
+    RVoid read_result = read_line(search_value, search_value_size);
+    if (RVoid_is_err(read_result))
+        return read_result;
+
+    if (search_value[0] == '\0')
+        return RVoid_err("Search value cannot be empty");
 
     return RVoid_ok();
 }
@@ -66,6 +65,64 @@ RVoid read_line(char *buffer, const int size)
         // Se non viene letto un carattere di nuova riga, significa che l'input è stato troncato.
         // Scarta il contenuto rimanente nel buffer.
         clear_input_buffer();
+    }
+
+    return RVoid_ok();
+}
+
+RVoid ticket_priority_from_client(TicketPriority *priority)
+{
+    if (!priority)
+        return RVoid_err("Invalid argument: priority is NULL");
+
+    int priority_input;
+
+    while (1)
+    {
+        printf("Seleziona la priorità del ticket:\n");
+        printf("1. Bassa\n");
+        printf("2. Media\n");
+        printf("3. Alta\n");
+        priority_input = read_int("Inserisci il numero corrispondente alla priorità: ");
+
+        if (priority_input >= PRIORITY_LOW && priority_input <= PRIORITY_HIGH)
+        {
+            *priority = (TicketPriority)priority_input;
+            break;
+        }
+        else
+        {
+            printf("Opzione non valida. Riprova.\n");
+        }
+    }
+
+    return RVoid_ok();
+}
+
+RVoid ticket_status_from_client(TicketStatus *status)
+{
+    if (!status)
+        return RVoid_err("Invalid argument: status is NULL");
+
+    int status_input;
+
+    while (1)
+    {
+        printf("Seleziona lo stato del ticket:\n");
+        printf("1. Aperto\n");
+        printf("2. In Lavorazione\n");
+        printf("3. Chiuso\n");
+        status_input = read_int("Inserisci il numero corrispondente allo stato: ");
+
+        if (status_input >= STATUS_OPEN && status_input <= STATUS_CLOSED)
+        {
+            *status = (TicketStatus)status_input;
+            break;
+        }
+        else
+        {
+            printf("Opzione non valida. Riprova.\n");
+        }
     }
 
     return RVoid_ok();

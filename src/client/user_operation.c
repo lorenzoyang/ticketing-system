@@ -71,6 +71,77 @@ static void standard_user_view_tickets_option(const int client_fd, const User *u
     TicketList *ticket_list = response_result.value;
     ticket_list_print(ticket_list);
     ticket_list_destroy(ticket_list);
+
+    int search_field = ticket_search_field_menu();
+    if (search_field == 0)
+    {
+        return;
+    }
+    switch (search_field)
+    {
+    case 1: // titolo
+    {
+        char search_value[MAX_TITLE_LENGTH];
+        RVoid input_result = str_search_value_from_client("Titolo", search_value, MAX_TITLE_LENGTH);
+
+        if (RVoid_is_err(input_result))
+        {
+            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
+            return;
+        }
+
+        // DEBUG
+        printf("Valore di ricerca per '%s': %s\n", "Titolo", search_value);
+    }
+    break;
+    case 2: // priorità
+    {
+        TicketPriority priority;
+        RVoid input_result = ticket_priority_from_client(&priority);
+
+        if (RVoid_is_err(input_result))
+        {
+            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
+            return;
+        }
+
+        // DEBUG
+        printf("Valore di ricerca per '%s': %d\n", "Priorità", (int)priority);
+    }
+    break;
+    case 3: // stato
+    {
+        TicketStatus status;
+        RVoid input_result = ticket_status_from_client(&status);
+
+        if (RVoid_is_err(input_result))
+        {
+            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
+            return;
+        }
+
+        // DEBUG
+        printf("Valore di ricerca per '%s': %d\n", "Stato", (int)status);
+    }
+    break;
+    case 4: // agente assegnato
+    {
+        char search_value[MAX_USERNAME_LENGTH];
+        RVoid input_result = str_search_value_from_client("Agente Assegnato", search_value, MAX_USERNAME_LENGTH);
+
+        if (RVoid_is_err(input_result))
+        {
+            fprintf(stderr, "Impossibile leggere il valore di ricerca: %s\n", input_result.err_msg);
+            return;
+        }
+
+        // DEBUG
+        printf("Valore di ricerca per '%s': %s\n", "Agente Assegnato", search_value);
+    }
+    break;
+    default:
+        break;
+    }
 }
 
 void agent_user_option_operation(const int client_fd, const int option, const User *user)

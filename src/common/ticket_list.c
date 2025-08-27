@@ -121,47 +121,18 @@ RVoid ticket_list_print(const TicketList *list)
         return RVoid_ok();
     }
 
-    printf("Elenco ticket (totale: %zu):\n", list->size);
+    printf("\nElenco ticket (totale: %zu):\n", list->size);
     TicketNode *current = list->head;
-    char date_buf[64];
     while (current)
     {
         const Ticket *t = &current->ticket;
-
-        struct tm *tm_info = localtime(&t->creation_date);
-        if (tm_info)
-        {
-            if (strftime(date_buf, sizeof(date_buf), "%Y-%m-%d %H:%M:%S", tm_info) == 0)
-                snprintf(date_buf, sizeof(date_buf), "unknown");
-        }
-        else
-        {
-            snprintf(date_buf, sizeof(date_buf), "unknown");
-        }
-
-        const char *priority_str;
-        switch (t->priority)
-        {
-        case PRIORITY_LOW:
-            priority_str = "Bassa";
-            break;
-        case PRIORITY_MEDIUM:
-            priority_str = "Media";
-            break;
-        case PRIORITY_HIGH:
-            priority_str = "Alta";
-            break;
-        default:
-            priority_str = "Sconosciuta";
-            break;
-        }
 
         printf("----------------------------------------\n");
         printf("ID: %d\n", t->id);
         printf("Titolo: %s\n", t->title);
         printf("Descrizione: %s\n", t->description);
-        printf("Data creazione: %s\n", date_buf);
-        printf("Priorità: %s (%d)\n", priority_str, (int)t->priority);
+        printf("Data creazione: %s\n", format_datetime(t->creation_date));
+        printf("Priorità: %s (%d)\n", ticket_priority_to_string(t->priority), (int)t->priority);
         printf("Stato: %s\n", ticket_status_to_string(t->status));
         printf("Agente assegnato: %s\n", t->assignee[0] ? t->assignee : "(nessuno)");
         printf("Creatore: %s\n", t->creator);
@@ -360,7 +331,7 @@ RTicketListPtr ticket_list_from_json(const char *json)
             max_id = t.id;
         snprintf(t.title, MAX_TITLE_LENGTH, "%s", cJSON_GetStringValue(jtitle));
         snprintf(t.description, MAX_DESCRIPTION_LENGTH, "%s", cJSON_GetStringValue(jdesc));
-        t.creation_date = (time_t)(long)cJSON_GetNumberValue(jcreation);
+        t.creation_date = (time_t)cJSON_GetNumberValue(jcreation);
         t.priority = (TicketPriority)(int)cJSON_GetNumberValue(jpriority);
         t.status = (TicketStatus)(int)cJSON_GetNumberValue(jstatus);
         snprintf(t.assignee, MAX_USERNAME_LENGTH, "%s", cJSON_GetStringValue(jassignee));

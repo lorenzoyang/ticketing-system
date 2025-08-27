@@ -25,7 +25,7 @@ typedef enum
 
 #define INITIAL_TICKET_STATUS STATUS_OPEN
 
-const char* ticket_status_to_string(TicketStatus status);
+const char *ticket_status_to_string(TicketStatus status);
 
 /**
  * @enum TicketPriority
@@ -39,6 +39,8 @@ typedef enum
     PRIORITY_MEDIUM,
     PRIORITY_HIGH
 } TicketPriority;
+
+const char *ticket_priority_to_string(TicketPriority priority);
 
 /**
  * @struct Ticket
@@ -59,6 +61,8 @@ typedef struct
     char assignee[MAX_USERNAME_LENGTH]; // identificatore dell'user: username
     char creator[MAX_USERNAME_LENGTH];  // identificatore dell'user: username
 } Ticket;
+
+const char *format_datetime(time_t timestamp);
 
 typedef Ticket *TicketPtr;
 DEFINE_RESULT_TYPE(TicketPtr)

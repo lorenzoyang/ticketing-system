@@ -14,4 +14,6 @@ int standard_user_menu();
 
 int agent_user_menu();
 
+int ticket_search_field_menu();
+
 #endif // MENU_H

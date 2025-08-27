@@ -68,11 +68,10 @@ int ticket_search_field_menu()
     const char *options[] = {
         "Annulla",
         "Titolo",
-        "Creatore",
         "Priorità",
         "Stato",
         "Agente assegnato"};
-    return show_menu("RICERCA TICKET - Seleziona campo", options, 6);
+    return show_menu("RICERCA TICKET - Seleziona campo", options, 5);
 }
 
 static int show_menu(const char *title, const char *options[], int option_count)

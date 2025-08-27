@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "ticket.h"
 #include "cJSON.h"
@@ -75,4 +76,37 @@ const char *ticket_status_to_string(TicketStatus status)
     default:
         return "Sconosciuto";
     }
+}
+
+const char *ticket_priority_to_string(TicketPriority priority)
+{
+    switch (priority)
+    {
+    case PRIORITY_LOW:
+        return "Bassa";
+    case PRIORITY_MEDIUM:
+        return "Media";
+    case PRIORITY_HIGH:
+        return "Alta";
+    default:
+        return "Sconosciuta";
+    }
+}
+
+const char *format_datetime(time_t timestamp)
+{
+    static char buffer[64];
+    struct tm *tm_info = localtime(&timestamp);
+
+    if (tm_info)
+    {
+        if (strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", tm_info) == 0)
+            snprintf(buffer, sizeof(buffer), "unknown");
+    }
+    else
+    {
+        snprintf(buffer, sizeof(buffer), "unknown");
+    }
+
+    return buffer;
 }
