@@ -8,6 +8,8 @@
 #include "result.h"
 #include "protocol.h"
 
+#define USERS_FIELD "users"
+
 /**
  * @struct UserArray
  * @brief Struttura dati per un array dinamico di elementi User.

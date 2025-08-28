@@ -375,6 +375,32 @@ RTicketListPtr ticket_list_filter_by_field(const TicketList *list, const char *s
     return RTicketListPtr_ok(filtered_tickets);
 }
 
+RTicketListPtr ticket_list_clone(const TicketList *list)
+{
+    if (!list)
+        return RTicketListPtr_err("Invalid arguments: list is NULL");
+
+    RTicketListPtr clone_result = ticket_list_create(list->sort_order);
+    if (RTicketListPtr_is_err(clone_result))
+        return clone_result;
+
+    TicketList *clone = clone_result.value;
+
+    TicketNode *current = list->head;
+    while (current)
+    {
+        RVoid insert_result = ticket_list_insert(clone, &current->ticket);
+        if (RVoid_is_err(insert_result))
+        {
+            ticket_list_destroy(clone);
+            return RTicketListPtr_err(insert_result.err_msg);
+        }
+        current = current->next;
+    }
+
+    return RTicketListPtr_ok(clone);
+}
+
 RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id)
 {
     if (!list || !list->head)

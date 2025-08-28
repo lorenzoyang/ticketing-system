@@ -11,4 +11,8 @@ RVoid handle_create_ticket_request(cJSON *request_root);
 
 RTicketListPtr handle_search_tickets_request(cJSON *request_root);
 
+RTicketListPtr handle_get_all_tickets_request(cJSON *request_root);
+
+RUserArrayPtr handle_get_all_users_request(cJSON *request_root);
+
 #endif // REQUEST_HANDLER_H

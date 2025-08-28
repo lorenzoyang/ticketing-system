@@ -144,3 +144,26 @@ RTicketListPtr handle_search_tickets_request(cJSON *request_root)
 
     return RTicketListPtr_ok(search_tickets_context.filtered_list);
 }
+
+RTicketListPtr handle_get_all_tickets_request(cJSON *request_root)
+{
+    GetAllTicketsContext get_all_tickets_context = {
+        .all_tickets = NULL};
+
+    RVoid result = execute_ticket_list_operation(
+        TICKETS_JSON,
+        true,
+        DEFAULT_PRIORITY_SORT_ORDER,
+        get_all_tickets_operation,
+        (const void *)&get_all_tickets_context);
+
+    if (RVoid_is_err(result))
+        return RTicketListPtr_err(result.err_msg);
+
+    return RTicketListPtr_ok(get_all_tickets_context.all_tickets);
+}
+
+RUserArrayPtr handle_get_all_users_request(cJSON *request_root)
+{
+   return load_user_array_from_file(USERS_JSON);
+}

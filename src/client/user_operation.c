@@ -151,7 +151,7 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
     case 2: // priorità
     {
         TicketPriority priority;
-        RVoid input_result = ticket_priority_from_client(&priority);
+        RVoid input_result = ticket_priority_from_client(&priority, "Seleziona la priorita del ticket:");
         if (RVoid_is_err(input_result))
         {
             return RVoid_err("Impossibile leggere il valore di ricerca per la priorità");
@@ -163,7 +163,7 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
     case 3: // stato
     {
         TicketStatus status;
-        RVoid input_result = ticket_status_from_client(&status);
+        RVoid input_result = ticket_status_from_client(&status, "Seleziona lo stato del ticket:");
         if (RVoid_is_err(input_result))
         {
             return RVoid_err("Impossibile leggere il valore di ricerca per lo stato");

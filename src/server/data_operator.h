@@ -75,4 +75,17 @@ typedef struct
 
 RVoid search_tickets_operation(TicketList *list, const void *context);
 
+/**
+ * @struct GetAllTicketsContext
+ * @brief Contesto per l’operazione di recupero di tutti i ticket.
+ *
+ * Contiene la lista di tutti i ticket recuperati.
+ */
+typedef struct
+{
+    TicketList *all_tickets;
+} GetAllTicketsContext;
+
+RVoid get_all_tickets_operation(TicketList *list, const void *context);
+
 #endif // DATA_OPERATOR_H

@@ -1,4 +1,13 @@
 [{
+		"id":	3,
+		"title":	"titolo3",
+		"description":	"descrizione3",
+		"creation_date":	1756365629,
+		"priority":	3,
+		"status":	1,
+		"assignee":	"",
+		"creator":	"u1"
+	}, {
 		"id":	2,
 		"title":	"titolo2",
 		"description":	"descrizione2",

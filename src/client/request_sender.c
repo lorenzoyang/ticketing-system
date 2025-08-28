@@ -150,3 +150,69 @@ RVoid send_search_tickets_request(const int client_fd, const char *search_field,
 
     return send_result;
 }
+
+/**
+ * {
+ *     "command": GET_ALL_TICKETS_COMMAND
+ *     "data": {}
+ * }
+ */
+RVoid send_get_all_tickets_request(const int client_fd)
+{
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+        return RVoid_err("Failed to create JSON object");
+
+    cJSON_AddStringToObject(request_root, "command", GET_ALL_TICKETS_COMMAND);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+        return RVoid_err("Failed to serialize JSON request");
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}
+
+/**
+ * {
+ *     "command": GET_ALL_USERS_COMMAND
+ *     "data": {}
+ * }
+ */
+RVoid send_get_all_users_request(const int client_fd)
+{
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+        return RVoid_err("Failed to create JSON object");
+
+    cJSON_AddStringToObject(request_root, "command", GET_ALL_USERS_COMMAND);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+        return RVoid_err("Failed to serialize JSON request");
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}

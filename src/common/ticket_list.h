@@ -79,6 +79,8 @@ RTicketListPtr ticket_list_from_json(const char *json);
 
 RTicketListPtr ticket_list_filter_by_field(const TicketList *list, const char *search_field, const void *search_value);
 
+RTicketListPtr ticket_list_clone(const TicketList *list);
+
 /** Da ancora utilizzare */
 RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
 

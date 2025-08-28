@@ -27,6 +27,8 @@ RCharPtr recv_with_size_prefix(int socket_fd);
 #define LOGIN_COMMAND "login"
 #define CREATE_TICKET_COMMAND "create_ticket"
 #define SEARCH_TICKETS_COMMAND "search_tickets"
+#define GET_ALL_TICKETS_COMMAND "get_all_tickets"
+#define GET_ALL_USERS_COMMAND "get_all_users"
 
 #define JSON_STATUS_SUCCESS "success"
 #define JSON_STATUS_ERROR "error"

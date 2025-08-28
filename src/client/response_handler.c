@@ -171,3 +171,71 @@ RTicketListPtr handle_search_tickets_response(const int client_fd)
     cJSON_Delete(root);
     return err;
 }
+
+RTicketListPtr handle_get_all_tickets_response(const int client_fd)
+{
+    return handle_search_tickets_response(client_fd);
+}
+
+RUserArrayPtr handle_get_all_users_response(const int client_fd)
+{
+    RCharPtr result = recv_with_size_prefix(client_fd);
+    if (RCharPtr_is_err(result))
+        return RUserArrayPtr_err(result.err_msg);
+
+    CharPtr response = result.value;
+
+    cJSON *root = cJSON_Parse(response);
+    free(response);
+    if (!root)
+    {
+        return RUserArrayPtr_err("Failed to parse response JSON");
+    }
+
+    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
+    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
+
+    if (!jstatus || !cJSON_IsString(jstatus))
+    {
+        cJSON_Delete(root);
+        return RUserArrayPtr_err("Malformed response: missing status");
+    }
+    if (!jmessage || !cJSON_IsString(jmessage))
+    {
+        cJSON_Delete(root);
+        return RUserArrayPtr_err("Malformed response: missing message");
+    }
+
+    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
+    {
+        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
+        if (!data)
+        {
+            cJSON_Delete(root);
+            return RUserArrayPtr_err("Malformed response: missing data");
+        }
+
+        cJSON *jusers = cJSON_GetObjectItemCaseSensitive(data, USERS_FIELD);
+
+        if (!jusers || !cJSON_IsArray(jusers))
+        {
+            cJSON_Delete(root);
+            return RUserArrayPtr_err("Malformed response: missing users or invalid format");
+        }
+
+        char *users_json = cJSON_Print(jusers);
+        if (!users_json)
+        {
+            cJSON_Delete(root);
+            return RUserArrayPtr_err("Failed to serialize users array");
+        }
+
+        RUserArrayPtr list_result = user_array_from_json(users_json);
+        cJSON_Delete(root);
+        return list_result;
+    }
+
+    RUserArrayPtr err = RUserArrayPtr_err(cJSON_GetStringValue(jmessage));
+    cJSON_Delete(root);
+    return err;
+}

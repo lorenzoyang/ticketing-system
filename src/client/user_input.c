@@ -35,7 +35,7 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
         return RVoid_err("Description cannot be empty");
 
     printf("\n");
-    RVoid priority_result = ticket_priority_from_client(priority);
+    RVoid priority_result = ticket_priority_from_client(priority, "Seleziona la priorita del ticket:");
     if (RVoid_is_err(priority_result))
         return priority_result;
 
@@ -59,29 +59,7 @@ RVoid str_search_value_from_client(const char *field_name, char *search_value, c
     return RVoid_ok();
 }
 
-RVoid read_line(char *buffer, const int size)
-{
-    if (fgets(buffer, size, stdin) == NULL)
-    {
-        return RVoid_err("Failed to read input");
-    }
-
-    size_t len = strlen(buffer);
-    if (len > 0 && buffer[len - 1] == '\n')
-    {
-        buffer[len - 1] = '\0';
-    }
-    else
-    {
-        // Se non viene letto un carattere di nuova riga, significa che l'input è stato troncato.
-        // Scarta il contenuto rimanente nel buffer.
-        clear_input_buffer();
-    }
-
-    return RVoid_ok();
-}
-
-RVoid ticket_priority_from_client(TicketPriority *priority)
+RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
 {
     if (!priority)
         return RVoid_err("Invalid argument: priority is NULL");
@@ -90,7 +68,7 @@ RVoid ticket_priority_from_client(TicketPriority *priority)
 
     while (1)
     {
-        printf("Seleziona la priorita del ticket:\n");
+        printf("%s\n", prompt);
         printf("   1. Bassa\n");
         printf("   2. Media\n");
         printf("   3. Alta\n");
@@ -115,7 +93,7 @@ RVoid ticket_priority_from_client(TicketPriority *priority)
     return RVoid_ok();
 }
 
-RVoid ticket_status_from_client(TicketStatus *status)
+RVoid ticket_status_from_client(TicketStatus *status, const char *prompt)
 {
     if (!status)
         return RVoid_err("Invalid argument: status is NULL");
@@ -124,7 +102,7 @@ RVoid ticket_status_from_client(TicketStatus *status)
 
     while (1)
     {
-        printf("Seleziona lo stato del ticket:\n");
+        printf("%s\n", prompt);
         printf("   1. Aperto\n");
         printf("   2. In Lavorazione\n");
         printf("   3. Chiuso\n");
@@ -144,6 +122,58 @@ RVoid ticket_status_from_client(TicketStatus *status)
             getchar();
             printf("\n");
         }
+    }
+
+    return RVoid_ok();
+}
+
+RVoid ticket_id_from_client(int *ticket_id, const char *prompt)
+{
+    if (!ticket_id)
+        return RVoid_err("Invalid argument: ticket_id is NULL");
+
+    *ticket_id = read_int(prompt);
+
+    if (*ticket_id <= 0)
+        return RVoid_err("Ticket ID must be a positive number");
+
+    return RVoid_ok();
+}
+
+RVoid username_from_client(char *username, const int username_size, const char *prompt)
+{
+    if (!username)
+        return RVoid_err("Invalid argument: username is NULL");
+
+    printf("%s\n", prompt);
+    printf("> ");
+    RVoid read_result = read_line(username, username_size);
+    if (RVoid_is_err(read_result))
+        return read_result;
+
+    if (username[0] == '\0')
+        return RVoid_err("Username cannot be empty");
+
+    return RVoid_ok();
+}
+
+RVoid read_line(char *buffer, const int size)
+{
+    if (fgets(buffer, size, stdin) == NULL)
+    {
+        return RVoid_err("Failed to read input");
+    }
+
+    size_t len = strlen(buffer);
+    if (len > 0 && buffer[len - 1] == '\n')
+    {
+        buffer[len - 1] = '\0';
+    }
+    else
+    {
+        // Se non viene letto un carattere di nuova riga, significa che l'input è stato troncato.
+        // Scarta il contenuto rimanente nel buffer.
+        clear_input_buffer();
     }
 
     return RVoid_ok();

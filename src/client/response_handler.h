@@ -2,7 +2,7 @@
 #define RESPONSE_HANDLER_H
 
 #include "result.h"
-#include "user.h"
+#include "user_array.h"
 #include "ticket_list.h"
 
 RUser handle_login_response(const int client_fd);
@@ -10,5 +10,9 @@ RUser handle_login_response(const int client_fd);
 RVoid handle_create_ticket_response(const int client_fd);
 
 RTicketListPtr handle_search_tickets_response(const int client_fd);
+
+RTicketListPtr handle_get_all_tickets_response(const int client_fd);
+
+RUserArrayPtr handle_get_all_users_response(const int client_fd);
 
 #endif // RESPONSE_HANDLER_H

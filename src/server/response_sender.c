@@ -53,6 +53,14 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         return send_search_tickets_response(client_fd, request_root);
     }
+    if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_TICKETS_COMMAND) == 0)
+    {
+        return send_get_all_tickets_response(client_fd, request_root);
+    }
+    if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_USERS_COMMAND) == 0)
+    {
+        return send_get_all_users_response(client_fd, request_root);
+    }
     // TODO
     // Implement response handling for invalid commands
     return RVoid_err("Unknown command");
@@ -262,6 +270,207 @@ RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
         }
 
         cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_array);
+        cJSON_AddItemToObject(response_root, "data", data);
+    }
+
+    char *response_json = cJSON_Print(response_root);
+    cJSON_Delete(response_root);
+
+    if (!response_json)
+    {
+        return RVoid_err("Failed to serialize response JSON");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, response_json);
+    cJSON_free(response_json);
+
+    return send_result;
+}
+
+/**
+ * {
+ *      "status": JSON_STATUS_SUCCESS,
+ *      "message": "All tickets retrieved successfully",
+ *      "data": {
+ *          TICKETS_FIELD: [
+ *              {
+ *                  ID_FIELD: <id>,
+ *                  TITLE_FIELD: "<title>",
+ *                  DESCRIPTION_FIELD: "<description>",
+ *                  CREATION_DATE_FIELD: <creation_date>,
+ *                  PRIORITY_FIELD: <priority>,
+ *                  STATUS_FIELD: <status>,
+ *                  ASSIGNEE_FIELD: "<assignee>",
+ *                  CREATOR_FIELD: "<creator>"
+ *              },
+ *              {
+ *                  ...
+ *              }
+ *          ]
+ *      }
+ * }
+ *
+ * {
+ *      "status": JSON_STATUS_ERROR,
+ *      "message": "Failed to retrieve all tickets"
+ * }
+ */
+RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
+{
+    if (!request_root)
+        return RVoid_err("Invalid argument: request_root is NULL");
+
+    RTicketListPtr all_tickets_result = handle_get_all_tickets_request(request_root);
+    cJSON_Delete(request_root);
+
+    cJSON *response_root = cJSON_CreateObject();
+    if (!response_root)
+    {
+        if (!RTicketListPtr_is_err(all_tickets_result))
+            ticket_list_destroy(all_tickets_result.value);
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    if (RTicketListPtr_is_err(all_tickets_result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", all_tickets_result.err_msg);
+    }
+    else
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+        cJSON_AddStringToObject(response_root, "message", "All tickets retrieved successfully");
+
+        TicketList *all_tickets = all_tickets_result.value;
+
+        cJSON *data = cJSON_CreateObject();
+        if (!data)
+        {
+            ticket_list_destroy(all_tickets);
+            cJSON_Delete(response_root);
+            return RVoid_err("Failed to create data object in response JSON");
+        }
+
+        RCharPtr tickets_json_result = ticket_list_to_json(all_tickets);
+        ticket_list_destroy(all_tickets);
+
+        if (RCharPtr_is_err(tickets_json_result))
+        {
+            cJSON_Delete(data);
+            cJSON_Delete(response_root);
+            return RVoid_err(tickets_json_result.err_msg);
+        }
+
+        char *tickets_json = tickets_json_result.value;
+        cJSON *tickets_array = cJSON_Parse(tickets_json);
+        cJSON_free(tickets_json);
+
+        if (!tickets_array)
+        {
+            cJSON_Delete(data);
+            cJSON_Delete(response_root);
+            return RVoid_err("Failed to parse tickets JSON");
+        }
+
+        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_array);
+        cJSON_AddItemToObject(response_root, "data", data);
+    }
+
+    char *response_json = cJSON_Print(response_root);
+    cJSON_Delete(response_root);
+
+    if (!response_json)
+    {
+        return RVoid_err("Failed to serialize response JSON");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, response_json);
+    cJSON_free(response_json);
+
+    return send_result;
+}
+
+/**
+ * {
+ *      "status": JSON_STATUS_SUCCESS,
+ *      "message": "All users retrieved successfully",
+ *      "data": {
+ *          USERS_FIELD: [
+ *              {
+ *                  USERNAME_FIELD: "<username>",
+ *                  PASSWORD_FIELD: "<password>",
+ *                  USER_TYPE_FIELD: "<type>"
+ *              },
+ *              {
+ *                  ...
+ *              }
+ *          ]
+ *      }
+ * }
+ *
+ * {
+ *      "status": JSON_STATUS_ERROR,
+ *      "message": "Failed to retrieve all users"
+ * }
+ */
+RVoid send_get_all_users_response(const int client_fd, cJSON *request_root)
+{
+    if (!request_root)
+        return RVoid_err("Invalid argument: request_root is NULL");
+
+    RUserArrayPtr all_users_result = handle_get_all_users_request(request_root);
+    cJSON_Delete(request_root);
+
+    cJSON *response_root = cJSON_CreateObject();
+    if (!response_root)
+    {
+        if (!RUserArrayPtr_is_err(all_users_result))
+            user_array_destroy(all_users_result.value);
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    if (RUserArrayPtr_is_err(all_users_result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", all_users_result.err_msg);
+    }
+    else
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+        cJSON_AddStringToObject(response_root, "message", "All users retrieved successfully");
+
+        UserArray *all_users = all_users_result.value;
+
+        cJSON *data = cJSON_CreateObject();
+        if (!data)
+        {
+            user_array_destroy(all_users);
+            cJSON_Delete(response_root);
+            return RVoid_err("Failed to create data object in response JSON");
+        }
+
+        RCharPtr users_json_result = user_array_to_json(all_users);
+        user_array_destroy(all_users);
+
+        if (RCharPtr_is_err(users_json_result))
+        {
+            cJSON_Delete(data);
+            cJSON_Delete(response_root);
+            return RVoid_err(users_json_result.err_msg);
+        }
+
+        char *users_json = users_json_result.value;
+        cJSON *users_array = cJSON_Parse(users_json);
+        cJSON_free(users_json);
+
+        if (!users_array)
+        {
+            cJSON_Delete(data);
+            cJSON_Delete(response_root);
+            return RVoid_err("Failed to parse users JSON");
+        }
+
+        cJSON_AddItemToObject(data, USERS_FIELD, users_array);
         cJSON_AddItemToObject(response_root, "data", data);
     }
 

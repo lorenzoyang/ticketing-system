@@ -126,3 +126,18 @@ RVoid search_tickets_operation(TicketList *list, const void *context)
 
     return RVoid_ok();
 }
+
+RVoid get_all_tickets_operation(TicketList *list, const void *context)
+{
+    if (!list || !context)
+        return RVoid_err("Invalid arguments: list or context is NULL");
+    GetAllTicketsContext *get_all_tickets_context = (GetAllTicketsContext *)context;
+
+    RTicketListPtr result_all_tickets = ticket_list_clone(list);
+    if (RTicketListPtr_is_err(result_all_tickets))
+        return RVoid_err(result_all_tickets.err_msg);
+
+    get_all_tickets_context->all_tickets = result_all_tickets.value;
+
+    return RVoid_ok();
+}
