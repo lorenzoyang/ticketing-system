@@ -145,7 +145,7 @@ RTicketListPtr handle_search_tickets_request(cJSON *request_root)
     return RTicketListPtr_ok(search_tickets_context.filtered_list);
 }
 
-RTicketListPtr handle_get_all_tickets_request(cJSON *request_root)
+RTicketListPtr handle_get_all_tickets_request(cJSON *)
 {
     GetAllTicketsContext get_all_tickets_context = {
         .all_tickets = NULL};
@@ -163,7 +163,7 @@ RTicketListPtr handle_get_all_tickets_request(cJSON *request_root)
     return RTicketListPtr_ok(get_all_tickets_context.all_tickets);
 }
 
-RUserArrayPtr handle_get_all_users_request(cJSON *request_root)
+RUserArrayPtr handle_get_all_users_request(cJSON *)
 {
-   return load_user_array_from_file(USERS_JSON);
+    return load_user_array_from_file(USERS_JSON);
 }

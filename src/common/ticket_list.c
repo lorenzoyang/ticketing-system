@@ -109,17 +109,11 @@ RVoid ticket_list_print(const TicketList *list)
     {
         const Ticket *t = &current->ticket;
 
-        printf("\n[TICKET #%d]\n", count);
-        printf("-------------------------------------------------------------\n");
-        printf(" ID: %d\n", t->id);
-        printf(" Titolo: %s\n", t->title);
-        printf(" Descrizione: %s\n", t->description);
-        printf(" Data creazione: %s\n", format_datetime(t->creation_date));
-        printf(" Priorita: %s\n", ticket_priority_to_string(t->priority));
-        printf(" Stato: %s\n", ticket_status_to_string(t->status));
-        printf(" Agente assegnato: %s\n", t->assignee[0] ? t->assignee : "(nessuno)");
-        printf(" Creatore: %s\n", t->creator);
-        printf("-------------------------------------------------------------\n");
+        RVoid print_result = ticket_print(t, count);
+        if (RVoid_is_err(print_result))
+        {
+            return print_result;
+        }
 
         current = current->next;
         count++;

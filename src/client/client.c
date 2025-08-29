@@ -18,7 +18,7 @@ static void sigint_handler(int sig);
 // Variabile privata globale solo nel file attuale
 static int client_fd = -1;
 
-int main(void)
+int main()
 {
     printf("Starting Ticketing System Client (PID: %d)...\n", getpid());
 

@@ -77,7 +77,7 @@ typedef struct
     const char *err_msg;
 } RVoid;
 
-static inline RVoid RVoid_ok(void)
+static inline RVoid RVoid_ok()
 {
     return (RVoid){true, NULL};
 }

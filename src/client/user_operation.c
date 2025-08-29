@@ -6,8 +6,8 @@
 #include "user_input.h"
 #include "menu.h"
 
-static void standard_user_create_ticket_option();
-static void standard_user_view_tickets_option();
+static void standard_user_create_ticket_option(const int client_fd, const User *user);
+static void standard_user_view_tickets_option(const int client_fd, const User *user);
 
 void standard_user_option_operation(const int client_fd, const int option, const User *user)
 {
@@ -218,6 +218,9 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
     return RVoid_ok();
 }
 
+static void agent_user_assign_ticket_option(const int client_fd, const User *user);
+static void agent_user_modify_ticket_option(const int client_fd, const User *user);
+
 void agent_user_option_operation(const int client_fd, const int option, const User *user)
 {
     switch (option)
@@ -225,8 +228,18 @@ void agent_user_option_operation(const int client_fd, const int option, const Us
     case EXIT_OPTION:
         break;
     case 1:
+        agent_user_assign_ticket_option(client_fd, user);
         break;
     case 2:
+        agent_user_modify_ticket_option(client_fd, user);
         break;
     }
+}
+
+static void agent_user_assign_ticket_option(const int client_fd, const User *user)
+{
+}
+
+static void agent_user_modify_ticket_option(const int client_fd, const User *user)
+{
 }

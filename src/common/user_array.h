@@ -33,7 +33,7 @@ typedef struct
 typedef UserArray *UserArrayPtr;
 DEFINE_RESULT_TYPE(UserArrayPtr)
 
-RUserArrayPtr user_array_create(void);
+RUserArrayPtr user_array_create();
 
 void user_array_destroy(const UserArray *arr);
 
@@ -64,5 +64,7 @@ RVoid user_array_resize(UserArray *arr, const size_t new_capacity);
 RCharPtr user_array_to_json(const UserArray *arr);
 
 RUserArrayPtr user_array_from_json(const char *json);
+
+RVoid user_array_print(const UserArray *arr);
 
 #endif // USER_ARRAY_H

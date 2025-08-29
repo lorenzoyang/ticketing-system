@@ -67,8 +67,8 @@ int agent_user_menu()
 {
     const char *options[] = {
         "Esci",
-        "Visualizza tutti i ticket",
-        "Modifica un ticket (stato, priorita, assegnazione)"};
+        "Assegna/Riassegna un ticket",
+        "Modifica un ticket (stato, priorita)"};
     return show_menu("MENU AGENTE DI SUPPORTO", options, 3);
 }
 

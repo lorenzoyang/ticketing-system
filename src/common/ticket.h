@@ -82,4 +82,6 @@ void ticket_destroy(const Ticket *ticket);
 
 void ticket_set_next_id(const int next_id);
 
+RVoid ticket_print(const Ticket *ticket, int display_number);
+
 #endif // TICKET_H

@@ -110,3 +110,23 @@ const char *format_datetime(time_t timestamp)
 
     return buffer;
 }
+
+RVoid ticket_print(const Ticket *ticket, int display_number)
+{
+    if (!ticket)
+        return RVoid_err("Invalid argument: ticket is NULL");
+
+    printf("\n[TICKET #%d]\n", display_number);
+    printf("-------------------------------------------------------------\n");
+    printf(" ID: %d\n", ticket->id);
+    printf(" Titolo: %s\n", ticket->title);
+    printf(" Descrizione: %s\n", ticket->description);
+    printf(" Data creazione: %s\n", format_datetime(ticket->creation_date));
+    printf(" Priorita: %s\n", ticket_priority_to_string(ticket->priority));
+    printf(" Stato: %s\n", ticket_status_to_string(ticket->status));
+    printf(" Agente assegnato: %s\n", ticket->assignee[0] ? ticket->assignee : "(nessuno)");
+    printf(" Creatore: %s\n", ticket->creator);
+    printf("-------------------------------------------------------------\n");
+
+    return RVoid_ok();
+}

@@ -23,7 +23,7 @@ static void cleanup_server();
 static int running = 1;
 static int server_fd = -1;
 
-int main(void)
+int main()
 {
     server_fd = socket(AF_INET, SOCK_STREAM, DEFAULT_PROTOCOL);
     if (server_fd < 0)

@@ -8,7 +8,7 @@
 #define INITIAL_CAPACITY 8
 #define GROWTH_FACTOR 2
 
-RUserArrayPtr user_array_create(void)
+RUserArrayPtr user_array_create()
 {
     UserArray *arr = malloc(sizeof(UserArray));
     if (!arr)
@@ -297,4 +297,42 @@ RUserArrayPtr user_array_from_json(const char *json)
 
     cJSON_Delete(root);
     return RUserArrayPtr_ok(arr);
+}
+
+RVoid user_array_print(const UserArray *arr)
+{
+    if (!arr)
+        return RVoid_err("Invalid argument: arr is NULL");
+
+    if (user_array_empty(arr))
+    {
+        printf("\n");
+        printf("=============================================================\n");
+        printf("                       NESSUN UTENTE                       \n");
+        printf("=============================================================\n");
+        printf("\nNon ci sono utenti disponibili al momento.\n");
+
+        return RVoid_ok();
+    }
+
+    printf("\n");
+    printf("=============================================================\n");
+    printf("                      ELENCO UTENTI                        \n");
+    printf("                      Totale: %zu                          \n", arr->size);
+    printf("=============================================================\n");
+
+    for (size_t i = 0; i < arr->size; i++)
+    {
+        const User *u = &arr->data[i];
+
+        RVoid print_result = user_print(u, (int)(i + 1));
+        if (RVoid_is_err(print_result))
+        {
+            return print_result;
+        }
+    }
+
+    printf("\nVisualizzazione completata - %zu utenti mostrati\n", arr->size);
+
+    return RVoid_ok();
 }
