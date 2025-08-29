@@ -186,17 +186,17 @@ RVoid send_get_all_tickets_request(const int client_fd)
 
 /**
  * {
- *     "command": GET_ALL_USERS_COMMAND
+ *     "command": GET_ALL_AGENTS_COMMAND
  *     "data": {}
  * }
  */
-RVoid send_get_all_users_request(const int client_fd)
+RVoid send_get_all_agents_request(const int client_fd)
 {
     cJSON *request_root = cJSON_CreateObject();
     if (!request_root)
         return RVoid_err("Failed to create JSON object");
 
-    cJSON_AddStringToObject(request_root, "command", GET_ALL_USERS_COMMAND);
+    cJSON_AddStringToObject(request_root, "command", GET_ALL_AGENTS_COMMAND);
 
     cJSON *data = cJSON_CreateObject();
     if (!data)

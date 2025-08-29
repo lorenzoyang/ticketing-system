@@ -238,6 +238,65 @@ void agent_user_option_operation(const int client_fd, const int option, const Us
 
 static void agent_user_assign_ticket_option(const int client_fd, const User *user)
 {
+    printf("...\n");
+
+    RVoid send_all_tickets_result = send_get_all_tickets_request(client_fd);
+    if (RVoid_is_err(send_all_tickets_result))
+    {
+        printf("\n❌ Impossibile inviare la richiesta di recupero ticket: %s\n", send_all_tickets_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
+        return;
+    }
+
+    RTicketListPtr all_tickets_result = handle_get_all_tickets_response(client_fd);
+    if (RTicketListPtr_is_err(all_tickets_result))
+    {
+        printf("\n❌ Impossibile recuperare la lista dei ticket: %s\n", all_tickets_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
+        return;
+    }
+
+    TicketList *ticket_list = all_tickets_result.value;
+
+    // Mostra i ticket disponibili per l'assegnazione
+    printf("\nSeleziona un ticket da assegnare:\n");
+    ticket_list_print(ticket_list);
+    ticket_list_destroy(ticket_list);
+
+    int selected_ticket_id;
+    ticket_id_from_client(&selected_ticket_id, "Seleziona l'ID del ticket da assegnare:");
+
+    printf("...\n");
+
+    RVoid send_all_agents_result = send_get_all_agents_request(client_fd);
+    if (RVoid_is_err(send_all_agents_result))
+    {
+        printf("\n❌ Impossibile inviare la richiesta di recupero agenti: %s\n", send_all_agents_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
+        return;
+    }
+
+    RUserArrayPtr all_agents_result = handle_get_all_agents_response(client_fd);
+    if (RUserArrayPtr_is_err(all_agents_result))
+    {
+        printf("\n❌ Impossibile recuperare la lista degli agenti: %s\n", all_agents_result.err_msg);
+        printf("Premi Invio per continuare...");
+        getchar();
+        return;
+    }
+
+    UserArray *all_agents = all_agents_result.value;
+
+    // Mostra gli agenti disponibili per l'assegnazione
+    printf("\nSeleziona un agente da assegnare al ticket:\n");
+    user_array_print(all_agents);
+    user_array_destroy(all_agents);
+
+    printf("\nPremi Invio per continuare...");
+    getchar();
 }
 
 static void agent_user_modify_ticket_option(const int client_fd, const User *user)

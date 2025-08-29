@@ -48,6 +48,35 @@ static RVoid user_array_grow(UserArray *arr)
     return RVoid_ok();
 }
 
+RUserArrayPtr user_array_all_agents(const UserArray *arr)
+{
+    if (!arr)
+        return RUserArrayPtr_err("Invalid arguments: arr is NULL");
+
+    RUserArrayPtr result_arr = user_array_create();
+    if (RUserArrayPtr_is_err(result_arr))
+        return result_arr;
+
+    UserArray *all_agents = result_arr.value;
+
+    for (size_t i = 0; i < arr->size; i++)
+    {
+        RUserPtr user_result = user_array_get(arr, i);
+        if (RUserPtr_is_err(user_result))
+            return RUserArrayPtr_err(user_result.err_msg);
+
+        User *user = user_result.value;
+        if (user->type == USER_AGENT)
+        {
+            RVoid push_result = user_array_push(all_agents, user);
+            if (RVoid_is_err(push_result))
+                return RUserArrayPtr_err(push_result.err_msg);
+        }
+    }
+
+    return RUserArrayPtr_ok(all_agents);
+}
+
 RVoid user_array_push(UserArray *arr, const User *user)
 {
     if (!arr || !user)

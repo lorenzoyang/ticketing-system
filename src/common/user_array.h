@@ -37,6 +37,8 @@ RUserArrayPtr user_array_create();
 
 void user_array_destroy(const UserArray *arr);
 
+RUserArrayPtr user_array_all_agents(const UserArray *arr);
+
 RVoid user_array_push(UserArray *arr, const User *user);
 
 RVoid user_array_pop(UserArray *arr, User *user);

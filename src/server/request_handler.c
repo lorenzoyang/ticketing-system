@@ -163,7 +163,15 @@ RTicketListPtr handle_get_all_tickets_request(cJSON *)
     return RTicketListPtr_ok(get_all_tickets_context.all_tickets);
 }
 
-RUserArrayPtr handle_get_all_users_request(cJSON *)
+RUserArrayPtr handle_get_all_agents_request(cJSON *)
 {
-    return load_user_array_from_file(USERS_JSON);
+    RUserArrayPtr all_users_result = load_user_array_from_file(USERS_JSON);
+    if (RUserArrayPtr_is_err(all_users_result))
+        return all_users_result;
+
+    UserArray *all_users = all_users_result.value;
+
+    RUserArrayPtr agents_result = user_array_all_agents(all_users);
+    user_array_destroy(all_users);
+    return agents_result;
 }

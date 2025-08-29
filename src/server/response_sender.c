@@ -57,9 +57,9 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         return send_get_all_tickets_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_USERS_COMMAND) == 0)
+    if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_AGENTS_COMMAND) == 0)
     {
-        return send_get_all_users_response(client_fd, request_root);
+        return send_get_all_agents_response(client_fd, request_root);
     }
     // TODO
     // Implement response handling for invalid commands
@@ -393,7 +393,7 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
 /**
  * {
  *      "status": JSON_STATUS_SUCCESS,
- *      "message": "All users retrieved successfully",
+ *      "message": "All agents retrieved successfully",
  *      "data": {
  *          USERS_FIELD: [
  *              {
@@ -410,67 +410,68 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
  *
  * {
  *      "status": JSON_STATUS_ERROR,
- *      "message": "Failed to retrieve all users"
+ *      "message": "Failed to retrieve all agents"
  * }
  */
-RVoid send_get_all_users_response(const int client_fd, cJSON *request_root)
+RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
         return RVoid_err("Invalid argument: request_root is NULL");
 
-    RUserArrayPtr all_users_result = handle_get_all_users_request(request_root);
+    RUserArrayPtr all_agents_result = handle_get_all_agents_request(request_root);
     cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
     {
-        if (!RUserArrayPtr_is_err(all_users_result))
-            user_array_destroy(all_users_result.value);
+        if (!RUserArrayPtr_is_err(all_agents_result))
+            user_array_destroy(all_agents_result.value);
         return RVoid_err("Failed to create response JSON");
     }
 
-    if (RUserArrayPtr_is_err(all_users_result))
+    if (RUserArrayPtr_is_err(all_agents_result))
     {
         cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
-        cJSON_AddStringToObject(response_root, "message", all_users_result.err_msg);
+        cJSON_AddStringToObject(response_root, "message", all_agents_result.err_msg);
     }
     else
     {
         cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", "All users retrieved successfully");
+        cJSON_AddStringToObject(response_root, "message", "All agents retrieved successfully");
 
-        UserArray *all_users = all_users_result.value;
+        UserArray *all_agents = all_agents_result.value;
 
         cJSON *data = cJSON_CreateObject();
         if (!data)
         {
-            user_array_destroy(all_users);
+            user_array_destroy(all_agents);
             cJSON_Delete(response_root);
             return RVoid_err("Failed to create data object in response JSON");
         }
 
-        RCharPtr users_json_result = user_array_to_json(all_users);
-        user_array_destroy(all_users);
+        RCharPtr agents_json_result = user_array_to_json(all_agents);
+        user_array_destroy(all_agents);
 
-        if (RCharPtr_is_err(users_json_result))
+        if (RCharPtr_is_err(agents_json_result))
         {
             cJSON_Delete(data);
             cJSON_Delete(response_root);
-            return RVoid_err(users_json_result.err_msg);
+            return RVoid_err(agents_json_result.err_msg);
         }
 
-        char *users_json = users_json_result.value;
-        cJSON *users_array = cJSON_Parse(users_json);
-        cJSON_free(users_json);
+        char *agents_json = agents_json_result.value;
+        cJSON *agents_array = cJSON_Parse(agents_json);
+        cJSON_free(agents_json);
 
-        if (!users_array)
+        if (!agents_array)
         {
             cJSON_Delete(data);
             cJSON_Delete(response_root);
-            return RVoid_err("Failed to parse users JSON");
+            cJSON_free(agents_json);
+            return RVoid_err("Failed to parse agents JSON");
         }
 
-        cJSON_AddItemToObject(data, USERS_FIELD, users_array);
+        cJSON_AddItemToObject(data, USERS_FIELD, agents_array);
         cJSON_AddItemToObject(response_root, "data", data);
     }
 

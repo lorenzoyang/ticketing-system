@@ -14,6 +14,6 @@ RVoid send_search_tickets_request(const int client_fd, const char *search_field,
 
 RVoid send_get_all_tickets_request(const int client_fd);
 
-RVoid send_get_all_users_request(const int client_fd);
+RVoid send_get_all_agents_request(const int client_fd);
 
 #endif // REQUEST_SENDER_H

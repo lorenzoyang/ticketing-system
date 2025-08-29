@@ -177,7 +177,7 @@ RTicketListPtr handle_get_all_tickets_response(const int client_fd)
     return handle_search_tickets_response(client_fd);
 }
 
-RUserArrayPtr handle_get_all_users_response(const int client_fd)
+RUserArrayPtr handle_get_all_agents_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
     if (RCharPtr_is_err(result))
@@ -215,22 +215,22 @@ RUserArrayPtr handle_get_all_users_response(const int client_fd)
             return RUserArrayPtr_err("Malformed response: missing data");
         }
 
-        cJSON *jusers = cJSON_GetObjectItemCaseSensitive(data, USERS_FIELD);
+        cJSON *jagents = cJSON_GetObjectItemCaseSensitive(data, USERS_FIELD);
 
-        if (!jusers || !cJSON_IsArray(jusers))
+        if (!jagents || !cJSON_IsArray(jagents))
         {
             cJSON_Delete(root);
-            return RUserArrayPtr_err("Malformed response: missing users or invalid format");
+            return RUserArrayPtr_err("Malformed response: missing agents (users) or invalid format");
         }
 
-        char *users_json = cJSON_Print(jusers);
-        if (!users_json)
+        char *agents_json = cJSON_Print(jagents);
+        if (!agents_json)
         {
             cJSON_Delete(root);
-            return RUserArrayPtr_err("Failed to serialize users array");
+            return RUserArrayPtr_err("Failed to serialize agents array");
         }
 
-        RUserArrayPtr list_result = user_array_from_json(users_json);
+        RUserArrayPtr list_result = user_array_from_json(agents_json);
         cJSON_Delete(root);
         return list_result;
     }
