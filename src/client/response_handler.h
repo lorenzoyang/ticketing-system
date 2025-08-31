@@ -15,4 +15,6 @@ RTicketListPtr handle_get_all_tickets_response(const int client_fd);
 
 RUserArrayPtr handle_get_all_agents_response(const int client_fd);
 
+RVoid handle_assign_ticket_response(const int client_fd);
+
 #endif // RESPONSE_HANDLER_H

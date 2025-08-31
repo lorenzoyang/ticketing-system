@@ -16,4 +16,6 @@ RVoid send_get_all_tickets_request(const int client_fd);
 
 RVoid send_get_all_agents_request(const int client_fd);
 
+RVoid send_assign_ticket_request(const int client_fd, const int ticket_id, const char *agent_username);
+
 #endif // REQUEST_SENDER_H

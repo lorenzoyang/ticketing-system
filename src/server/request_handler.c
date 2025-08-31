@@ -175,3 +175,36 @@ RUserArrayPtr handle_get_all_agents_request(cJSON *)
     user_array_destroy(all_users);
     return agents_result;
 }
+
+RVoid handle_assign_ticket_request(cJSON *request_root)
+{
+    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
+    if (!data || !cJSON_IsObject(data))
+    {
+        RVoid_err("Malformed assign ticket request: missing data");
+        return;
+    }
+
+    cJSON *jticket_id = cJSON_GetObjectItemCaseSensitive(data, ID_FIELD);
+    cJSON *jagent_username = cJSON_GetObjectItemCaseSensitive(data, USERNAME_FIELD);
+    if (!jticket_id || !cJSON_IsNumber(jticket_id) ||
+        !jagent_username || !cJSON_IsString(jagent_username))
+    {
+        RVoid_err("Malformed assign ticket data");
+        return;
+    }
+
+    int ticket_id = (int)cJSON_GetNumberValue(jticket_id);
+    const char *agent_username = cJSON_GetStringValue(jagent_username);
+
+    AssignTicketContext assign_ticket_context = {
+        .ticket_id = ticket_id,
+        .agent_username = agent_username};
+
+    return execute_ticket_list_operation(
+        TICKETS_JSON,
+        false,
+        DEFAULT_PRIORITY_SORT_ORDER,
+        assign_ticket_operation,
+        (const void *)&assign_ticket_context);
+}

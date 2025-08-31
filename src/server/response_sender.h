@@ -16,4 +16,6 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root);
 
 RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root);
 
+RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root);
+
 #endif // RESPONSE_SENDER_H

@@ -95,6 +95,7 @@ RVoid add_ticket_operation(TicketList *list, const void *context)
 {
     if (!list || !context)
         return RVoid_err("Invalid arguments: list or context is NULL");
+        
     const AddTicketContext *add_ticket_context = (const AddTicketContext *)context;
 
     RTicketPtr result_ticket = ticket_create(
@@ -115,6 +116,7 @@ RVoid search_tickets_operation(TicketList *list, const void *context)
 {
     if (!list || !context)
         return RVoid_err("Invalid arguments: list or context is NULL");
+
     SearchTicketsContext *search_tickets_context = (SearchTicketsContext *)context;
 
     RTicketListPtr result_filtered_list = ticket_list_filter_by_field(list, search_tickets_context->search_field, search_tickets_context->search_value);
@@ -131,6 +133,7 @@ RVoid get_all_tickets_operation(TicketList *list, const void *context)
 {
     if (!list || !context)
         return RVoid_err("Invalid arguments: list or context is NULL");
+
     GetAllTicketsContext *get_all_tickets_context = (GetAllTicketsContext *)context;
 
     RTicketListPtr result_all_tickets = ticket_list_clone(list);
@@ -138,6 +141,36 @@ RVoid get_all_tickets_operation(TicketList *list, const void *context)
         return RVoid_err(result_all_tickets.err_msg);
 
     get_all_tickets_context->all_tickets = result_all_tickets.value;
+
+    return RVoid_ok();
+}
+
+RVoid assign_ticket_operation(TicketList *list, const void *context)
+{
+    if (!list || !context)
+        return RVoid_err("Invalid arguments: list or context is NULL");
+
+    const AssignTicketContext *assign_ticket_context = (const AssignTicketContext *)context;
+
+    Ticket *ticket = ticket_list_find_by_id(list, assign_ticket_context->ticket_id);
+    if (!ticket)
+        return RVoid_err("Invalid ticket ID: not found");
+
+    RUserArrayPtr users_result = load_user_array_from_file(USERS_JSON);
+    if (RUserArrayPtr_is_err(users_result))
+        return RVoid_err(users_result.err_msg);
+
+    UserArray *users = users_result.value;
+    User *agent = user_array_find_by_username(users, assign_ticket_context->agent_username);
+    user_array_destroy(users);
+
+    if (!agent)
+    {
+        return RVoid_err("Invalid agent username: not found");
+    }
+
+    strncpy(ticket->assignee, assign_ticket_context->agent_username, MAX_USERNAME_LENGTH - 1);
+    ticket->assignee[MAX_USERNAME_LENGTH - 1] = '\0';
 
     return RVoid_ok();
 }

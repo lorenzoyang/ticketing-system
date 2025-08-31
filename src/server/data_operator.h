@@ -88,4 +88,19 @@ typedef struct
 
 RVoid get_all_tickets_operation(TicketList *list, const void *context);
 
+/**
+ * @struct AssignTicketContext
+ * @brief Contesto per l’operazione di assegnazione di un ticket a un agente.
+ *
+ * Contiene l’ID del ticket da assegnare e il nome utente dell’agente a cui
+ * il ticket deve essere assegnato.
+ */
+typedef struct
+{
+    int ticket_id;
+    const char *agent_username;
+} AssignTicketContext;
+
+RVoid assign_ticket_operation(TicketList *list, const void *context);
+
 #endif // DATA_OPERATOR_H

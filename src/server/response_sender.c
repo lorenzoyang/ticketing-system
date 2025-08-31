@@ -488,3 +488,55 @@ RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
 
     return send_result;
 }
+
+/**
+ * {
+ *      "status": JSON_STATUS_SUCCESS,
+ *      "message": "Ticket assigned successfully"
+ * }
+ *
+ * {
+ *      "status": JSON_STATUS_ERROR,
+ *      "message": "Failed to assign ticket"
+ * }
+ */
+RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root)
+{
+    if (!request_root)
+    {
+        return RVoid_err("Invalid argument: request_root is NULL");
+    }
+
+    RVoid result = handle_assign_ticket_request(request_root);
+    cJSON_Delete(request_root);
+
+    cJSON* response_root = cJSON_CreateObject();
+    if (!response_root)
+    {
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    if (RVoid_is_err(result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", result.err_msg);
+    }
+    else
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+        cJSON_AddStringToObject(response_root, "message", "Ticket assigned successfully");
+    }
+
+    char *response_json = cJSON_Print(response_root);
+    cJSON_Delete(response_root);
+
+    if (!response_json)
+    {
+        return RVoid_err("Failed to serialize response JSON");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, response_json);
+    cJSON_free(response_json);
+
+    return send_result;
+}
