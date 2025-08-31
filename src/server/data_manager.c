@@ -11,11 +11,15 @@
 RVoid save_user_array_to_file(const UserArray *users, const char *filename)
 {
     if (!users || !filename)
+    {
         return RVoid_err("Invalid arguments: users or filename is NULL");
+    }
 
     RCharPtr result = user_array_to_json(users);
     if (RCharPtr_is_err(result))
+    {
         return RVoid_err(result.err_msg);
+    }
 
     char *json = result.value;
 
@@ -40,11 +44,15 @@ RVoid save_user_array_to_file(const UserArray *users, const char *filename)
 RUserArrayPtr load_user_array_from_file(const char *filename)
 {
     if (!filename)
+    {
         return RUserArrayPtr_err("Invalid argument: filename is NULL");
+    }
 
     FILE *f = fopen(filename, "rb");
     if (!f)
+    {
         return RUserArrayPtr_err("Failed to open file for reading");
+    }
 
     fseek(f, 0, SEEK_END);
     long file_size = ftell(f);
@@ -79,24 +87,36 @@ RUserArrayPtr load_user_array_from_file(const char *filename)
 RTicketListPtr load_ticket_list_from_fd(const int fd, PrioritySortOrder sort_order)
 {
     if (fd < 0)
+    {
         return RTicketListPtr_err("Invalid file descriptor");
+    }
 
     // Spostare il puntatore del file all’inizio per prepararsi alla lettura
     if (lseek(fd, 0, SEEK_SET) == -1)
+    {
         return RTicketListPtr_err("Failed to seek to file start for reading");
+    }
 
     off_t file_size = lseek(fd, 0, SEEK_END);
     if (file_size < 0)
+    {
         return RTicketListPtr_err("Failed to get file size");
+    }
     // Dopo aver ottenuto la dimensione, tornare di nuovo all’inizio del file
     if (lseek(fd, 0, SEEK_SET) == -1)
+    {
         return RTicketListPtr_err("Failed to rewind to file start after getting size");
+    }
     if (file_size == 0)
+    {
         return ticket_list_create(sort_order); // File vuoto, creare una nuova lista
+    }
 
     char *buffer = malloc((size_t)file_size + 1);
     if (!buffer)
+    {
         return RTicketListPtr_err("Failed to allocate memory for file buffer");
+    }
 
     long read_size = read(fd, buffer, (size_t)file_size);
     if (read_size < 0)
@@ -117,13 +137,19 @@ RTicketListPtr load_ticket_list_from_fd(const int fd, PrioritySortOrder sort_ord
 RVoid save_ticket_list_to_fd(int fd, const TicketList *list)
 {
     if (!list)
+    {
         return RVoid_err("Invalid argument: list is NULL");
+    }
     if (fd < 0)
+    {
         return RVoid_err("Invalid file descriptor");
+    }
 
     RCharPtr result = ticket_list_to_json(list);
     if (RCharPtr_is_err(result))
+    {
         return RVoid_err(result.err_msg);
+    }
 
     char *json = result.value;
 
@@ -144,10 +170,14 @@ RVoid save_ticket_list_to_fd(int fd, const TicketList *list)
     cJSON_free(json);
 
     if (written == -1)
+    {
         return RVoid_err("Failed to write to file");
+    }
 
     if ((size_t)written != json_len)
+    {
         return RVoid_err("Failed to write complete JSON to file");
+    }
 
     return RVoid_ok();
 }

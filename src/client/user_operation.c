@@ -6,6 +6,9 @@
 #include "user_input.h"
 #include "menu.h"
 
+/**
+ * Funzioni private di supporto
+ */
 static void standard_user_create_ticket_option(const int client_fd, const User *user);
 static void standard_user_view_tickets_option(const int client_fd, const User *user);
 

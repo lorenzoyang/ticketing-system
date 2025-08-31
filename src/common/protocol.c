@@ -17,7 +17,9 @@ RVoid send_all(int socket_fd, const void *buf, size_t len)
         if (n <= 0)
         {
             if (errno == EINTR)
+            {
                 continue;
+            }
             return RVoid_err("Failed to send all data");
         }
         total += n;
@@ -35,7 +37,9 @@ RVoid recv_all(int socket_fd, void *buf, size_t len)
         if (n <= 0)
         {
             if (errno == EINTR)
+            {
                 continue;
+            }
             return RVoid_err("Failed to receive all data");
         }
         total += n;
@@ -50,11 +54,15 @@ RVoid send_with_size_prefix(int socket_fd, const char *message)
     size_t msg_size = htonl(strlen(message));
     result = send_all(socket_fd, &msg_size, sizeof(msg_size));
     if (RVoid_is_err(result))
+    {
         return result;
+    }
 
     result = send_all(socket_fd, message, strlen(message));
     if (RVoid_is_err(result))
+    {
         return result;
+    }
 
     return RVoid_ok();
 }
@@ -66,12 +74,16 @@ RCharPtr recv_with_size_prefix(int socket_fd)
     size_t msg_size;
     result = recv_all(socket_fd, &msg_size, sizeof(msg_size));
     if (RVoid_is_err(result))
+    {
         return RCharPtr_err(result.err_msg);
+    }
     msg_size = ntohl(msg_size);
 
     CharPtr message = malloc(msg_size + 1);
     if (!message)
+    {
         return RCharPtr_err("Failed to allocate memory for message");
+    }
     result = recv_all(socket_fd, message, msg_size);
     if (RVoid_is_err(result))
     {

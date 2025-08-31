@@ -13,7 +13,9 @@ static void print_input_header(const char *title);
 RVoid ticket_data_from_client(char *title, const int title_size, char *description, const int description_size, TicketPriority *priority)
 {
     if (!title || !description || !priority)
+    {
         return RVoid_err("Invalid argument: title, description, or priority is NULL");
+    }
 
     clear_screen();
     print_input_header("CREAZIONE NUOVO TICKET");
@@ -22,22 +24,32 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
     printf("> ");
     RVoid read_result = read_line(title, title_size);
     if (RVoid_is_err(read_result))
+    {
         return read_result;
+    }
     if (title[0] == '\0')
+    {
         return RVoid_err("Title cannot be empty");
+    }
 
     printf("\nInserisci la descrizione del ticket:\n");
     printf("> ");
     read_result = read_line(description, description_size);
     if (RVoid_is_err(read_result))
+    {
         return read_result;
+    }
     if (description[0] == '\0')
+    {
         return RVoid_err("Description cannot be empty");
+    }
 
     printf("\n");
     RVoid priority_result = ticket_priority_from_client(priority, "Seleziona la priorita del ticket:");
     if (RVoid_is_err(priority_result))
+    {
         return priority_result;
+    }
 
     return RVoid_ok();
 }
@@ -45,16 +57,22 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
 RVoid str_search_value_from_client(const char *field_name, char *search_value, const int search_value_size)
 {
     if (!field_name || !search_value)
+    {
         return RVoid_err("Invalid argument: field_name or search_value is NULL");
+    }
 
     printf("\nInserisci il valore da cercare per '%s':\n", field_name);
     printf("> ");
     RVoid read_result = read_line(search_value, search_value_size);
     if (RVoid_is_err(read_result))
+    {
         return read_result;
+    }
 
     if (search_value[0] == '\0')
+    {
         return RVoid_err("Search value cannot be empty");
+    }
 
     return RVoid_ok();
 }
@@ -62,7 +80,9 @@ RVoid str_search_value_from_client(const char *field_name, char *search_value, c
 RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
 {
     if (!priority)
+    {
         return RVoid_err("Invalid argument: priority is NULL");
+    }
 
     int priority_input;
 
@@ -96,7 +116,9 @@ RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
 RVoid ticket_status_from_client(TicketStatus *status, const char *prompt)
 {
     if (!status)
+    {
         return RVoid_err("Invalid argument: status is NULL");
+    }
 
     int status_input;
 
@@ -130,12 +152,16 @@ RVoid ticket_status_from_client(TicketStatus *status, const char *prompt)
 RVoid ticket_id_from_client(int *ticket_id, const char *prompt)
 {
     if (!ticket_id)
+    {
         return RVoid_err("Invalid argument: ticket_id is NULL");
+    }
 
     *ticket_id = read_int(prompt);
 
     if (*ticket_id <= 0)
+    {
         return RVoid_err("Ticket ID must be a positive number");
+    }
 
     return RVoid_ok();
 }
@@ -143,16 +169,22 @@ RVoid ticket_id_from_client(int *ticket_id, const char *prompt)
 RVoid username_from_client(char *username, const int username_size, const char *prompt)
 {
     if (!username)
+    {
         return RVoid_err("Invalid argument: username is NULL");
+    }
 
     printf("%s\n", prompt);
     printf("> ");
     RVoid read_result = read_line(username, username_size);
     if (RVoid_is_err(read_result))
+    {
         return read_result;
+    }
 
     if (username[0] == '\0')
+    {
         return RVoid_err("Username cannot be empty");
+    }
 
     return RVoid_ok();
 }

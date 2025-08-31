@@ -140,7 +140,9 @@ RTicketListPtr handle_search_tickets_request(cJSON *request_root)
         (const void *)&search_tickets_context);
 
     if (RVoid_is_err(result))
+    {
         return RTicketListPtr_err(result.err_msg);
+    }
 
     return RTicketListPtr_ok(search_tickets_context.filtered_list);
 }
@@ -158,7 +160,9 @@ RTicketListPtr handle_get_all_tickets_request(cJSON *)
         (const void *)&get_all_tickets_context);
 
     if (RVoid_is_err(result))
+    {
         return RTicketListPtr_err(result.err_msg);
+    }
 
     return RTicketListPtr_ok(get_all_tickets_context.all_tickets);
 }
@@ -167,7 +171,9 @@ RUserArrayPtr handle_get_all_agents_request(cJSON *)
 {
     RUserArrayPtr all_users_result = load_user_array_from_file(USERS_JSON);
     if (RUserArrayPtr_is_err(all_users_result))
+    {
         return all_users_result;
+    }
 
     UserArray *all_users = all_users_result.value;
 

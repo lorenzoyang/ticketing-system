@@ -21,18 +21,27 @@
 #include "protocol.h"
 #include "cJSON.h"
 
+/**
+ * Funzione privata di supporto per l'invio di risposte con solo stato
+ */
+static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg);
+
 RVoid send_client_response(const int client_fd, const UserArray *users)
 {
     RCharPtr request_result = recv_with_size_prefix(client_fd);
     if (RCharPtr_is_err(request_result))
+    {
         return RVoid_err(request_result.err_msg);
+    }
 
     char *request_json = request_result.value;
 
     cJSON *request_root = cJSON_Parse(request_json);
     free(request_json);
     if (!request_root)
+    {
         return RVoid_err("Failed to parse client request JSON");
+    }
 
     cJSON *jcommand = cJSON_GetObjectItemCaseSensitive(request_root, "command");
     if (!jcommand || !cJSON_IsString(jcommand))
@@ -61,6 +70,10 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         return send_get_all_agents_response(client_fd, request_root);
     }
+    if (strcmp(cJSON_GetStringValue(jcommand), ASSIGN_TICKET_COMMAND) == 0)
+    {
+        return send_assign_ticket_response(client_fd, request_root);
+    }
     // TODO
     // Implement response handling for invalid commands
     return RVoid_err("Unknown command");
@@ -85,7 +98,9 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
 RVoid send_login_response(const int client_fd, cJSON *request_root, const UserArray *users)
 {
     if (!request_root || !users)
+    {
         return RVoid_err("Invalid arguments: request_root or users is NULL");
+    }
 
     // user contenuto nel RUserPtr fa parte del UserArray (users)
     RUserPtr result = handle_login_request(request_root, users);
@@ -148,40 +163,14 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
 RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
+    {
         return RVoid_err("Invalid argument: request_root is NULL");
+    }
 
     RVoid result = handle_create_ticket_request(request_root);
     cJSON_Delete(request_root);
 
-    cJSON *response_root = cJSON_CreateObject();
-    if (!response_root)
-    {
-        return RVoid_err("Failed to create response JSON");
-    }
-
-    if (RVoid_is_err(result))
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
-        cJSON_AddStringToObject(response_root, "message", result.err_msg);
-    }
-    else
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", "Ticket created successfully");
-    }
-
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
-
-    if (!response_json)
-    {
-        return RVoid_err("Failed to serialize response JSON");
-    }
-
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
-
-    return send_result;
+    return send_status_only_response(client_fd, result, "Ticket created successfully");
 }
 
 /**
@@ -215,7 +204,9 @@ RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
 RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
+    {
         return RVoid_err("Invalid argument: request_root is NULL");
+    }
 
     RTicketListPtr filtered_list_result = handle_search_tickets_request(request_root);
     cJSON_Delete(request_root);
@@ -224,7 +215,9 @@ RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
     if (!response_root)
     {
         if (!RTicketListPtr_is_err(filtered_list_result))
+        {
             ticket_list_destroy(filtered_list_result.value);
+        }
         return RVoid_err("Failed to create response JSON");
     }
 
@@ -318,7 +311,9 @@ RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
 RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
+    {
         return RVoid_err("Invalid argument: request_root is NULL");
+    }
 
     RTicketListPtr all_tickets_result = handle_get_all_tickets_request(request_root);
     cJSON_Delete(request_root);
@@ -327,7 +322,9 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
     if (!response_root)
     {
         if (!RTicketListPtr_is_err(all_tickets_result))
+        {
             ticket_list_destroy(all_tickets_result.value);
+        }
         return RVoid_err("Failed to create response JSON");
     }
 
@@ -416,7 +413,9 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
 RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
 {
     if (!request_root)
+    {
         return RVoid_err("Invalid argument: request_root is NULL");
+    }
 
     RUserArrayPtr all_agents_result = handle_get_all_agents_request(request_root);
     cJSON_Delete(request_root);
@@ -425,7 +424,9 @@ RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
     if (!response_root)
     {
         if (!RUserArrayPtr_is_err(all_agents_result))
+        {
             user_array_destroy(all_agents_result.value);
+        }
         return RVoid_err("Failed to create response JSON");
     }
 
@@ -510,7 +511,17 @@ RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root)
     RVoid result = handle_assign_ticket_request(request_root);
     cJSON_Delete(request_root);
 
-    cJSON* response_root = cJSON_CreateObject();
+    return send_status_only_response(client_fd, result, "Ticket assigned successfully");
+}
+
+static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg)
+{
+    if (!success_msg)
+    {
+        return RVoid_err("Invalid argument: success_msg is NULL");
+    }
+
+    cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
     {
         return RVoid_err("Failed to create response JSON");
@@ -524,7 +535,7 @@ RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root)
     else
     {
         cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", "Ticket assigned successfully");
+        cJSON_AddStringToObject(response_root, "message", success_msg);
     }
 
     char *response_json = cJSON_Print(response_root);

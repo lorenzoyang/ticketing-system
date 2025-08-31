@@ -8,7 +8,7 @@
 #include "user_input.h"
 
 /**
- * funzioni private di supporto
+ * Funzioni private di supporto
  */
 static int show_menu(const char *title, const char *options[], int option_count);
 static void print_header(const char *title);
@@ -33,23 +33,33 @@ RUser login_menu(const int client_fd)
     printf("Nome utente: ");
     RVoid read_result = read_line(user.username, MAX_USERNAME_LENGTH);
     if (RVoid_is_err(read_result))
+    {
         return RUser_err(read_result.err_msg);
+    }
     if (user.username[0] == '\0')
+    {
         return RUser_err("Username cannot be empty");
+    }
 
     printf("Password: ");
     read_result = read_line(user.password, MAX_PASSWORD_LENGTH);
     if (RVoid_is_err(read_result))
+    {
         return RUser_err(read_result.err_msg);
+    }
 
     if (user.password[0] == '\0')
+    {
         return RUser_err("Password cannot be empty");
+    }
 
     printf("\nInvio delle credenziali... attendere...\n");
 
     RVoid login_result = send_login_request(client_fd, &user);
     if (RVoid_is_err(login_result))
+    {
         return RUser_err(login_result.err_msg);
+    }
 
     return handle_login_response(client_fd);
 }
@@ -94,9 +104,13 @@ static int show_menu(const char *title, const char *options[], int option_count)
         for (int i = 0; i < option_count; i++)
         {
             if (i == 0)
+            {
                 printf("  %d. ❌ %s\n", i, options[i]);
+            }
             else
+            {
                 printf("  %d. %s\n", i, options[i]);
+            }
         }
 
         print_separator();

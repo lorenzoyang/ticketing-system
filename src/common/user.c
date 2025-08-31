@@ -17,7 +17,9 @@ const char *user_type_to_string(UserType type)
 RVoid user_print(const User *user, int display_number)
 {
     if (!user)
+    {
         return RVoid_err("Invalid argument: user is NULL");
+    }
 
     printf("\n[UTENTE #%d]\n", display_number);
     printf("-------------------------------------------------------------\n");

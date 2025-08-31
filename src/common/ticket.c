@@ -16,11 +16,17 @@ RTicketPtr ticket_create(const char *title, const char *description, const Ticke
     }
 
     if (strlen(title) >= MAX_TITLE_LENGTH)
+    {
         return RTicketPtr_err("Title exceeds maximum length");
+    }
     if (strlen(description) >= MAX_DESCRIPTION_LENGTH)
+    {
         return RTicketPtr_err("Description exceeds maximum length");
+    }
     if (strlen(creator_username) >= MAX_USERNAME_LENGTH)
+    {
         return RTicketPtr_err("Creator username exceeds maximum length");
+    }
 
     Ticket *ticket = malloc(sizeof(Ticket));
     if (!ticket)
@@ -114,7 +120,9 @@ const char *format_datetime(time_t timestamp)
 RVoid ticket_print(const Ticket *ticket, int display_number)
 {
     if (!ticket)
+    {
         return RVoid_err("Invalid argument: ticket is NULL");
+    }
 
     printf("\n[TICKET #%d]\n", display_number);
     printf("-------------------------------------------------------------\n");

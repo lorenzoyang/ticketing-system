@@ -7,6 +7,11 @@
 #include "protocol.h"
 
 /**
+ * Funzione privata di supporto per l'invio di richieste con solo il comando
+ */
+static RVoid send_command_only_request(const int client_fd, const char *command);
+
+/**
  * {
  *      "command": LOGIN_COMMAND,
  *      "data": {
@@ -18,11 +23,15 @@
 RVoid send_login_request(const int client_fd, const User *user)
 {
     if (!user)
+    {
         return RVoid_err("Invalid argument: user is NULL");
+    }
 
     cJSON *request_root = cJSON_CreateObject();
     if (!request_root)
+    {
         return RVoid_err("Failed to create JSON object");
+    }
 
     cJSON_AddStringToObject(request_root, "command", LOGIN_COMMAND);
 
@@ -40,7 +49,9 @@ RVoid send_login_request(const int client_fd, const User *user)
     char *request_json = cJSON_Print(request_root);
     cJSON_Delete(request_root);
     if (!request_json)
+    {
         return RVoid_err("Failed to serialize JSON request");
+    }
 
     RVoid send_result = send_with_size_prefix(client_fd, request_json);
     cJSON_free(request_json);
@@ -62,11 +73,15 @@ RVoid send_login_request(const int client_fd, const User *user)
 RVoid send_create_ticket_request(const int client_fd, const char *title, const char *description, const TicketPriority priority, const char *creator)
 {
     if (!title || !description || !creator)
+    {
         return RVoid_err("Invalid argument: title, description, or creator is NULL");
+    }
 
     cJSON *request_root = cJSON_CreateObject();
     if (!request_root)
+    {
         return RVoid_err("Failed to create JSON object");
+    }
 
     cJSON_AddStringToObject(request_root, "command", CREATE_TICKET_COMMAND);
 
@@ -86,7 +101,9 @@ RVoid send_create_ticket_request(const int client_fd, const char *title, const c
     char *request_json = cJSON_Print(request_root);
     cJSON_Delete(request_root);
     if (!request_json)
+    {
         return RVoid_err("Failed to serialize JSON request");
+    }
 
     RVoid send_result = send_with_size_prefix(client_fd, request_json);
     cJSON_free(request_json);
@@ -107,11 +124,15 @@ RVoid send_create_ticket_request(const int client_fd, const char *title, const c
 RVoid send_search_tickets_request(const int client_fd, const char *search_field, const FieldType field_type, const void *search_value)
 {
     if (!search_field || !search_value)
+    {
         return RVoid_err("Invalid argument: search_field or search_value is NULL");
+    }
 
     cJSON *request_root = cJSON_CreateObject();
     if (!request_root)
+    {
         return RVoid_err("Failed to create JSON object");
+    }
 
     cJSON_AddStringToObject(request_root, "command", SEARCH_TICKETS_COMMAND);
 
@@ -143,7 +164,9 @@ RVoid send_search_tickets_request(const int client_fd, const char *search_field,
 
     cJSON_Delete(request_root);
     if (!request_json)
+    {
         return RVoid_err("Failed to serialize JSON request");
+    }
 
     RVoid send_result = send_with_size_prefix(client_fd, request_json);
     cJSON_free(request_json);
@@ -154,67 +177,21 @@ RVoid send_search_tickets_request(const int client_fd, const char *search_field,
 /**
  * {
  *     "command": GET_ALL_TICKETS_COMMAND
- *     "data": {}
  * }
  */
 RVoid send_get_all_tickets_request(const int client_fd)
 {
-    cJSON *request_root = cJSON_CreateObject();
-    if (!request_root)
-        return RVoid_err("Failed to create JSON object");
-
-    cJSON_AddStringToObject(request_root, "command", GET_ALL_TICKETS_COMMAND);
-
-    cJSON *data = cJSON_CreateObject();
-    if (!data)
-    {
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to create JSON data object");
-    }
-    cJSON_AddItemToObject(request_root, "data", data);
-
-    char *request_json = cJSON_Print(request_root);
-    cJSON_Delete(request_root);
-    if (!request_json)
-        return RVoid_err("Failed to serialize JSON request");
-
-    RVoid send_result = send_with_size_prefix(client_fd, request_json);
-    cJSON_free(request_json);
-
-    return send_result;
+    return send_command_only_request(client_fd, GET_ALL_TICKETS_COMMAND);
 }
 
 /**
  * {
  *     "command": GET_ALL_AGENTS_COMMAND
- *     "data": {}
  * }
  */
 RVoid send_get_all_agents_request(const int client_fd)
 {
-    cJSON *request_root = cJSON_CreateObject();
-    if (!request_root)
-        return RVoid_err("Failed to create JSON object");
-
-    cJSON_AddStringToObject(request_root, "command", GET_ALL_AGENTS_COMMAND);
-
-    cJSON *data = cJSON_CreateObject();
-    if (!data)
-    {
-        cJSON_Delete(request_root);
-        return RVoid_err("Failed to create JSON data object");
-    }
-    cJSON_AddItemToObject(request_root, "data", data);
-
-    char *request_json = cJSON_Print(request_root);
-    cJSON_Delete(request_root);
-    if (!request_json)
-        return RVoid_err("Failed to serialize JSON request");
-
-    RVoid send_result = send_with_size_prefix(client_fd, request_json);
-    cJSON_free(request_json);
-
-    return send_result;
+    return send_command_only_request(client_fd, GET_ALL_AGENTS_COMMAND);
 }
 
 /**
@@ -229,11 +206,15 @@ RVoid send_get_all_agents_request(const int client_fd)
 RVoid send_assign_ticket_request(const int client_fd, const int ticket_id, const char *agent_username)
 {
     if (!agent_username)
+    {
         return RVoid_err("Invalid argument: agent_username is NULL");
+    }
 
     cJSON *request_root = cJSON_CreateObject();
     if (!request_root)
+    {
         return RVoid_err("Failed to create JSON object");
+    }
 
     cJSON_AddStringToObject(request_root, "command", ASSIGN_TICKET_COMMAND);
 
@@ -251,7 +232,45 @@ RVoid send_assign_ticket_request(const int client_fd, const int ticket_id, const
     char *request_json = cJSON_Print(request_root);
     cJSON_Delete(request_root);
     if (!request_json)
+    {
         return RVoid_err("Failed to serialize JSON request");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}
+
+static RVoid send_command_only_request(const int client_fd, const char *command)
+{
+    if (!command)
+    {
+        return RVoid_err("Invalid argument: command is NULL");
+    }
+
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+    {
+        return RVoid_err("Failed to create JSON object");
+    }
+
+    cJSON_AddStringToObject(request_root, "command", command);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+    {
+        return RVoid_err("Failed to serialize JSON request");
+    }
 
     RVoid send_result = send_with_size_prefix(client_fd, request_json);
     cJSON_free(request_json);
