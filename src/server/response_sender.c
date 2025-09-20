@@ -21,10 +21,44 @@
 #include "protocol.h"
 #include "cJSON.h"
 
-/**
- * Funzione privata di supporto per l'invio di risposte con solo stato
- */
-static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg);
+// Funzione privata di supporto per l'invio di risposte con solo stato
+static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg)
+{
+    if (!success_msg)
+    {
+        return RVoid_err("Invalid argument: success_msg is NULL");
+    }
+
+    cJSON *response_root = cJSON_CreateObject();
+    if (!response_root)
+    {
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    if (RVoid_is_err(result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", result.err_msg);
+    }
+    else
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+        cJSON_AddStringToObject(response_root, "message", success_msg);
+    }
+
+    char *response_json = cJSON_Print(response_root);
+    cJSON_Delete(response_root);
+
+    if (!response_json)
+    {
+        return RVoid_err("Failed to serialize response JSON");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, response_json);
+    cJSON_free(response_json);
+
+    return send_result;
+}
 
 RVoid send_client_response(const int client_fd, const UserArray *users)
 {
@@ -512,42 +546,4 @@ RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root)
     cJSON_Delete(request_root);
 
     return send_status_only_response(client_fd, result, "Ticket assigned successfully");
-}
-
-static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg)
-{
-    if (!success_msg)
-    {
-        return RVoid_err("Invalid argument: success_msg is NULL");
-    }
-
-    cJSON *response_root = cJSON_CreateObject();
-    if (!response_root)
-    {
-        return RVoid_err("Failed to create response JSON");
-    }
-
-    if (RVoid_is_err(result))
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
-        cJSON_AddStringToObject(response_root, "message", result.err_msg);
-    }
-    else
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", success_msg);
-    }
-
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
-
-    if (!response_json)
-    {
-        return RVoid_err("Failed to serialize response JSON");
-    }
-
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
-
-    return send_result;
 }

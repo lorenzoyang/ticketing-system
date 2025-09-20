@@ -22,4 +22,8 @@ int read_int(const char *prompt);
 
 void clear_screen();
 
+void pause();
+
+void pause_then_clear();
+
 #endif // USER_INPUT_H

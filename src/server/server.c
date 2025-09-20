@@ -13,15 +13,45 @@
 #include "data_manager.h"
 #include "response_sender.h"
 
-// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
-static void sigint_handler(int sig);
-
-// Funzione privata: pulizia delle risorse del server (chiusura del socket e terminazione dei processi figli).
-static void cleanup_server();
-
 // Variabili private globali solo nel file attuale
 static int running = 1;
 static int server_fd = -1;
+
+// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
+static void sigint_handler(int sig)
+{
+    printf("\nReceived signal %d, shutting down server...\n", sig);
+    running = 0;
+    // Chiudi server_fd solo se valido
+    if (server_fd != -1)
+    {
+        close(server_fd);
+        server_fd = -1; // Segnala che è chiuso
+    }
+}
+
+// Funzione privata: pulizia delle risorse del server (chiusura del socket e terminazione dei processi figli).
+static void cleanup_server()
+{
+    if (server_fd != -1)
+    {
+        close(server_fd);
+        server_fd = -1;
+    }
+
+    // Attende TUTTI i processi figli rimanenti in modo bloccante.
+    pid_t pid;
+    int status;
+    while ((pid = wait(&status)) > 0)
+    {
+        printf("Cleaned up child process %d\n", pid);
+    }
+    // Il ciclo termina quando wait() restituisce -1 con errno == ECHILD,
+    // indicando che non ci sono più figli da attendere.
+
+    printf("Server cleanup completed\n");
+    printf("Server closed.\n");
+}
 
 int main()
 {
@@ -137,38 +167,4 @@ int main()
 
     cleanup_server();
     return 0;
-}
-
-static void sigint_handler(int sig)
-{
-    printf("\nReceived signal %d, shutting down server...\n", sig);
-    running = 0;
-    // Chiudi server_fd solo se valido
-    if (server_fd != -1)
-    {
-        close(server_fd);
-        server_fd = -1; // Segnala che è chiuso
-    }
-}
-
-static void cleanup_server()
-{
-    if (server_fd != -1)
-    {
-        close(server_fd);
-        server_fd = -1;
-    }
-
-    // Attende TUTTI i processi figli rimanenti in modo bloccante.
-    pid_t pid;
-    int status;
-    while ((pid = wait(&status)) > 0)
-    {
-        printf("Cleaned up child process %d\n", pid);
-    }
-    // Il ciclo termina quando wait() restituisce -1 con errno == ECHILD,
-    // indicando che non ci sono più figli da attendere.
-
-    printf("Server cleanup completed\n");
-    printf("Server closed.\n");
 }

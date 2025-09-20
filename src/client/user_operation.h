@@ -2,6 +2,7 @@
 #define USER_OPERATION_H
 
 #include "user.h"
+#include "ticket.h"
 
 typedef void (*UserOptionOperationFunc)(const int client_fd, const int option, const User *user);
 

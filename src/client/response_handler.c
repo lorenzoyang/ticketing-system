@@ -7,10 +7,48 @@
 #include "cJSON.h"
 #include "user.h"
 
-/**
- * Funzione privata di supporto per gestire risposte con solo stato
- */
-static RVoid handle_status_only_response(const int client_fd);
+// Funzione privata di supporto per gestire risposte con solo stato
+static RVoid handle_status_only_response(const int client_fd)
+{
+    RCharPtr result = recv_with_size_prefix(client_fd);
+    if (RCharPtr_is_err(result))
+    {
+        return RVoid_err(result.err_msg);
+    }
+
+    CharPtr response = result.value;
+
+    cJSON *root = cJSON_Parse(response);
+    free(response);
+    if (!root)
+    {
+        return RVoid_err("Failed to parse response JSON");
+    }
+
+    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
+    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
+
+    if (!jstatus || !cJSON_IsString(jstatus))
+    {
+        cJSON_Delete(root);
+        return RVoid_err("Malformed response: missing status");
+    }
+    if (!jmessage || !cJSON_IsString(jmessage))
+    {
+        cJSON_Delete(root);
+        return RVoid_err("Malformed response: missing message");
+    }
+
+    if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
+    {
+        cJSON_Delete(root);
+        return RVoid_ok();
+    }
+
+    RVoid err = RVoid_err(cJSON_GetStringValue(jmessage));
+    cJSON_Delete(root);
+    return err;
+}
 
 RUser handle_login_response(const int client_fd)
 {
@@ -223,46 +261,4 @@ RUserArrayPtr handle_get_all_agents_response(const int client_fd)
 RVoid handle_assign_ticket_response(const int client_fd)
 {
     return handle_status_only_response(client_fd);
-}
-
-static RVoid handle_status_only_response(const int client_fd)
-{
-    RCharPtr result = recv_with_size_prefix(client_fd);
-    if (RCharPtr_is_err(result))
-    {
-        return RVoid_err(result.err_msg);
-    }
-
-    CharPtr response = result.value;
-
-    cJSON *root = cJSON_Parse(response);
-    free(response);
-    if (!root)
-    {
-        return RVoid_err("Failed to parse response JSON");
-    }
-
-    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
-    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
-
-    if (!jstatus || !cJSON_IsString(jstatus))
-    {
-        cJSON_Delete(root);
-        return RVoid_err("Malformed response: missing status");
-    }
-    if (!jmessage || !cJSON_IsString(jmessage))
-    {
-        cJSON_Delete(root);
-        return RVoid_err("Malformed response: missing message");
-    }
-
-    if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
-    {
-        cJSON_Delete(root);
-        return RVoid_ok();
-    }
-
-    RVoid err = RVoid_err(cJSON_GetStringValue(jmessage));
-    cJSON_Delete(root);
-    return err;
 }

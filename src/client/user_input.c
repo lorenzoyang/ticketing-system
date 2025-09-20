@@ -4,11 +4,21 @@
 
 #include "user_input.h"
 
-/**
- * Funzioni private di supporto
- */
-static void clear_input_buffer();
-static void print_input_header(const char *title);
+static void clear_input_buffer()
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF)
+        ;
+}
+
+static void print_input_header(const char *title)
+{
+    printf("\n");
+    printf("=============================================================\n");
+    printf("%*s%s%*s\n", (int)(32 - strlen(title) / 2), "", title, (int)(32 - strlen(title) / 2), "");
+    printf("=============================================================\n");
+    printf("\n");
+}
 
 RVoid ticket_data_from_client(char *title, const int title_size, char *description, const int description_size, TicketPriority *priority)
 {
@@ -104,8 +114,7 @@ RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
         else
         {
             printf("\n❌ Opzione non valida. Riprova.\n");
-            printf("Premi Invio per continuare...");
-            getchar();
+            pause();
             printf("\n");
         }
     }
@@ -140,8 +149,7 @@ RVoid ticket_status_from_client(TicketStatus *status, const char *prompt)
         else
         {
             printf("\n❌ Opzione non valida. Riprova.\n");
-            printf("Premi Invio per continuare...");
-            getchar();
+            pause();
             printf("\n");
         }
     }
@@ -256,18 +264,14 @@ void clear_screen()
 #endif
 }
 
-static void clear_input_buffer()
+void pause()
 {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF)
-        ;
+    printf("Premi Invio per continuare...");
+    getchar();
 }
 
-static void print_input_header(const char *title)
+void pause_then_clear()
 {
-    printf("\n");
-    printf("=============================================================\n");
-    printf("%*s%s%*s\n", (int)(32 - strlen(title) / 2), "", title, (int)(32 - strlen(title) / 2), "");
-    printf("=============================================================\n");
-    printf("\n");
+    pause();
+    clear_screen();
 }

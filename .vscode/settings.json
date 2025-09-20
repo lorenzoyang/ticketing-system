@@ -3,6 +3,10 @@
     "client_operation.h": "c",
     "cjson.h": "c",
     "protocol.h": "c",
-    "request_handler.h": "c"
+    "request_handler.h": "c",
+    "rpc_client.h": "c",
+    "user_operation.h": "c",
+    "user.h": "c",
+    "result.h": "c"
   }
 }

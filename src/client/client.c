@@ -12,11 +12,21 @@
 #include "menu.h"
 #include "user_operation.h"
 
-// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
-static void sigint_handler(int sig);
-
 // Variabile privata globale solo nel file attuale
 static int client_fd = -1;
+
+// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
+static void sigint_handler(int sig)
+{
+    printf("\nReceived signal %d, exiting...\n", sig);
+    // Chiudi client_fd solo se valido
+    if (client_fd != -1)
+    {
+        close(client_fd);
+        client_fd = -1; // Segnala che è chiuso
+    }
+    exit(EXIT_SUCCESS);
+}
 
 int main()
 {
@@ -75,16 +85,4 @@ int main()
     exit(EXIT_SUCCESS);
 
     return 0;
-}
-
-static void sigint_handler(int sig)
-{
-    printf("\nReceived signal %d, exiting...\n", sig);
-    // Chiudi client_fd solo se valido
-    if (client_fd != -1)
-    {
-        close(client_fd);
-        client_fd = -1; // Segnala che è chiuso
-    }
-    exit(EXIT_SUCCESS);
 }

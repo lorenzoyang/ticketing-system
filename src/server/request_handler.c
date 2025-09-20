@@ -187,8 +187,7 @@ RVoid handle_assign_ticket_request(cJSON *request_root)
     cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
     if (!data || !cJSON_IsObject(data))
     {
-        RVoid_err("Malformed assign ticket request: missing data");
-        return;
+        return RVoid_err("Malformed assign ticket request: missing data");
     }
 
     cJSON *jticket_id = cJSON_GetObjectItemCaseSensitive(data, ID_FIELD);
@@ -196,8 +195,7 @@ RVoid handle_assign_ticket_request(cJSON *request_root)
     if (!jticket_id || !cJSON_IsNumber(jticket_id) ||
         !jagent_username || !cJSON_IsString(jagent_username))
     {
-        RVoid_err("Malformed assign ticket data");
-        return;
+        return RVoid_err("Malformed assign ticket data");
     }
 
     int ticket_id = (int)cJSON_GetNumberValue(jticket_id);

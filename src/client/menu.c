@@ -7,12 +7,52 @@
 #include "request_sender.h"
 #include "user_input.h"
 
-/**
- * Funzioni private di supporto
- */
-static int show_menu(const char *title, const char *options[], int option_count);
-static void print_header(const char *title);
-static void print_separator();
+static void print_header(const char *title)
+{
+    printf("\n");
+    printf("=============================================================\n");
+    printf("%*s%s%*s\n", (int)(32 - strlen(title) / 2), "", title, (int)(32 - strlen(title) / 2), "");
+    printf("=============================================================\n");
+    printf("\n");
+}
+
+static void print_separator()
+{
+    printf("-------------------------------------------------------------\n");
+}
+
+static int show_menu(const char *title, const char *options[], int option_count)
+{
+    int choice;
+
+    while (1)
+    {
+        print_header(title);
+
+        for (int i = 0; i < option_count; i++)
+        {
+            if (i == 0)
+            {
+                printf("  %d. ❌ %s\n", i, options[i]);
+            }
+            else
+            {
+                printf("  %d. %s\n", i, options[i]);
+            }
+        }
+
+        print_separator();
+
+        choice = read_int("Scegli un'opzione: ");
+
+        if (choice >= 0 && choice < option_count)
+        {
+            return choice;
+        }
+        printf("\n❌ Opzione non valida. Riprova.\n");
+        pause();
+    }
+}
 
 RUser login_menu(const int client_fd)
 {
@@ -91,52 +131,4 @@ int ticket_search_field_menu()
         "Stato",
         "Agente assegnato"};
     return show_menu("RICERCA TICKET - Seleziona campo", options, 5);
-}
-
-static int show_menu(const char *title, const char *options[], int option_count)
-{
-    int choice;
-
-    while (1)
-    {
-        print_header(title);
-
-        for (int i = 0; i < option_count; i++)
-        {
-            if (i == 0)
-            {
-                printf("  %d. ❌ %s\n", i, options[i]);
-            }
-            else
-            {
-                printf("  %d. %s\n", i, options[i]);
-            }
-        }
-
-        print_separator();
-
-        choice = read_int("Scegli un'opzione: ");
-
-        if (choice >= 0 && choice < option_count)
-        {
-            return choice;
-        }
-        printf("\n❌ Opzione non valida. Riprova.\n");
-        printf("Premi Invio per continuare...");
-        getchar();
-    }
-}
-
-static void print_header(const char *title)
-{
-    printf("\n");
-    printf("=============================================================\n");
-    printf("%*s%s%*s\n", (int)(32 - strlen(title) / 2), "", title, (int)(32 - strlen(title) / 2), "");
-    printf("=============================================================\n");
-    printf("\n");
-}
-
-static void print_separator()
-{
-    printf("-------------------------------------------------------------\n");
 }
