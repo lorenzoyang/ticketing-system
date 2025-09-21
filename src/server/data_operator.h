@@ -103,4 +103,32 @@ typedef struct
 
 RVoid assign_ticket_operation(TicketList *list, const void *context);
 
+/**
+ * @struct ModifyTicketStatusContext
+ * @brief Contesto per l’operazione di modifica dello stato di un ticket.
+ *
+ * Contiene l’ID del ticket da modificare e il nuovo stato da assegnare.
+ */
+typedef struct
+{
+    int ticket_id;
+    TicketStatus new_status;
+} ModifyTicketStatusContext;
+
+RVoid modify_ticket_status_operation(TicketList *list, const void *context);
+
+/**
+ * @struct ModifyTicketPriorityContext
+ * @brief Contesto per l’operazione di modifica della priorità di un ticket.
+ *
+ * Contiene l’ID del ticket da modificare e la nuova priorità da assegnare.
+ */
+typedef struct
+{
+    int ticket_id;
+    TicketPriority new_priority;
+} ModifyTicketPriorityContext;
+
+RVoid modify_ticket_priority_operation(TicketList *list, const void *context);
+
 #endif // DATA_OPERATOR_H

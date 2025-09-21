@@ -132,3 +132,12 @@ int ticket_search_field_menu()
         "Agente assegnato"};
     return show_menu("RICERCA TICKET - Seleziona campo", options, 5);
 }
+
+int modify_ticket_field_menu()
+{
+    const char *options[] = {
+        "Annulla",
+        "Stato",
+        "Priorita'"};
+    return show_menu("MODIFICA TICKET - Seleziona campo", options, 3);
+}

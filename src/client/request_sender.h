@@ -18,4 +18,8 @@ RVoid send_get_all_agents_request(const int client_fd);
 
 RVoid send_assign_ticket_request(const int client_fd, const int ticket_id, const char *agent_username);
 
+RVoid send_modify_ticket_status_request(const int client_fd, const int ticket_id, const TicketStatus new_status);
+
+RVoid send_modify_ticket_priority_request(const int client_fd, const int ticket_id, const TicketPriority new_priority);
+
 #endif // REQUEST_SENDER_H

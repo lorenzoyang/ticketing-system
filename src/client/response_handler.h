@@ -17,4 +17,8 @@ RUserArrayPtr handle_get_all_agents_response(const int client_fd);
 
 RVoid handle_assign_ticket_response(const int client_fd);
 
+RVoid handle_modify_ticket_status_response(const int client_fd);
+
+RVoid handle_modify_ticket_priority_response(const int client_fd);
+
 #endif // RESPONSE_HANDLER_H

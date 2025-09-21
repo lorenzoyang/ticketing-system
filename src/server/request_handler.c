@@ -212,3 +212,77 @@ RVoid handle_assign_ticket_request(cJSON *request_root)
         assign_ticket_operation,
         (const void *)&assign_ticket_context);
 }
+
+RVoid handle_modify_ticket_status_request(cJSON *request_root)
+{
+    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
+    if (!data || !cJSON_IsObject(data))
+    {
+        return RVoid_err("Malformed modify ticket status request: missing data");
+    }
+
+    cJSON *jticket_id = cJSON_GetObjectItemCaseSensitive(data, ID_FIELD);
+    cJSON *jnew_status = cJSON_GetObjectItemCaseSensitive(data, NEW_STATUS);
+    if (!jticket_id || !cJSON_IsNumber(jticket_id) ||
+        !jnew_status || !cJSON_IsNumber(jnew_status))
+    {
+        return RVoid_err("Malformed modify ticket status data");
+    }
+
+    int ticket_id = (int)cJSON_GetNumberValue(jticket_id);
+    TicketStatus new_status = (TicketStatus)(int)cJSON_GetNumberValue(jnew_status);
+
+    RVoid status_validation = validate_ticket_status((int)new_status);
+    if (RVoid_is_err(status_validation))
+    {
+        return status_validation;
+    }
+
+    ModifyTicketStatusContext modify_ticket_status_context = {
+        .ticket_id = ticket_id,
+        .new_status = new_status};
+
+    return execute_ticket_list_operation(
+        TICKETS_JSON,
+        false,
+        DEFAULT_PRIORITY_SORT_ORDER,
+        modify_ticket_status_operation,
+        (const void *)&modify_ticket_status_context);
+}
+
+RVoid handle_modify_ticket_priority_request(cJSON *request_root)
+{
+    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
+    if (!data || !cJSON_IsObject(data))
+    {
+        return RVoid_err("Malformed modify ticket priority request: missing data");
+    }
+
+    cJSON *jticket_id = cJSON_GetObjectItemCaseSensitive(data, ID_FIELD);
+    cJSON *jnew_priority = cJSON_GetObjectItemCaseSensitive(data, NEW_PRIORITY);
+    if (!jticket_id || !cJSON_IsNumber(jticket_id) ||
+        !jnew_priority || !cJSON_IsNumber(jnew_priority))
+    {
+        return RVoid_err("Malformed modify ticket priority data");
+    }
+
+    int ticket_id = (int)cJSON_GetNumberValue(jticket_id);
+    TicketPriority new_priority = (TicketPriority)(int)cJSON_GetNumberValue(jnew_priority);
+
+    RVoid priority_validation = validate_ticket_priority((int)new_priority);
+    if (RVoid_is_err(priority_validation))
+    {
+        return priority_validation;
+    }
+
+    ModifyTicketPriorityContext modify_ticket_priority_context = {
+        .ticket_id = ticket_id,
+        .new_priority = new_priority};
+
+    return execute_ticket_list_operation(
+        TICKETS_JSON,
+        false,
+        DEFAULT_PRIORITY_SORT_ORDER,
+        modify_ticket_priority_operation,
+        (const void *)&modify_ticket_priority_context);
+}

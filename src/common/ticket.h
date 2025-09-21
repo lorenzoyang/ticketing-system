@@ -6,6 +6,7 @@
 
 #include "user.h"
 #include "result.h"
+#include "protocol.h"
 
 #define MAX_TITLE_LENGTH 100
 #define MAX_DESCRIPTION_LENGTH 256
@@ -27,6 +28,8 @@ typedef enum
 
 const char *ticket_status_to_string(TicketStatus status);
 
+RVoid validate_ticket_status(int status);
+
 /**
  * @enum TicketPriority
  * @brief Livello di priorità del ticket.
@@ -41,6 +44,8 @@ typedef enum
 } TicketPriority;
 
 const char *ticket_priority_to_string(TicketPriority priority);
+
+RVoid validate_ticket_priority(int priority);
 
 /**
  * @struct Ticket
@@ -76,6 +81,12 @@ DEFINE_RESULT_TYPE(TicketPtr)
 #define ASSIGNEE_FIELD "assignee"
 #define CREATOR_FIELD "creator"
 
+#define SEARCH_FIELD "search_field"
+#define SEARCH_VALUE "search_value"
+
+#define NEW_STATUS "new_status"
+#define NEW_PRIORITY "new_priority"
+
 RTicketPtr ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator);
 
 void ticket_destroy(const Ticket *ticket);
@@ -83,5 +94,9 @@ void ticket_destroy(const Ticket *ticket);
 void ticket_set_next_id(const int next_id);
 
 RVoid ticket_print(const Ticket *ticket, int display_number);
+
+RVoid ticket_update_status(Ticket *ticket, const TicketStatus new_status);
+
+RVoid ticket_update_priority(Ticket *ticket, const TicketPriority new_priority);
 
 #endif // TICKET_H

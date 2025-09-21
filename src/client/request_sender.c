@@ -273,3 +273,89 @@ RVoid send_assign_ticket_request(const int client_fd, const int ticket_id, const
 
     return send_result;
 }
+
+/**
+ * {
+ *     "command": MODIFY_TICKET_STATUS_COMMAND,
+ *     "data": {
+ *         ID_FIELD: <ticket_id>,
+ *         NEW_STATUS: <new_status>
+ *     }
+ * }
+ */
+RVoid send_modify_ticket_status_request(const int client_fd, const int ticket_id, const TicketStatus new_status)
+{
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+    {
+        return RVoid_err("Failed to create JSON object");
+    }
+
+    cJSON_AddStringToObject(request_root, "command", MODIFY_TICKET_STATUS_COMMAND);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+
+    cJSON_AddNumberToObject(data, ID_FIELD, ticket_id);
+    cJSON_AddNumberToObject(data, NEW_STATUS, (int)new_status);
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+    {
+        return RVoid_err("Failed to serialize JSON request");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}
+
+/**
+ * {
+ *     "command": MODIFY_TICKET_PRIORITY_COMMAND,
+ *     "data": {
+ *         ID_FIELD: <ticket_id>,
+ *         NEW_PRIORITY: <new_priority>
+ *     }
+ * }
+ */
+RVoid send_modify_ticket_priority_request(const int client_fd, const int ticket_id, const TicketPriority new_priority)
+{
+    cJSON *request_root = cJSON_CreateObject();
+    if (!request_root)
+    {
+        return RVoid_err("Failed to create JSON object");
+    }
+
+    cJSON_AddStringToObject(request_root, "command", MODIFY_TICKET_PRIORITY_COMMAND);
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        cJSON_Delete(request_root);
+        return RVoid_err("Failed to create JSON data object");
+    }
+
+    cJSON_AddNumberToObject(data, ID_FIELD, ticket_id);
+    cJSON_AddNumberToObject(data, NEW_PRIORITY, (int)new_priority);
+    cJSON_AddItemToObject(request_root, "data", data);
+
+    char *request_json = cJSON_Print(request_root);
+    cJSON_Delete(request_root);
+    if (!request_json)
+    {
+        return RVoid_err("Failed to serialize JSON request");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, request_json);
+    cJSON_free(request_json);
+
+    return send_result;
+}

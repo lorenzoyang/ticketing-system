@@ -186,7 +186,7 @@ void standard_user_option_operation(const int client_fd, const int option, const
  * Le operazioni degli agenti
  */
 
-static void agent_user_assign_ticket_option(const int client_fd, const User *user)
+static void agent_user_assign_ticket_option(const int client_fd)
 {
     RTicketListPtr all_tickets_result = rpc_get_all_tickets(client_fd);
     if (RTicketListPtr_is_err(all_tickets_result))
@@ -236,21 +236,89 @@ static void agent_user_assign_ticket_option(const int client_fd, const User *use
     pause_then_clear();
 }
 
-static void agent_user_modify_ticket_option(const int client_fd, const User *user)
+static void agent_user_modify_ticket_option(const int client_fd)
 {
+    RTicketListPtr all_tickets_result = rpc_get_all_tickets(client_fd);
+    if (RTicketListPtr_is_err(all_tickets_result))
+    {
+        printf("\n❌ Impossibile recuperare la lista dei ticket: %s\n", all_tickets_result.err_msg);
+        pause();
+        return;
+    }
+
+    TicketList *ticket_list = all_tickets_result.value;
+
+    // Mostra i ticket disponibili per la modifica
+    printf("\nSeleziona un ticket da modificare:\n");
+    ticket_list_print(ticket_list);
+    ticket_list_destroy(ticket_list);
+
+    int selected_ticket_id;
+    ticket_id_from_client(&selected_ticket_id, "Seleziona l'ID del ticket da modificare:");
+
+    int field_to_modify = modify_ticket_field_menu();
+
+    RVoid modify_result;
+    switch (field_to_modify)
+    {
+    case 0: // Annulla
+        return;
+    case 1: // Modifica stato
+        TicketStatus new_status;
+        RVoid status_result = ticket_status_from_client(&new_status, "Seleziona il nuovo stato del ticket:");
+        if (RVoid_is_err(status_result))
+        {
+            printf("\n❌ Impossibile leggere il nuovo stato del ticket: %s\n", status_result.err_msg);
+            pause();
+            return;
+        }
+
+        modify_result = rpc_modify_ticket_status(client_fd, selected_ticket_id, new_status);
+        if (RVoid_is_err(modify_result))
+        {
+            printf("\n❌ Errore durante la modifica dello stato del ticket: %s\n", modify_result.err_msg);
+            pause();
+            return;
+        }
+
+        printf("\n✅ Stato del ticket con ID %d modificato con successo in '%s'.\n", selected_ticket_id, ticket_status_to_string(new_status));
+        pause_then_clear();
+        break;
+    case 2: // Modifica priorità
+        TicketPriority new_priority;
+        RVoid priority_result = ticket_priority_from_client(&new_priority, "Seleziona la nuova priorita' del ticket:");
+        if (RVoid_is_err(priority_result))
+        {
+            printf("\n❌ Impossibile leggere la nuova priorita' del ticket: %s\n", priority_result.err_msg);
+            pause();
+            return;
+        }
+
+        modify_result = rpc_modify_ticket_priority(client_fd, selected_ticket_id, new_priority);
+        if (RVoid_is_err(modify_result))
+        {
+            printf("\n❌ Errore durante la modifica della priorita' del ticket: %s\n", modify_result.err_msg);
+            pause();
+            return;
+        }
+
+        printf("\n✅ Priorita' del ticket con ID %d modificata con successo in '%s'.\n", selected_ticket_id, ticket_priority_to_string(new_priority));
+        pause_then_clear();
+        break;
+    }
 }
 
-void agent_user_option_operation(const int client_fd, const int option, const User *user)
+void agent_user_option_operation(const int client_fd, const int option, const User *)
 {
     switch (option)
     {
     case EXIT_OPTION:
         break;
     case 1:
-        agent_user_assign_ticket_option(client_fd, user);
+        agent_user_assign_ticket_option(client_fd);
         break;
     case 2:
-        agent_user_modify_ticket_option(client_fd, user);
+        agent_user_modify_ticket_option(client_fd);
         break;
     }
 }

@@ -84,6 +84,15 @@ const char *ticket_status_to_string(TicketStatus status)
     }
 }
 
+RVoid validate_ticket_status(int status)
+{
+    if (status < STATUS_OPEN || status > STATUS_CLOSED)
+    {
+        return RVoid_err("Invalid status value");
+    }
+    return RVoid_ok();
+}
+
 const char *ticket_priority_to_string(TicketPriority priority)
 {
     switch (priority)
@@ -97,6 +106,15 @@ const char *ticket_priority_to_string(TicketPriority priority)
     default:
         return "Sconosciuta";
     }
+}
+
+RVoid validate_ticket_priority(int priority)
+{
+    if (priority < PRIORITY_LOW || priority > PRIORITY_HIGH)
+    {
+        return RVoid_err("Invalid priority value");
+    }
+    return RVoid_ok();
 }
 
 const char *format_datetime(time_t timestamp)
@@ -136,5 +154,37 @@ RVoid ticket_print(const Ticket *ticket, int display_number)
     printf(" Creatore: %s\n", ticket->creator);
     printf("-------------------------------------------------------------\n");
 
+    return RVoid_ok();
+}
+
+RVoid ticket_update_status(Ticket *ticket, const TicketStatus new_status)
+{
+    if (!ticket)
+    {
+        return RVoid_err("Invalid argument: ticket is NULL");
+    }
+
+    if (new_status < STATUS_OPEN || new_status > STATUS_CLOSED)
+    {
+        return RVoid_err("Invalid status value");
+    }
+
+    ticket->status = new_status;
+    return RVoid_ok();
+}
+
+RVoid ticket_update_priority(Ticket *ticket, const TicketPriority new_priority)
+{
+    if (!ticket)
+    {
+        return RVoid_err("Invalid argument: ticket is NULL");
+    }
+
+    if (new_priority < PRIORITY_LOW || new_priority > PRIORITY_HIGH)
+    {
+        return RVoid_err("Invalid priority value");
+    }
+
+    ticket->priority = new_priority;
     return RVoid_ok();
 }

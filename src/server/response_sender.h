@@ -18,4 +18,8 @@ RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root);
 
 RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root);
 
+RVoid send_modify_ticket_status_response(const int client_fd, cJSON *request_root);
+
+RVoid send_modify_ticket_priority_response(const int client_fd, cJSON *request_root);
+
 #endif // RESPONSE_SENDER_H

@@ -30,12 +30,11 @@ RCharPtr recv_with_size_prefix(int socket_fd);
 #define GET_ALL_TICKETS_COMMAND "get_all_tickets"
 #define GET_ALL_AGENTS_COMMAND "get_all_agents"
 #define ASSIGN_TICKET_COMMAND "assign_ticket"
+#define MODIFY_TICKET_STATUS_COMMAND "modify_ticket_status"
+#define MODIFY_TICKET_PRIORITY_COMMAND "modify_ticket_priority"
 
 #define JSON_STATUS_SUCCESS "success"
 #define JSON_STATUS_ERROR "error"
-
-#define SEARCH_FIELD "search_field"
-#define SEARCH_VALUE "search_value"
 
 /**
  * @enum FieldType

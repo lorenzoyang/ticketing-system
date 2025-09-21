@@ -91,3 +91,39 @@ RVoid rpc_assign_ticket(const int client_fd, const int ticket_id, const char *as
 
     return response_result;
 }
+
+RVoid rpc_modify_ticket_status(const int client_fd, const int ticket_id, const TicketStatus new_status)
+{
+    if (ticket_id <= 0)
+    {
+        return RVoid_err("Invalid argument: ticket_id must be positive");
+    }
+
+    RVoid send_result = send_modify_ticket_status_request(client_fd, ticket_id, new_status);
+    if (RVoid_is_err(send_result))
+    {
+        return send_result;
+    }
+
+    RVoid response_result = handle_modify_ticket_status_response(client_fd);
+
+    return response_result;
+}
+
+RVoid rpc_modify_ticket_priority(const int client_fd, const int ticket_id, const TicketPriority new_priority)
+{
+    if (ticket_id <= 0)
+    {
+        return RVoid_err("Invalid argument: ticket_id must be positive");
+    }
+
+    RVoid send_result = send_modify_ticket_priority_request(client_fd, ticket_id, new_priority);
+    if (RVoid_is_err(send_result))
+    {
+        return send_result;
+    }
+
+    RVoid response_result = handle_modify_ticket_priority_response(client_fd);
+
+    return response_result;
+}

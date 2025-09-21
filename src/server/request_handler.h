@@ -17,4 +17,8 @@ RUserArrayPtr handle_get_all_agents_request(cJSON *request_root);
 
 RVoid handle_assign_ticket_request(cJSON *request_root);
 
+RVoid handle_modify_ticket_status_request(cJSON *request_root);
+
+RVoid handle_modify_ticket_priority_request(cJSON *request_root);
+
 #endif // REQUEST_HANDLER_H

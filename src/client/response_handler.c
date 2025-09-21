@@ -262,3 +262,13 @@ RVoid handle_assign_ticket_response(const int client_fd)
 {
     return handle_status_only_response(client_fd);
 }
+
+RVoid handle_modify_ticket_status_response(const int client_fd)
+{
+    return handle_status_only_response(client_fd);
+}
+
+RVoid handle_modify_ticket_priority_response(const int client_fd)
+{
+    return handle_status_only_response(client_fd);
+}

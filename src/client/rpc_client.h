@@ -17,4 +17,8 @@ RUserArrayPtr rpc_get_all_agents(const int client_fd);
 
 RVoid rpc_assign_ticket(const int client_fd, const int ticket_id, const char *assignee);
 
+RVoid rpc_modify_ticket_status(const int client_fd, const int ticket_id, const TicketStatus new_status);
+
+RVoid rpc_modify_ticket_priority(const int client_fd, const int ticket_id, const TicketPriority new_priority);
+
 #endif // RPC_CLIENT_H

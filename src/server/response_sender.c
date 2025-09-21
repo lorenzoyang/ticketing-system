@@ -108,6 +108,14 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         return send_assign_ticket_response(client_fd, request_root);
     }
+    if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_STATUS_COMMAND) == 0)
+    {
+        return send_modify_ticket_status_response(client_fd, request_root);
+    }
+    if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_PRIORITY_COMMAND) == 0)
+    {
+        return send_modify_ticket_priority_response(client_fd, request_root);
+    }
     // TODO
     // Implement response handling for invalid commands
     return RVoid_err("Unknown command");
@@ -546,4 +554,52 @@ RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root)
     cJSON_Delete(request_root);
 
     return send_status_only_response(client_fd, result, "Ticket assigned successfully");
+}
+
+/**
+ * {
+ *      "status": JSON_STATUS_SUCCESS,
+ *      "message": "Ticket status modified successfully"
+ * }
+ *
+ * {
+ *      "status": JSON_STATUS_ERROR,
+ *      "message": ""
+ * }
+ */
+RVoid send_modify_ticket_status_response(const int client_fd, cJSON *request_root)
+{
+    if (!request_root)
+    {
+        return RVoid_err("Invalid argument: request_root is NULL");
+    }
+
+    RVoid result = handle_modify_ticket_status_request(request_root);
+    cJSON_Delete(request_root);
+
+    return send_status_only_response(client_fd, result, "Ticket status modified successfully");
+}
+
+/**
+ * {
+ *      "status": JSON_STATUS_SUCCESS,
+ *      "message": "Ticket priority modified successfully"
+ * }
+ *
+ * {
+ *      "status": JSON_STATUS_ERROR,
+ *      "message": ""
+ * }
+ */
+RVoid send_modify_ticket_priority_response(const int client_fd, cJSON *request_root)
+{
+    if (!request_root)
+    {
+        return RVoid_err("Invalid argument: request_root is NULL");
+    }
+
+    RVoid result = handle_modify_ticket_priority_request(request_root);
+    cJSON_Delete(request_root);
+
+    return send_status_only_response(client_fd, result, "Ticket priority modified successfully");
 }

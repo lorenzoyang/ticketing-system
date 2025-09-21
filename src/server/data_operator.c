@@ -192,3 +192,39 @@ RVoid assign_ticket_operation(TicketList *list, const void *context)
 
     return RVoid_ok();
 }
+
+RVoid modify_ticket_status_operation(TicketList *list, const void *context)
+{
+    if (!list || !context)
+    {
+        return RVoid_err("Invalid arguments: list or context is NULL");
+    }
+
+    const ModifyTicketStatusContext *modify_ticket_status_context = (const ModifyTicketStatusContext *)context;
+
+    Ticket *ticket = ticket_list_find_by_id(list, modify_ticket_status_context->ticket_id);
+    if (!ticket)
+    {
+        return RVoid_err("Invalid ticket ID: not found");
+    }
+
+    return ticket_update_status(ticket, modify_ticket_status_context->new_status);
+}
+
+RVoid modify_ticket_priority_operation(TicketList *list, const void *context)
+{
+    if (!list || !context)
+    {
+        return RVoid_err("Invalid arguments: list or context is NULL");
+    }
+
+    const ModifyTicketPriorityContext *modify_ticket_priority_context = (const ModifyTicketPriorityContext *)context;
+
+    Ticket *ticket = ticket_list_find_by_id(list, modify_ticket_priority_context->ticket_id);
+    if (!ticket)
+    {
+        return RVoid_err("Invalid ticket ID: not found");
+    }
+
+    return ticket_update_priority(ticket, modify_ticket_priority_context->new_priority);
+}
