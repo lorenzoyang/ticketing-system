@@ -91,7 +91,7 @@ RTicketListPtr load_ticket_list_from_fd(const int fd, PrioritySortOrder sort_ord
         return RTicketListPtr_err("Invalid file descriptor");
     }
 
-    // Spostare il puntatore del file all’inizio per prepararsi alla lettura
+    // spostare il puntatore del file all’inizio per prepararsi alla lettura
     if (lseek(fd, 0, SEEK_SET) == -1)
     {
         return RTicketListPtr_err("Failed to seek to file start for reading");
@@ -102,14 +102,14 @@ RTicketListPtr load_ticket_list_from_fd(const int fd, PrioritySortOrder sort_ord
     {
         return RTicketListPtr_err("Failed to get file size");
     }
-    // Dopo aver ottenuto la dimensione, tornare di nuovo all’inizio del file
+    // dopo aver ottenuto la dimensione, tornare di nuovo all’inizio del file
     if (lseek(fd, 0, SEEK_SET) == -1)
     {
         return RTicketListPtr_err("Failed to rewind to file start after getting size");
     }
     if (file_size == 0)
     {
-        return ticket_list_create(sort_order); // File vuoto, creare una nuova lista
+        return ticket_list_create(sort_order); // file vuoto, creare una nuova lista
     }
 
     char *buffer = malloc((size_t)file_size + 1);
@@ -153,7 +153,7 @@ RVoid save_ticket_list_to_fd(int fd, const TicketList *list)
 
     char *json = result.value;
 
-    // Prima svuotare il file, poi scrivere dall’inizio
+    // prima svuotare il file, poi scrivere dall’inizio
     if (ftruncate(fd, 0) != 0)
     {
         cJSON_free(json);

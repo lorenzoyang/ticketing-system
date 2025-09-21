@@ -7,6 +7,11 @@
 
 RVoid rpc_create_ticket(const int client_fd, char *title, char *description, TicketPriority *priority, const char *creator)
 {
+    if (!title || !description || !priority || !creator)
+    {
+        return RVoid_err("Invalid arguments: title, description, priority, or creator is NULL");
+    }
+
     RVoid result;
 
     result = ticket_data_from_client(title, MAX_TITLE_LENGTH, description, MAX_DESCRIPTION_LENGTH, priority);

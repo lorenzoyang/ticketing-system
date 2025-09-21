@@ -6,7 +6,7 @@
 #include "cJSON.h"
 #include "protocol.h"
 
-// Funzione privata di supporto per l'invio di richieste con solo il comando
+// funzione privata di supporto per l'invio di richieste con solo il comando
 static RVoid send_command_only_request(const int client_fd, const char *command)
 {
     if (!command)

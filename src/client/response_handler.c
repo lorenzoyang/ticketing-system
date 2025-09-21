@@ -7,7 +7,7 @@
 #include "cJSON.h"
 #include "user.h"
 
-// Funzione privata di supporto per gestire risposte con solo stato
+// funzione privata di supporto per gestire risposte con solo stato
 static RVoid handle_status_only_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);

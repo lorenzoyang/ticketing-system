@@ -205,63 +205,14 @@ User *user_array_find_by_username(const UserArray *arr, const char *username)
     return NULL;
 }
 
-RVoid user_array_set(UserArray *arr, const size_t index, const User *user)
-{
-    if (!arr || !user)
-    {
-        return RVoid_err("Invalid arguments: arr or user is NULL");
-    }
-    if (index >= arr->size)
-    {
-        return RVoid_err("Invalid arguments: index is out of range");
-    }
-    arr->data[index] = *user;
-    return RVoid_ok();
-}
-
 size_t user_array_size(const UserArray *arr)
 {
     return arr ? arr->size : 0;
 }
 
-size_t user_array_capacity(const UserArray *arr)
-{
-    return arr ? arr->capacity : 0;
-}
-
 bool user_array_empty(const UserArray *arr)
 {
     return arr ? (arr->size == 0) : true;
-}
-
-void user_array_clear(UserArray *arr)
-{
-    if (arr)
-    {
-        arr->size = 0;
-    }
-}
-
-RVoid user_array_resize(UserArray *arr, const size_t new_capacity)
-{
-    if (!arr)
-    {
-        return RVoid_err("Invalid arguments: arr is NULL");
-    }
-    if (new_capacity < arr->size)
-    {
-        return RVoid_err("Invalid arguments: new_capacity is less than current size");
-    }
-
-    User *new_data = realloc(arr->data, new_capacity * sizeof(User));
-    if (!new_data)
-    {
-        return RVoid_err("Failed to allocate memory for UserArray resize");
-    }
-
-    arr->data = new_data;
-    arr->capacity = new_capacity;
-    return RVoid_ok();
 }
 
 RCharPtr user_array_to_json(const UserArray *users)

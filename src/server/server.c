@@ -13,16 +13,16 @@
 #include "data_manager.h"
 #include "response_sender.h"
 
-// Variabili private globali solo nel file attuale
+// variabili private globali solo nel file attuale
 static int running = 1;
 static int server_fd = -1;
 
-// Funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
+// funzione privata: gestore del segnale SIGINT per arrestare il server in modo sicuro.
 static void sigint_handler(int sig)
 {
     printf("\nReceived signal %d, shutting down server...\n", sig);
     running = 0;
-    // Chiudi server_fd solo se valido
+    // chiudi server_fd solo se valido
     if (server_fd != -1)
     {
         close(server_fd);
@@ -30,7 +30,7 @@ static void sigint_handler(int sig)
     }
 }
 
-// Funzione privata: pulizia delle risorse del server (chiusura del socket e terminazione dei processi figli).
+// funzione privata: pulizia delle risorse del server (chiusura del socket e terminazione dei processi figli).
 static void cleanup_server()
 {
     if (server_fd != -1)
@@ -39,14 +39,14 @@ static void cleanup_server()
         server_fd = -1;
     }
 
-    // Attende TUTTI i processi figli rimanenti in modo bloccante.
+    // attende tutti i processi figli rimanenti in modo bloccante.
     pid_t pid;
     int status;
     while ((pid = wait(&status)) > 0)
     {
         printf("Cleaned up child process %d\n", pid);
     }
-    // Il ciclo termina quando wait() restituisce -1 con errno == ECHILD,
+    // il ciclo termina quando wait() restituisce -1 con errno == ECHILD,
     // indicando che non ci sono più figli da attendere.
 
     printf("Server cleanup completed\n");
@@ -62,7 +62,7 @@ int main()
         exit(EXIT_FAILURE);
     }
 
-    // Impostazione dell'opzione del socket per il riutilizzo dell'indirizzo
+    // impostazione dell'opzione del socket per il riutilizzo dell'indirizzo
     // SO_REUSEADDR: permette di riutilizzare l'indirizzo/porta subito dopo che il socket è stato chiuso
     const int opt = 1; // serve come flag per attivare l'opzione del socket
     if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
@@ -91,7 +91,7 @@ int main()
         exit(EXIT_FAILURE);
     }
 
-    // Registrazione degli handler per i segnali
+    // registrazione degli handler per i segnali
     signal(SIGINT, sigint_handler); // Ctrl+C
 
     RUserArrayPtr users_result = load_user_array_from_file(USERS_JSON);
@@ -107,7 +107,7 @@ int main()
 
     while (running)
     {
-        // Accetta nuove connessioni
+        // accetta nuove connessioni
         struct sockaddr_in client_address;
         socklen_t client_length = sizeof(client_address);
         int client_fd = accept(server_fd, (struct sockaddr *)&client_address, &client_length);
@@ -115,10 +115,10 @@ int main()
         {
             if (errno == EINTR)
             {
-                // La chiamata a accept() è stata interrotta da un segnale, il ciclo verificherà la condizione 'running'
+                // la chiamata a accept() è stata interrotta da un segnale, il ciclo verificherà la condizione 'running'
                 continue;
             }
-            // Per altri errori, se il server non si sta arrestando, stampa un errore
+            // per altri errori, se il server non si sta arrestando, stampa un errore
             if (running)
             {
                 perror("Accept failed");
@@ -138,11 +138,11 @@ int main()
 
         if (child_pid == 0)
         {
-            // Processo figlio
+            // processo figlio
             printf("Child process created for client %s:%d\n", inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
-            close(server_fd); // Il figlio non ha bisogno del socket di ascolto
+            close(server_fd); // il figlio non ha bisogno del socket di ascolto
 
-            // Loop: gestisce richieste multiple dal client finché non si disconnette o si verifica un errore
+            // loop: gestisce richieste multiple dal client finché non si disconnette o si verifica un errore
             while (1)
             {
                 RVoid result = send_client_response(client_fd, users);
@@ -160,8 +160,8 @@ int main()
         }
         else
         {
-            // Processo padre
-            close(client_fd); // Il padre non ha bisogno del socket di comunicazione
+            // processo padre
+            close(client_fd); // il padre non ha bisogno del socket di comunicazione
         }
     }
 

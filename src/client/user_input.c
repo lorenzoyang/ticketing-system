@@ -211,8 +211,8 @@ RVoid read_line(char *buffer, const int size)
     }
     else
     {
-        // Se non viene letto un carattere di nuova riga, significa che l'input è stato troncato.
-        // Scarta il contenuto rimanente nel buffer.
+        // se non viene letto un carattere di nuova riga, significa che l'input è stato troncato.
+        // scarta il contenuto rimanente nel buffer.
         clear_input_buffer();
     }
 

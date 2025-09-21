@@ -19,9 +19,9 @@
  */
 typedef enum
 {
-    STATUS_OPEN = 1,    // Ticket appena aperto, non ancora preso in carico
-    STATUS_IN_PROGRESS, // Ticket in lavorazione da parte di un agente
-    STATUS_CLOSED       // Ticket risolto o chiuso
+    STATUS_OPEN = 1,    // ticket appena aperto, non ancora preso in carico
+    STATUS_IN_PROGRESS, // ticket in lavorazione da parte di un agente
+    STATUS_CLOSED       // ticket risolto o chiuso
 } TicketStatus;
 
 #define INITIAL_TICKET_STATUS STATUS_OPEN

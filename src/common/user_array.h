@@ -51,17 +51,9 @@ RUserPtr user_array_get(const UserArray *arr, const size_t index);
 
 User *user_array_find_by_username(const UserArray *arr, const char *username);
 
-RVoid user_array_set(UserArray *arr, const size_t index, const User *user);
-
 size_t user_array_size(const UserArray *arr);
 
-size_t user_array_capacity(const UserArray *arr);
-
 bool user_array_empty(const UserArray *arr);
-
-void user_array_clear(UserArray *arr);
-
-RVoid user_array_resize(UserArray *arr, const size_t new_capacity);
 
 RCharPtr user_array_to_json(const UserArray *arr);
 

@@ -12,7 +12,7 @@
 #include "user_input.h"
 
 /**
- * Le operazioni degli utenti standard
+ * le operazioni degli utenti standard
  */
 
 static void standard_user_create_ticket_option(const int client_fd, const User *user)
@@ -183,7 +183,7 @@ void standard_user_option_operation(const int client_fd, const int option, const
 }
 
 /**
- * Le operazioni degli agenti
+ * le operazioni degli agenti
  */
 
 static void agent_user_assign_ticket_option(const int client_fd)
@@ -198,7 +198,7 @@ static void agent_user_assign_ticket_option(const int client_fd)
 
     TicketList *ticket_list = all_tickets_result.value;
 
-    // Mostra i ticket disponibili per l'assegnazione
+    // mostra i ticket disponibili per l'assegnazione
     printf("\nSeleziona un ticket da assegnare:\n");
     ticket_list_print(ticket_list);
     ticket_list_destroy(ticket_list);
@@ -216,7 +216,7 @@ static void agent_user_assign_ticket_option(const int client_fd)
 
     UserArray *all_agents = all_agents_result.value;
 
-    // Mostra gli agenti disponibili per l'assegnazione
+    // mostra gli agenti disponibili per l'assegnazione
     printf("\nSeleziona un agente da assegnare al ticket:\n");
     user_array_print(all_agents);
     user_array_destroy(all_agents);
@@ -248,7 +248,7 @@ static void agent_user_modify_ticket_option(const int client_fd)
 
     TicketList *ticket_list = all_tickets_result.value;
 
-    // Mostra i ticket disponibili per la modifica
+    // mostra i ticket disponibili per la modifica
     printf("\nSeleziona un ticket da modificare:\n");
     ticket_list_print(ticket_list);
     ticket_list_destroy(ticket_list);
@@ -261,9 +261,9 @@ static void agent_user_modify_ticket_option(const int client_fd)
     RVoid modify_result;
     switch (field_to_modify)
     {
-    case 0: // Annulla
+    case 0: // annulla
         return;
-    case 1: // Modifica stato
+    case 1: // modifica stato
         TicketStatus new_status;
         RVoid status_result = ticket_status_from_client(&new_status, "Seleziona il nuovo stato del ticket:");
         if (RVoid_is_err(status_result))
@@ -284,7 +284,7 @@ static void agent_user_modify_ticket_option(const int client_fd)
         printf("\n✅ Stato del ticket con ID %d modificato con successo in '%s'.\n", selected_ticket_id, ticket_status_to_string(new_status));
         pause_then_clear();
         break;
-    case 2: // Modifica priorità
+    case 2: // modifica priorità
         TicketPriority new_priority;
         RVoid priority_result = ticket_priority_from_client(&new_priority, "Seleziona la nuova priorita' del ticket:");
         if (RVoid_is_err(priority_result))

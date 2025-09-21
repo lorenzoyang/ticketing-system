@@ -81,14 +81,15 @@ RTicketListPtr ticket_list_filter_by_field(const TicketList *list, const char *s
 
 RTicketListPtr ticket_list_clone(const TicketList *list);
 
-/** Da ancora utilizzare */
-RVoid ticket_list_remove_by_id(TicketList *list, int ticket_id);
-
 Ticket *ticket_list_find_by_id(const TicketList *list, const int ticket_id);
 
-RVoid ticket_list_update_ticket(TicketList *list, const Ticket *updated_ticket);
-/** */
-
+/**
+ * @typedef TicketSearchFunc
+ * @brief Tipo di funzione per la ricerca di Ticket in base a un campo specifico.
+ *
+ * Queste funzioni prendono un puntatore a un `Ticket` e un puntatore a un valore di ricerca
+ * e restituiscono un `RVoid` che indica se il Ticket corrisponde al criterio di ricerca.
+ */
 typedef RVoid (*TicketSearchFunc)(const Ticket *, const void *);
 
 #endif // TICKET_LIST_H

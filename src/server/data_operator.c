@@ -24,7 +24,7 @@ RVoid execute_ticket_list_operation(const char *filename, bool readonly, const P
         goto cleanup;
     }
 
-    // Acquisire un lock di scrittura bloccante
+    // acquisire un lock di scrittura bloccante
     struct flock lock = {
         .l_type = readonly ? F_RDLCK : F_WRLCK,
         .l_whence = SEEK_SET,
@@ -37,9 +37,9 @@ RVoid execute_ticket_list_operation(const char *filename, bool readonly, const P
         goto cleanup;
     }
 
-    // --- Inizio sezione critica ---
+    // --- inizio sezione critica ---
 
-    // Caricare i dati dal file
+    // caricare i dati dal file
     RTicketListPtr result_list = load_ticket_list_from_fd(fd, sort_order);
     if (RTicketListPtr_is_err(result_list))
     {
@@ -48,7 +48,7 @@ RVoid execute_ticket_list_operation(const char *filename, bool readonly, const P
     }
     list = result_list.value;
 
-    // Eseguire l'operazione definita dall'utente
+    // eseguire l'operazione definita dall'utente
     RVoid op_status = operation(list, context);
     if (RVoid_is_err(op_status))
     {
@@ -58,7 +58,7 @@ RVoid execute_ticket_list_operation(const char *filename, bool readonly, const P
 
     if (!readonly)
     {
-        // Scrivere i dati modificati nel file
+        // scrivere i dati modificati nel file
         RVoid save_status = save_ticket_list_to_fd(fd, list);
         if (RVoid_is_err(save_status))
         {
@@ -67,10 +67,10 @@ RVoid execute_ticket_list_operation(const char *filename, bool readonly, const P
         }
     }
 
-    // --- Fine sezione critica ---
+    // --- fine sezione critica ---
 
 cleanup_unlock:
-    // Rilasciare il lock
+    // rilasciare il lock
     lock.l_type = F_UNLCK;
     if (fcntl(fd, F_SETLK, &lock) == -1)
     {
