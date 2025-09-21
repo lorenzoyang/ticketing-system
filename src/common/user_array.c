@@ -271,7 +271,6 @@ RUserArrayPtr user_array_from_json(const char *json)
     }
 
     cJSON *root = cJSON_Parse(json);
-    cJSON_free((void *)json);
     if (!root)
     {
         return RUserArrayPtr_err("Failed to parse JSON");

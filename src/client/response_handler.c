@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,9 +46,13 @@ static RVoid handle_status_only_response(const int client_fd)
         return RVoid_ok();
     }
 
-    RVoid err = RVoid_err(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
     cJSON_Delete(root);
-    return err;
+    if (!err_msg_copy)
+    {
+        return RVoid_err("Failed to allocate memory for error message");
+    }
+    return RVoid_err(err_msg_copy);
 }
 
 RUser handle_login_response(const int client_fd)
@@ -113,9 +118,13 @@ RUser handle_login_response(const int client_fd)
         return RUser_ok(user);
     }
 
-    RUser err = RUser_err(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
     cJSON_Delete(root);
-    return err;
+    if (!err_msg_copy)
+    {
+        return RUser_err("Failed to allocate memory for error message");
+    }
+    return RUser_err(err_msg_copy);
 }
 
 RVoid handle_create_ticket_response(const int client_fd)
@@ -179,13 +188,18 @@ RTicketListPtr handle_search_tickets_response(const int client_fd)
         }
 
         RTicketListPtr list_result = ticket_list_from_json(tickets_json);
+        cJSON_free(tickets_json);
         cJSON_Delete(root);
         return list_result;
     }
 
-    RTicketListPtr err = RTicketListPtr_err(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
     cJSON_Delete(root);
-    return err;
+    if (!err_msg_copy)
+    {
+        return RTicketListPtr_err("Failed to allocate memory for error message");
+    }
+    return RTicketListPtr_err(err_msg_copy);
 }
 
 RTicketListPtr handle_get_all_tickets_response(const int client_fd)
@@ -249,13 +263,18 @@ RUserArrayPtr handle_get_all_agents_response(const int client_fd)
         }
 
         RUserArrayPtr list_result = user_array_from_json(agents_json);
+        cJSON_free(agents_json);
         cJSON_Delete(root);
         return list_result;
     }
 
-    RUserArrayPtr err = RUserArrayPtr_err(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
     cJSON_Delete(root);
-    return err;
+    if (!err_msg_copy)
+    {
+        return RUserArrayPtr_err("Failed to allocate memory for error message");
+    }
+    return RUserArrayPtr_err(err_msg_copy);
 }
 
 RVoid handle_assign_ticket_response(const int client_fd)

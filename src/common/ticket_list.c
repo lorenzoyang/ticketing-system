@@ -198,7 +198,6 @@ RTicketListPtr ticket_list_from_json(const char *json)
     }
 
     cJSON *root = cJSON_Parse(json);
-    cJSON_free((void *)json);
     if (!root)
     {
         return RTicketListPtr_err("Failed to parse JSON");

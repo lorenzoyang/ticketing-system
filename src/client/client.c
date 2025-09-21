@@ -10,6 +10,7 @@
 #include "protocol.h"
 #include "menu.h"
 #include "user_operation.h"
+#include "user_input.h"
 
 // variabile privata globale solo nel file attuale
 static int client_fd = -1;
@@ -62,7 +63,9 @@ int main()
         RUser login_result = login_menu(client_fd);
         if (RUser_is_err(login_result))
         {
-            fprintf(stderr, "\nAccesso fallito: %s\n", login_result.err_msg);
+            printf("Errore di login: %s\n", login_result.err_msg);
+            printf("Riprova.\n\n");
+            user_pause_then_clear();
             continue;
         }
         user = login_result.value;

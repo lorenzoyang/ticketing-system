@@ -81,7 +81,9 @@ RUserArrayPtr load_user_array_from_file(const char *filename)
     }
     buffer[read_size] = '\0';
 
-    return user_array_from_json(buffer);
+    RUserArrayPtr user_array_result = user_array_from_json(buffer);
+    cJSON_free(buffer);
+    return user_array_result;
 }
 
 RTicketListPtr load_ticket_list_from_fd(const int fd, PrioritySortOrder sort_order)
@@ -131,7 +133,9 @@ RTicketListPtr load_ticket_list_from_fd(const int fd, PrioritySortOrder sort_ord
     }
     buffer[read_size] = '\0';
 
-    return ticket_list_from_json(buffer);
+    RTicketListPtr ticket_list_result = ticket_list_from_json(buffer);
+    cJSON_free(buffer);
+    return ticket_list_result;
 }
 
 RVoid save_ticket_list_to_fd(int fd, const TicketList *list)

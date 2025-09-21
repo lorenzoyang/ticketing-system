@@ -7,6 +7,7 @@
     "rpc_client.h": "c",
     "user_operation.h": "c",
     "user.h": "c",
-    "result.h": "c"
+    "result.h": "c",
+    "ticket.h": "c"
   }
 }

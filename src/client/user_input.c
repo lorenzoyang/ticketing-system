@@ -114,7 +114,7 @@ RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
         else
         {
             printf("\n❌ Opzione non valida. Riprova.\n");
-            pause();
+            user_pause();
             printf("\n");
         }
     }
@@ -149,7 +149,7 @@ RVoid ticket_status_from_client(TicketStatus *status, const char *prompt)
         else
         {
             printf("\n❌ Opzione non valida. Riprova.\n");
-            pause();
+            user_pause();
             printf("\n");
         }
     }
@@ -264,14 +264,14 @@ void clear_screen()
 #endif
 }
 
-void pause()
+void user_pause()
 {
     printf("Premi Invio per continuare...");
     getchar();
 }
 
-void pause_then_clear()
+void user_pause_then_clear()
 {
-    pause();
+    user_pause();
     clear_screen();
 }

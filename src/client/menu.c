@@ -50,7 +50,7 @@ static int show_menu(const char *title, const char *options[], int option_count)
             return choice;
         }
         printf("\n❌ Opzione non valida. Riprova.\n");
-        pause();
+        user_pause();
     }
 }
 

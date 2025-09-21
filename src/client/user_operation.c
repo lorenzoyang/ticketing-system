@@ -26,7 +26,7 @@ static void standard_user_create_ticket_option(const int client_fd, const User *
     if (RVoid_is_err(result))
     {
         printf("\n❌ Errore nella creazione del ticket: %s\n", result.err_msg);
-        pause();
+        user_pause();
         return;
     }
 
@@ -43,7 +43,7 @@ static void standard_user_create_ticket_option(const int client_fd, const User *
     printf("   Stato: %s\n", ticket_status_to_string(INITIAL_TICKET_STATUS));
     printf("-------------------------------------------------------------\n");
     printf("\n✅ Il tuo ticket e' stato creato con successo!\n");
-    pause_then_clear();
+    user_pause_then_clear();
 }
 
 static RVoid handle_ticket_search(const int client_fd, const int search_field)
@@ -122,7 +122,7 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
     ticket_list_print(ticket_list);
     ticket_list_destroy(ticket_list);
 
-    pause_then_clear();
+    user_pause_then_clear();
 
     return RVoid_ok();
 }
@@ -137,7 +137,7 @@ static void standard_user_view_tickets_option(const int client_fd, const User *u
     if (RTicketListPtr_is_err(result))
     {
         printf("\n❌ Errore nel recupero dei tuoi ticket: %s\n", result.err_msg);
-        pause();
+        user_pause();
         return;
     }
 
@@ -163,7 +163,7 @@ static void standard_user_view_tickets_option(const int client_fd, const User *u
     if (RVoid_is_err(search_result))
     {
         printf("\n❌ Errore durante la ricerca: %s\n", search_result.err_msg);
-        pause();
+        user_pause();
     }
 }
 
@@ -192,7 +192,7 @@ static void agent_user_assign_ticket_option(const int client_fd)
     if (RTicketListPtr_is_err(all_tickets_result))
     {
         printf("\n❌ Impossibile recuperare la lista dei ticket: %s\n", all_tickets_result.err_msg);
-        pause();
+        user_pause();
         return;
     }
 
@@ -210,7 +210,7 @@ static void agent_user_assign_ticket_option(const int client_fd)
     if (RUserArrayPtr_is_err(all_agents_result))
     {
         printf("\n❌ Impossibile recuperare la lista degli agenti: %s\n", all_agents_result.err_msg);
-        pause();
+        user_pause();
         return;
     }
 
@@ -228,12 +228,12 @@ static void agent_user_assign_ticket_option(const int client_fd)
     if (RVoid_is_err(assign_result))
     {
         printf("\n❌ Errore durante l'assegnazione del ticket: %s\n", assign_result.err_msg);
-        pause();
+        user_pause();
         return;
     }
     printf("\n✅ Ticket con ID %d assegnato con successo all'agente '%s'.\n", selected_ticket_id, selected_agent);
 
-    pause_then_clear();
+    user_pause_then_clear();
 }
 
 static void agent_user_modify_ticket_option(const int client_fd)
@@ -242,7 +242,7 @@ static void agent_user_modify_ticket_option(const int client_fd)
     if (RTicketListPtr_is_err(all_tickets_result))
     {
         printf("\n❌ Impossibile recuperare la lista dei ticket: %s\n", all_tickets_result.err_msg);
-        pause();
+        user_pause();
         return;
     }
 
@@ -269,7 +269,7 @@ static void agent_user_modify_ticket_option(const int client_fd)
         if (RVoid_is_err(status_result))
         {
             printf("\n❌ Impossibile leggere il nuovo stato del ticket: %s\n", status_result.err_msg);
-            pause();
+            user_pause();
             return;
         }
 
@@ -277,12 +277,12 @@ static void agent_user_modify_ticket_option(const int client_fd)
         if (RVoid_is_err(modify_result))
         {
             printf("\n❌ Errore durante la modifica dello stato del ticket: %s\n", modify_result.err_msg);
-            pause();
+            user_pause();
             return;
         }
 
         printf("\n✅ Stato del ticket con ID %d modificato con successo in '%s'.\n", selected_ticket_id, ticket_status_to_string(new_status));
-        pause_then_clear();
+        user_pause_then_clear();
         break;
     case 2: // modifica priorità
         TicketPriority new_priority;
@@ -290,7 +290,7 @@ static void agent_user_modify_ticket_option(const int client_fd)
         if (RVoid_is_err(priority_result))
         {
             printf("\n❌ Impossibile leggere la nuova priorita' del ticket: %s\n", priority_result.err_msg);
-            pause();
+            user_pause();
             return;
         }
 
@@ -298,12 +298,12 @@ static void agent_user_modify_ticket_option(const int client_fd)
         if (RVoid_is_err(modify_result))
         {
             printf("\n❌ Errore durante la modifica della priorita' del ticket: %s\n", modify_result.err_msg);
-            pause();
+            user_pause();
             return;
         }
 
         printf("\n✅ Priorita' del ticket con ID %d modificata con successo in '%s'.\n", selected_ticket_id, ticket_priority_to_string(new_priority));
-        pause_then_clear();
+        user_pause_then_clear();
         break;
     }
 }
