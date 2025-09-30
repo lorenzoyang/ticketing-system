@@ -105,10 +105,7 @@ static RVoid handle_ticket_search(const int client_fd, const int search_field)
         return RVoid_err("Campo di ricerca non valido");
     }
 
-    if (RTicketListPtr_is_err(search_result))
-    {
-        return RVoid_err(search_result.err_msg);
-    }
+    PROPAGATE_ERR(search_result, RVoid);
 
     printf("\nRicerca in corso...\n");
 

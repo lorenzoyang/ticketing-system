@@ -380,10 +380,7 @@ RTicketListPtr ticket_list_filter_by_field(const TicketList *list, const char *s
     }
 
     RTicketListPtr create_result = ticket_list_create(list->sort_order);
-    if (RTicketListPtr_is_err(create_result))
-    {
-        return RTicketListPtr_err("Failed to create filtered ticket list");
-    }
+    PROPAGATE_ERR(create_result, RTicketListPtr);
 
     TicketList *filtered_tickets = create_result.value;
 
@@ -414,10 +411,7 @@ RTicketListPtr ticket_list_clone(const TicketList *list)
     }
 
     RTicketListPtr clone_result = ticket_list_create(list->sort_order);
-    if (RTicketListPtr_is_err(clone_result))
-    {
-        return clone_result;
-    }
+    PROPAGATE_ERR(clone_result, RTicketListPtr);
 
     TicketList *clone = clone_result.value;
 

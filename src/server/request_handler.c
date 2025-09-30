@@ -138,11 +138,7 @@ RTicketListPtr handle_search_tickets_request(cJSON *request_root)
         DEFAULT_PRIORITY_SORT_ORDER,
         search_tickets_operation,
         (const void *)&search_tickets_context);
-
-    if (RVoid_is_err(result))
-    {
-        return RTicketListPtr_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RTicketListPtr);
 
     return RTicketListPtr_ok(search_tickets_context.filtered_list);
 }
@@ -158,11 +154,7 @@ RTicketListPtr handle_get_all_tickets_request(cJSON *)
         DEFAULT_PRIORITY_SORT_ORDER,
         get_all_tickets_operation,
         (const void *)&get_all_tickets_context);
-
-    if (RVoid_is_err(result))
-    {
-        return RTicketListPtr_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RTicketListPtr);
 
     return RTicketListPtr_ok(get_all_tickets_context.all_tickets);
 }
@@ -233,10 +225,7 @@ RVoid handle_modify_ticket_status_request(cJSON *request_root)
     TicketStatus new_status = (TicketStatus)(int)cJSON_GetNumberValue(jnew_status);
 
     RVoid status_validation = validate_ticket_status((int)new_status);
-    if (RVoid_is_err(status_validation))
-    {
-        return status_validation;
-    }
+    PROPAGATE_ERR(status_validation, RVoid);
 
     ModifyTicketStatusContext modify_ticket_status_context = {
         .ticket_id = ticket_id,
@@ -270,10 +259,7 @@ RVoid handle_modify_ticket_priority_request(cJSON *request_root)
     TicketPriority new_priority = (TicketPriority)(int)cJSON_GetNumberValue(jnew_priority);
 
     RVoid priority_validation = validate_ticket_priority((int)new_priority);
-    if (RVoid_is_err(priority_validation))
-    {
-        return priority_validation;
-    }
+    PROPAGATE_ERR(priority_validation, RVoid);
 
     ModifyTicketPriorityContext modify_ticket_priority_context = {
         .ticket_id = ticket_id,

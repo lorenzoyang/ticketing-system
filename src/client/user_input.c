@@ -33,10 +33,7 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
     printf("Inserisci il titolo del ticket:\n");
     printf("> ");
     RVoid read_result = read_line(title, title_size);
-    if (RVoid_is_err(read_result))
-    {
-        return read_result;
-    }
+    PROPAGATE_ERR(read_result, RVoid);
     if (title[0] == '\0')
     {
         return RVoid_err("Title cannot be empty");
@@ -45,10 +42,7 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
     printf("\nInserisci la descrizione del ticket:\n");
     printf("> ");
     read_result = read_line(description, description_size);
-    if (RVoid_is_err(read_result))
-    {
-        return read_result;
-    }
+    PROPAGATE_ERR(read_result, RVoid);
     if (description[0] == '\0')
     {
         return RVoid_err("Description cannot be empty");
@@ -56,10 +50,7 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
 
     printf("\n");
     RVoid priority_result = ticket_priority_from_client(priority, "Seleziona la priorita del ticket:");
-    if (RVoid_is_err(priority_result))
-    {
-        return priority_result;
-    }
+    PROPAGATE_ERR(priority_result, RVoid);
 
     return RVoid_ok();
 }
@@ -74,10 +65,7 @@ RVoid str_search_value_from_client(const char *field_name, char *search_value, c
     printf("\nInserisci il valore da cercare per '%s':\n", field_name);
     printf("> ");
     RVoid read_result = read_line(search_value, search_value_size);
-    if (RVoid_is_err(read_result))
-    {
-        return read_result;
-    }
+    PROPAGATE_ERR(read_result, RVoid);
 
     if (search_value[0] == '\0')
     {
@@ -184,10 +172,7 @@ RVoid username_from_client(char *username, const int username_size, const char *
     printf("%s\n", prompt);
     printf("> ");
     RVoid read_result = read_line(username, username_size);
-    if (RVoid_is_err(read_result))
-    {
-        return read_result;
-    }
+    PROPAGATE_ERR(read_result, RVoid);
 
     if (username[0] == '\0')
     {

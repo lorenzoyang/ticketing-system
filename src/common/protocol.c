@@ -53,16 +53,10 @@ RVoid send_with_size_prefix(int socket_fd, const char *message)
 
     size_t msg_size = htonl(strlen(message));
     result = send_all(socket_fd, &msg_size, sizeof(msg_size));
-    if (RVoid_is_err(result))
-    {
-        return result;
-    }
+    PROPAGATE_ERR(result, RVoid);
 
     result = send_all(socket_fd, message, strlen(message));
-    if (RVoid_is_err(result))
-    {
-        return result;
-    }
+    PROPAGATE_ERR(result, RVoid);
 
     return RVoid_ok();
 }
@@ -73,10 +67,8 @@ RCharPtr recv_with_size_prefix(int socket_fd)
 
     size_t msg_size;
     result = recv_all(socket_fd, &msg_size, sizeof(msg_size));
-    if (RVoid_is_err(result))
-    {
-        return RCharPtr_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RCharPtr);
+    
     msg_size = ntohl(msg_size);
 
     CharPtr message = malloc(msg_size + 1);

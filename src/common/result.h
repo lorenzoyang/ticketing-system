@@ -99,4 +99,26 @@ static inline bool RVoid_is_ok(RVoid r)
     return r.ok;
 }
 
+/**
+ * @def PROPAGATE_ERR(result_var, FuncReturnType)
+ * @brief Macro per propagare errori nelle funzioni che restituiscono i tipi Result.
+ *
+ * Si assume che `result_var` sia una variabile di un tipo Result, ad esempio `RVoid` o `Rint`.
+ * Se `result_var` rappresenta un errore (`ok == false`), la macro
+ * restituisce immediatamente un nuovo risultato di errore
+ * del tipo specificato da `FuncReturnType`, copiando il messaggio di errore
+ *
+ * @warning Si sconsiglia di passare espressione come chiamata di una funzione che restituisce un Result al posto di una variabile,
+ * perché in questo caso la macro potrebbe valutare l'espressione più di una volta,
+ * con effetti indesiderati.
+ */
+#define PROPAGATE_ERR(result_var, FuncReturnType)              \
+    do                                                         \
+    {                                                          \
+        if (!(result_var).ok)                                  \
+        {                                                      \
+            return FuncReturnType##_err((result_var).err_msg); \
+        }                                                      \
+    } while (0)
+
 #endif // RESULT_H

@@ -7,9 +7,8 @@
  *   Quest’ultima, in base al comando ricevuto dal client, seleziona e chiama
  *   la funzione di invio specifica corrispondente.
  *
- * Gestione della memoria:
- * - Le funzioni specifiche di invio (quindi tutte tranne 'send_client_response')
- *   hanno la responsabilità di liberare la memoria allocata per 'request_root'.
+ * Gestione della memoria: Le funzioni specifiche di invio (quindi tutte tranne 'send_client_response')
+ * hanno la responsabilità di liberare la memoria allocata per 'request_root'.
  */
 
 #include <stdlib.h>
@@ -63,10 +62,7 @@ static RVoid send_status_only_response(const int client_fd, const RVoid result, 
 RVoid send_client_response(const int client_fd, const UserArray *users)
 {
     RCharPtr request_result = recv_with_size_prefix(client_fd);
-    if (RCharPtr_is_err(request_result))
-    {
-        return RVoid_err(request_result.err_msg);
-    }
+    PROPAGATE_ERR(request_result, RVoid);
 
     char *request_json = request_result.value;
 

@@ -16,10 +16,7 @@ RVoid save_user_array_to_file(const UserArray *users, const char *filename)
     }
 
     RCharPtr result = user_array_to_json(users);
-    if (RCharPtr_is_err(result))
-    {
-        return RVoid_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RVoid);
 
     char *json = result.value;
 
@@ -150,10 +147,7 @@ RVoid save_ticket_list_to_fd(int fd, const TicketList *list)
     }
 
     RCharPtr result = ticket_list_to_json(list);
-    if (RCharPtr_is_err(result))
-    {
-        return RVoid_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RVoid);
 
     char *json = result.value;
 

@@ -72,10 +72,8 @@ RUser login_menu(const int client_fd)
 
     printf("Nome utente: ");
     RVoid read_result = read_line(user.username, MAX_USERNAME_LENGTH);
-    if (RVoid_is_err(read_result))
-    {
-        return RUser_err(read_result.err_msg);
-    }
+    PROPAGATE_ERR(read_result, RUser);
+
     if (user.username[0] == '\0')
     {
         return RUser_err("Username cannot be empty");
@@ -83,10 +81,7 @@ RUser login_menu(const int client_fd)
 
     printf("Password: ");
     read_result = read_line(user.password, MAX_PASSWORD_LENGTH);
-    if (RVoid_is_err(read_result))
-    {
-        return RUser_err(read_result.err_msg);
-    }
+    PROPAGATE_ERR(read_result, RUser);
 
     if (user.password[0] == '\0')
     {
@@ -96,10 +91,7 @@ RUser login_menu(const int client_fd)
     printf("\nInvio delle credenziali... attendere...\n");
 
     RVoid login_result = send_login_request(client_fd, &user);
-    if (RVoid_is_err(login_result))
-    {
-        return RUser_err(login_result.err_msg);
-    }
+    PROPAGATE_ERR(login_result, RUser);
 
     return handle_login_response(client_fd);
 }

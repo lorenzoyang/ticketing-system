@@ -60,29 +60,20 @@ RUserArrayPtr user_array_all_agents(const UserArray *arr)
     }
 
     RUserArrayPtr result_arr = user_array_create();
-    if (RUserArrayPtr_is_err(result_arr))
-    {
-        return result_arr;
-    }
+    PROPAGATE_ERR(result_arr, RUserArrayPtr);
 
     UserArray *all_agents = result_arr.value;
 
     for (size_t i = 0; i < arr->size; i++)
     {
         RUserPtr user_result = user_array_get(arr, i);
-        if (RUserPtr_is_err(user_result))
-        {
-            return RUserArrayPtr_err(user_result.err_msg);
-        }
+        PROPAGATE_ERR(user_result, RUserArrayPtr);
 
         User *user = user_result.value;
         if (user->type == USER_AGENT)
         {
             RVoid push_result = user_array_push(all_agents, user);
-            if (RVoid_is_err(push_result))
-            {
-                return RUserArrayPtr_err(push_result.err_msg);
-            }
+            PROPAGATE_ERR(push_result, RUserArrayPtr);
         }
     }
 
@@ -99,10 +90,7 @@ RVoid user_array_push(UserArray *arr, const User *user)
     if (arr->size >= arr->capacity)
     {
         RVoid result = user_array_grow(arr);
-        if (RVoid_is_err(result))
-        {
-            return result;
-        }
+        PROPAGATE_ERR(result, RVoid);
     }
 
     arr->data[arr->size] = *user;
@@ -139,10 +127,7 @@ RVoid user_array_insert(UserArray *arr, const size_t index, const User *user)
     if (arr->size >= arr->capacity)
     {
         RVoid result = user_array_grow(arr);
-        if (RVoid_is_err(result))
-        {
-            return result;
-        }
+        PROPAGATE_ERR(result, RVoid);
     }
 
     for (size_t i = arr->size; i > index; i--)

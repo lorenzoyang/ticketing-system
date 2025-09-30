@@ -12,10 +12,7 @@
 static RVoid handle_status_only_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
-    if (RCharPtr_is_err(result))
-    {
-        return RVoid_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RVoid);
 
     CharPtr response = result.value;
 
@@ -58,10 +55,7 @@ static RVoid handle_status_only_response(const int client_fd)
 RUser handle_login_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
-    if (RCharPtr_is_err(result))
-    {
-        return RUser_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RUser);
 
     CharPtr response = result.value;
 
@@ -135,10 +129,7 @@ RVoid handle_create_ticket_response(const int client_fd)
 RTicketListPtr handle_search_tickets_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
-    if (RCharPtr_is_err(result))
-    {
-        return RTicketListPtr_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RTicketListPtr);
 
     CharPtr response = result.value;
 
@@ -210,10 +201,7 @@ RTicketListPtr handle_get_all_tickets_response(const int client_fd)
 RUserArrayPtr handle_get_all_agents_response(const int client_fd)
 {
     RCharPtr result = recv_with_size_prefix(client_fd);
-    if (RCharPtr_is_err(result))
-    {
-        return RUserArrayPtr_err(result.err_msg);
-    }
+    PROPAGATE_ERR(result, RUserArrayPtr);
 
     CharPtr response = result.value;
 

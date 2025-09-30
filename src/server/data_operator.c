@@ -147,10 +147,7 @@ RVoid get_all_tickets_operation(TicketList *list, const void *context)
     GetAllTicketsContext *get_all_tickets_context = (GetAllTicketsContext *)context;
 
     RTicketListPtr result_all_tickets = ticket_list_clone(list);
-    if (RTicketListPtr_is_err(result_all_tickets))
-    {
-        return RVoid_err(result_all_tickets.err_msg);
-    }
+    PROPAGATE_ERR(result_all_tickets, RVoid);
 
     get_all_tickets_context->all_tickets = result_all_tickets.value;
 
@@ -173,10 +170,7 @@ RVoid assign_ticket_operation(TicketList *list, const void *context)
     }
 
     RUserArrayPtr users_result = load_user_array_from_file(USERS_JSON);
-    if (RUserArrayPtr_is_err(users_result))
-    {
-        return RVoid_err(users_result.err_msg);
-    }
+    PROPAGATE_ERR(users_result, RVoid);
 
     UserArray *users = users_result.value;
     User *agent = user_array_find_by_username(users, assign_ticket_context->agent_username);
