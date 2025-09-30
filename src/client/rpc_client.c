@@ -5,6 +5,19 @@
 #include "./net/response_handler.h"
 #include "user_input.h"
 
+RUser rpc_login(const int client_fd, const User *user)
+{
+    if (!user)
+    {
+        return RUser_err("Invalid argument: user is NULL");
+    }
+
+    RVoid send_result = send_login_request(client_fd, user);
+    PROPAGATE_ERR(send_result, RUser);
+
+    return handle_login_response(client_fd);
+}
+
 RVoid rpc_create_ticket(const int client_fd, char *title, char *description, TicketPriority *priority, const char *creator)
 {
     if (!title || !description || !priority || !creator)
@@ -36,9 +49,7 @@ RTicketListPtr rpc_search_tickets(const int client_fd, const char *search_field,
     RVoid send_result = send_search_tickets_request(client_fd, search_field, field_type, search_value);
     PROPAGATE_ERR(send_result, RTicketListPtr);
 
-    RTicketListPtr response_result = handle_search_tickets_response(client_fd);
-
-    return response_result;
+    return handle_search_tickets_response(client_fd);
 }
 
 RTicketListPtr rpc_get_all_tickets(const int client_fd)
@@ -46,9 +57,7 @@ RTicketListPtr rpc_get_all_tickets(const int client_fd)
     RVoid send_result = send_get_all_tickets_request(client_fd);
     PROPAGATE_ERR(send_result, RTicketListPtr);
 
-    RTicketListPtr response_result = handle_get_all_tickets_response(client_fd);
-
-    return response_result;
+    return handle_get_all_tickets_response(client_fd);
 }
 
 RUserArrayPtr rpc_get_all_agents(const int client_fd)
@@ -71,9 +80,7 @@ RVoid rpc_assign_ticket(const int client_fd, const int ticket_id, const char *as
     RVoid send_result = send_assign_ticket_request(client_fd, ticket_id, assignee);
     PROPAGATE_ERR(send_result, RVoid);
 
-    RVoid response_result = handle_assign_ticket_response(client_fd);
-
-    return response_result;
+    return handle_assign_ticket_response(client_fd);
 }
 
 RVoid rpc_modify_ticket_status(const int client_fd, const int ticket_id, const TicketStatus new_status)
@@ -86,9 +93,7 @@ RVoid rpc_modify_ticket_status(const int client_fd, const int ticket_id, const T
     RVoid send_result = send_modify_ticket_status_request(client_fd, ticket_id, new_status);
     PROPAGATE_ERR(send_result, RVoid);
 
-    RVoid response_result = handle_modify_ticket_status_response(client_fd);
-
-    return response_result;
+    return handle_modify_ticket_status_response(client_fd);
 }
 
 RVoid rpc_modify_ticket_priority(const int client_fd, const int ticket_id, const TicketPriority new_priority)
@@ -101,7 +106,5 @@ RVoid rpc_modify_ticket_priority(const int client_fd, const int ticket_id, const
     RVoid send_result = send_modify_ticket_priority_request(client_fd, ticket_id, new_priority);
     PROPAGATE_ERR(send_result, RVoid);
 
-    RVoid response_result = handle_modify_ticket_priority_response(client_fd);
-
-    return response_result;
+    return handle_modify_ticket_priority_response(client_fd);
 }

@@ -3,9 +3,8 @@
 #include <stdlib.h>
 
 #include "menu.h"
-#include "./net/response_handler.h"
-#include "./net/request_sender.h"
 #include "user_input.h"
+#include "rpc_client.h"
 
 static void print_header(const char *title)
 {
@@ -90,10 +89,7 @@ RUser login_menu(const int client_fd)
 
     printf("\nInvio delle credenziali... attendere...\n");
 
-    RVoid login_result = send_login_request(client_fd, &user);
-    PROPAGATE_ERR(login_result, RUser);
-
-    return handle_login_response(client_fd);
+    return rpc_login(client_fd, &user);
 }
 
 int standard_user_menu()

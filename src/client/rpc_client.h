@@ -7,6 +7,8 @@
 #include "ticket_list.h"
 #include "user_array.h"
 
+RUser rpc_login(const int client_fd, const User *user);
+
 RVoid rpc_create_ticket(const int client_fd, char *title, char *description, TicketPriority *priority, const char *creator);
 
 RTicketListPtr rpc_search_tickets(const int client_fd, const char *search_field, const FieldType field_type, const void *search_value);
