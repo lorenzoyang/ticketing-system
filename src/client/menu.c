@@ -3,8 +3,8 @@
 #include <stdlib.h>
 
 #include "menu.h"
-#include "response_handler.h"
-#include "request_sender.h"
+#include "./net/response_handler.h"
+#include "./net/request_sender.h"
 #include "user_input.h"
 
 static void print_header(const char *title)

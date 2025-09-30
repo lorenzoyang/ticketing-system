@@ -8,6 +8,7 @@
     "user_operation.h": "c",
     "user.h": "c",
     "result.h": "c",
-    "ticket.h": "c"
+    "ticket.h": "c",
+    "data_operator.h": "c"
   }
 }

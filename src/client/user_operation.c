@@ -4,8 +4,8 @@
 
 #include "user_operation.h"
 #include "ticket.h"
-#include "request_sender.h"
-#include "response_handler.h"
+#include "./net/request_sender.h"
+#include "./net/response_handler.h"
 #include "user_operation.h"
 #include "menu.h"
 #include "rpc_client.h"

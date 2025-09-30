@@ -1,107 +1,75 @@
-# Compiler and flags
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -Isrc/common -Ilib/cjson
 
-# Directories
+# Directory principali del progetto
 SRC_DIR = src
 BUILD_DIR = build
 LIB_DIR = lib
+# Sottodirectory specifiche per client, server, codice comune e la libreria cJSON
 CLIENT_DIR = $(SRC_DIR)/client
 SERVER_DIR = $(SRC_DIR)/server
 COMMON_DIR = $(SRC_DIR)/common
 CJSON_DIR = $(LIB_DIR)/cjson
 
-# Source files
-CLIENT_SRCS = $(wildcard $(CLIENT_DIR)/*.c)
-SERVER_SRCS = $(wildcard $(SERVER_DIR)/*.c)
+# Individuazione dei File Sorgente
+CLIENT_SRCS = $(shell find $(CLIENT_DIR) -name "*.c")
+SERVER_SRCS = $(shell find $(SERVER_DIR) -name "*.c")
 COMMON_SRCS = $(wildcard $(COMMON_DIR)/*.c)
 CJSON_SRCS = $(wildcard $(CJSON_DIR)/*.c)
 
-# Object files
-CLIENT_OBJS = $(CLIENT_SRCS:$(CLIENT_DIR)/%.c=$(BUILD_DIR)/client/%.o)
-SERVER_OBJS = $(SERVER_SRCS:$(SERVER_DIR)/%.c=$(BUILD_DIR)/server/%.o)
-COMMON_OBJS = $(COMMON_SRCS:$(COMMON_DIR)/%.c=$(BUILD_DIR)/common/%.o)
-CJSON_OBJS = $(CJSON_SRCS:$(CJSON_DIR)/%.c=$(BUILD_DIR)/lib/cjson/%.o)
+# Definizione dei File Oggetto
+# Converte la lista dei file sorgente del client (.c) in una lista di file oggetto (.o)
+# che verranno creati nella directory di build. Esempio: src/client/main.c -> build/client/main.o
+CLIENT_OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(CLIENT_SRCS))
+SERVER_OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SERVER_SRCS))
+COMMON_OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(COMMON_SRCS))
+CJSON_OBJS  = $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/lib/%.o,$(CJSON_SRCS))
 
-# Target executables
+# Definizione degli Eseguibili Finali
 CLIENT_TARGET = $(BUILD_DIR)/clientapp
 SERVER_TARGET = $(BUILD_DIR)/serverapp
 
-# Default target
+# Obiettivo di default
 all: $(CLIENT_TARGET) $(SERVER_TARGET)
 
-# Create build directories
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
+# Regola per costruire l'eseguibile del client
+$(CLIENT_TARGET): $(CLIENT_OBJS) $(COMMON_OBJS) $(CJSON_OBJS)
+	$(CC) $(CFLAGS) $^ -o $@
 
-$(BUILD_DIR)/client:
-	mkdir -p $(BUILD_DIR)/client
+# Regola per costruire l'eseguibile del server
+$(SERVER_TARGET): $(SERVER_OBJS) $(COMMON_OBJS) $(CJSON_OBJS)
+	$(CC) $(CFLAGS) $^ -o $@
 
-$(BUILD_DIR)/server:
-	mkdir -p $(BUILD_DIR)/server
-
-$(BUILD_DIR)/common:
-	mkdir -p $(BUILD_DIR)/common
-
-$(BUILD_DIR)/lib/cjson:
-	mkdir -p $(BUILD_DIR)/lib/cjson
-
-# Build client executable
-$(CLIENT_TARGET): $(CLIENT_OBJS) $(COMMON_OBJS) $(CJSON_OBJS) | $(BUILD_DIR)
-	$(CC) $(CLIENT_OBJS) $(COMMON_OBJS) $(CJSON_OBJS) -o $@
-
-# Build server executable
-$(SERVER_TARGET): $(SERVER_OBJS) $(COMMON_OBJS) $(CJSON_OBJS) | $(BUILD_DIR)
-	$(CC) $(SERVER_OBJS) $(COMMON_OBJS) $(CJSON_OBJS) -o $@
-
-# Compile client object files with automatic dependency generation
-$(BUILD_DIR)/client/%.o: $(CLIENT_DIR)/%.c | $(BUILD_DIR)/client
+# Regola "pattern" per compilare un file .c da 'src' in un file .o in 'build'
+# Questa regola viene usata per ogni file .o che deve essere creato da un .c in src/
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Compile server object files with automatic dependency generation
-$(BUILD_DIR)/server/%.o: $(SERVER_DIR)/%.c | $(BUILD_DIR)/server
+# Regola "pattern" per compilare un file .c da 'lib' in un file .o in 'build/lib'
+# Simile alla precedente, ma per i file della directory lib/.
+$(BUILD_DIR)/lib/%.o: $(LIB_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Compile common object files with automatic dependency generation
-$(BUILD_DIR)/common/%.o: $(COMMON_DIR)/%.c | $(BUILD_DIR)/common
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
-
-# Compile cJSON object files with automatic dependency generation
-$(BUILD_DIR)/lib/cjson/%.o: $(CJSON_DIR)/%.c | $(BUILD_DIR)/lib/cjson
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
-
-# Individual targets
-client: $(CLIENT_TARGET)
-server: $(SERVER_TARGET)
-
-# Clean build files
+# Regola per pulire i file generati dalla compilazione
 clean:
 	rm -rf $(BUILD_DIR)
 
-# Rebuild everything
+# Regola per ricostruire tutto da capo (pulisce e poi compila)
 rebuild: clean all
 
-# Force rebuild (ignores dependencies)
-force-rebuild:
-	rm -rf $(BUILD_DIR)
-	$(MAKE) all
+# Dichiara che questi target non sono nomi di file reali.
+# Serve a evitare conflitti se esistesse un file chiamato 'clean', 'all', ecc.
+.PHONY: all client server clean rebuild
 
-# Create build directory if it doesn't exist
-.PHONY: all client server clean rebuild force-rebuild
-
-# Dependency tracking - only include when not cleaning
+# Dependency tracking
+# Questa sezione include automaticamente i file di dipendenze (.d) creati dal compilatore.
+# Questo permette a 'make' di ricompilare un file .c se un header (.h) da cui dipende viene modificato.
+# Non viene eseguita se il comando è 'make clean' o 'make rebuild'.
 ifneq ($(MAKECMDGOALS),clean)
 ifneq ($(MAKECMDGOALS),rebuild)
-ifneq ($(MAKECMDGOALS),force-rebuild)
-# Use wildcard to only include existing dependency files
--include $(wildcard $(BUILD_DIR)/client/*.d)
--include $(wildcard $(BUILD_DIR)/server/*.d)
--include $(wildcard $(BUILD_DIR)/common/*.d)
--include $(wildcard $(BUILD_DIR)/lib/cjson/*.d)
-endif
+DEPS = $(CLIENT_OBJS:.o=.d) $(SERVER_OBJS:.o=.d) $(COMMON_OBJS:.o=.d) $(CJSON_OBJS:.o=.d)
+-include $(DEPS)
 endif
 endif

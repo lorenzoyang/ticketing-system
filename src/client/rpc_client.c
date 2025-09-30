@@ -1,8 +1,8 @@
 #include "rpc_client.h"
 #include "ticket.h"
 #include "user_operation.h"
-#include "request_sender.h"
-#include "response_handler.h"
+#include "./net/request_sender.h"
+#include "./net/response_handler.h"
 #include "user_input.h"
 
 RVoid rpc_create_ticket(const int client_fd, char *title, char *description, TicketPriority *priority, const char *creator)

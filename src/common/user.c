@@ -1,5 +1,6 @@
-#include "user.h"
 #include <stdio.h>
+
+#include "user.h"
 
 const char *user_type_to_string(UserType type)
 {

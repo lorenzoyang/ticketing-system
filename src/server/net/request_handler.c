@@ -16,8 +16,8 @@
 #include "request_handler.h"
 #include "cJSON.h"
 #include "protocol.h"
-#include "data_operator.h"
-#include "data_manager.h"
+#include "../data_operator.h"
+#include "../data_manager.h"
 
 RUserPtr handle_login_request(cJSON *request_root, const UserArray *users)
 {
