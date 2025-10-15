@@ -40,10 +40,6 @@ typedef User *UserPtr;
 DEFINE_RESULT_TYPE(UserPtr)
 DEFINE_RESULT_TYPE(User)
 
-#define USERNAME_FIELD "username"
-#define PASSWORD_FIELD "password"
-#define USER_TYPE_FIELD "type"
-
 const char *user_type_to_string(UserType type);
 
 RVoid user_print(const User *user, int display_number);

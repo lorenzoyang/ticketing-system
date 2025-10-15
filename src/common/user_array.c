@@ -98,68 +98,6 @@ RVoid user_array_push(UserArray *arr, const User *user)
     return RVoid_ok();
 }
 
-RVoid user_array_pop(UserArray *arr, User *user)
-{
-    if (!arr || arr->size == 0)
-    {
-        return RVoid_err("Invalid arguments: arr is NULL or empty");
-    }
-
-    if (user)
-    {
-        *user = arr->data[arr->size - 1];
-    }
-    arr->size--;
-    return RVoid_ok();
-}
-
-RVoid user_array_insert(UserArray *arr, const size_t index, const User *user)
-{
-    if (!arr || !user)
-    {
-        return RVoid_err("Invalid arguments: arr or user is NULL");
-    }
-    if (index > arr->size)
-    {
-        return RVoid_err("Invalid arguments: index is out of range");
-    }
-
-    if (arr->size >= arr->capacity)
-    {
-        RVoid result = user_array_grow(arr);
-        PROPAGATE_ERR(result, RVoid);
-    }
-
-    for (size_t i = arr->size; i > index; i--)
-    {
-        arr->data[i] = arr->data[i - 1];
-    }
-
-    arr->data[index] = *user;
-    arr->size++;
-    return RVoid_ok();
-}
-
-RVoid user_array_remove(UserArray *arr, const size_t index)
-{
-    if (!arr)
-    {
-        return RVoid_err("Invalid arguments: arr is NULL");
-    }
-    if (index >= arr->size)
-    {
-        return RVoid_err("Invalid arguments: index is out of range");
-    }
-
-    for (size_t i = index; i < arr->size - 1; i++)
-    {
-        arr->data[i] = arr->data[i + 1];
-    }
-
-    arr->size--;
-    return RVoid_ok();
-}
-
 RUserPtr user_array_get(const UserArray *arr, const size_t index)
 {
     if (!arr)

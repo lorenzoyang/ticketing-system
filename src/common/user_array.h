@@ -8,8 +8,6 @@
 #include "result.h"
 #include "protocol.h"
 
-#define USERS_FIELD "users"
-
 /**
  * @struct UserArray
  * @brief Struttura dati per un array dinamico di elementi User.
@@ -40,12 +38,6 @@ void user_array_destroy(const UserArray *arr);
 RUserArrayPtr user_array_all_agents(const UserArray *arr);
 
 RVoid user_array_push(UserArray *arr, const User *user);
-
-RVoid user_array_pop(UserArray *arr, User *user);
-
-RVoid user_array_insert(UserArray *arr, const size_t index, const User *user);
-
-RVoid user_array_remove(UserArray *arr, const size_t index);
 
 RUserPtr user_array_get(const UserArray *arr, const size_t index);
 

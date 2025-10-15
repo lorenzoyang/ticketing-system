@@ -11,9 +11,9 @@
 #include "rpc_client.h"
 #include "user_input.h"
 
-/**
- * le operazioni degli utenti standard
- */
+// ***********************************
+// le operazioni degli utenti standard
+// ***********************************
 
 static void standard_user_create_ticket_option(const int client_fd, const User *user)
 {
@@ -179,9 +179,9 @@ void standard_user_option_operation(const int client_fd, const int option, const
     }
 }
 
-/**
- * le operazioni degli agenti
- */
+// **************************
+// le operazioni degli agenti
+// **************************
 
 static void agent_user_assign_ticket_option(const int client_fd)
 {

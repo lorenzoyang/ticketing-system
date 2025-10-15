@@ -7,8 +7,6 @@
 #include "result.h"
 #include "protocol.h"
 
-#define TICKETS_FIELD "tickets"
-
 /**
  * @struct TicketNode
  * @brief Nodo di una lista semplicemente concatenata che contiene un Ticket.

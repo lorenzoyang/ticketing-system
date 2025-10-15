@@ -67,25 +67,10 @@ typedef struct
     char creator[MAX_USERNAME_LENGTH];  // identificatore dell'user: username
 } Ticket;
 
-const char *format_datetime(time_t timestamp);
-
 typedef Ticket *TicketPtr;
 DEFINE_RESULT_TYPE(TicketPtr)
 
-#define ID_FIELD "id"
-#define TITLE_FIELD "title"
-#define DESCRIPTION_FIELD "description"
-#define CREATION_DATE_FIELD "creation_date"
-#define PRIORITY_FIELD "priority"
-#define STATUS_FIELD "status"
-#define ASSIGNEE_FIELD "assignee"
-#define CREATOR_FIELD "creator"
-
-#define SEARCH_FIELD "search_field"
-#define SEARCH_VALUE "search_value"
-
-#define NEW_STATUS "new_status"
-#define NEW_PRIORITY "new_priority"
+const char *format_datetime(time_t timestamp);
 
 RTicketPtr ticket_create(const char *title, const char *description, const TicketPriority priority, const char *creator);
 
