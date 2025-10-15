@@ -15,10 +15,18 @@ RVoid save_user_array_to_file(const UserArray *users, const char *filename)
         return RVoid_err("Invalid arguments: users or filename is NULL");
     }
 
-    RCharPtr result = user_array_to_json(users);
-    PROPAGATE_ERR(result, RVoid);
+    cJSON *json_root = user_array_to_json(users);
+    if (json_root == NULL)
+    {
+        return RVoid_err("Failed to convert user array to JSON");
+    }
 
-    char *json = result.value;
+    char *json = cJSON_PrintUnformatted(json_root);
+    cJSON_Delete(json_root);
+    if (!json)
+    {
+        return RVoid_err("Failed to print JSON unformatted");
+    }
 
     FILE *f = fopen(filename, "wb");
     if (!f)
@@ -146,10 +154,18 @@ RVoid save_ticket_list_to_fd(int fd, const TicketList *list)
         return RVoid_err("Invalid file descriptor");
     }
 
-    RCharPtr result = ticket_list_to_json(list);
-    PROPAGATE_ERR(result, RVoid);
+    cJSON *json_root = ticket_list_to_json(list);
+    if (json_root == NULL)
+    {
+        return RVoid_err("Failed to convert ticket list to JSON");
+    }
 
-    char *json = result.value;
+    char *json = cJSON_PrintUnformatted(json_root);
+    cJSON_Delete(json_root);
+    if (!json)
+    {
+        return RVoid_err("Failed to print JSON unformatted");
+    }
 
     // prima svuotare il file, poi scrivere dall’inizio
     if (ftruncate(fd, 0) != 0)

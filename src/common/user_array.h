@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 
+#include "cJSON.h"
 #include "user.h"
 #include "result.h"
 #include "protocol.h"
@@ -43,11 +44,9 @@ RUserPtr user_array_get(const UserArray *arr, const size_t index);
 
 User *user_array_find_by_username(const UserArray *arr, const char *username);
 
-size_t user_array_size(const UserArray *arr);
-
 bool user_array_empty(const UserArray *arr);
 
-RCharPtr user_array_to_json(const UserArray *arr);
+cJSON *user_array_to_json(const UserArray *arr);
 
 RUserArrayPtr user_array_from_json(const char *json);
 

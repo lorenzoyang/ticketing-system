@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "cJSON.h"
 #include "ticket.h"
 #include "result.h"
 #include "protocol.h"
@@ -71,7 +72,7 @@ size_t ticket_list_size(const TicketList *list);
 
 bool ticket_list_is_empty(const TicketList *list);
 
-RCharPtr ticket_list_to_json(const TicketList *list);
+cJSON *ticket_list_to_json(const TicketList *list);
 
 RTicketListPtr ticket_list_from_json(const char *json);
 

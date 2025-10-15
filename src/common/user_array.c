@@ -128,46 +128,33 @@ User *user_array_find_by_username(const UserArray *arr, const char *username)
     return NULL;
 }
 
-size_t user_array_size(const UserArray *arr)
-{
-    return arr ? arr->size : 0;
-}
-
 bool user_array_empty(const UserArray *arr)
 {
     return arr ? (arr->size == 0) : true;
 }
 
-RCharPtr user_array_to_json(const UserArray *users)
+cJSON *user_array_to_json(const UserArray *users)
 {
     if (!users)
     {
-        return RCharPtr_err("Invalid argument: users is NULL");
+        return NULL;
     }
 
     cJSON *root = cJSON_CreateArray();
     if (!root)
     {
-        return RCharPtr_err("Failed to create JSON array");
+        return NULL;
     }
 
-    size_t n = user_array_size(users);
-    for (size_t i = 0; i < n; ++i)
+    for (size_t i = 0; i < users->size; ++i)
     {
-        RUserPtr r = user_array_get(users, i);
-        if (RUserPtr_is_err(r))
-        {
-            cJSON_Delete(root);
-            return RCharPtr_err(r.err_msg);
-        }
-
-        User *u = r.value;
+        const User *u = &users->data[i];
 
         cJSON *obj = cJSON_CreateObject();
         if (!obj)
         {
             cJSON_Delete(root);
-            return RCharPtr_err("Failed to create JSON object");
+            return NULL;
         }
 
         cJSON_AddStringToObject(obj, USERNAME_FIELD, u->username);
@@ -176,14 +163,7 @@ RCharPtr user_array_to_json(const UserArray *users)
         cJSON_AddItemToArray(root, obj);
     }
 
-    char *json = cJSON_Print(root);
-    cJSON_Delete(root);
-    if (!json)
-    {
-        return RCharPtr_err("Failed to convert JSON to string");
-    }
-
-    return RCharPtr_ok(json);
+    return root;
 }
 
 RUserArrayPtr user_array_from_json(const char *json)

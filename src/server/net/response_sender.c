@@ -279,28 +279,17 @@ RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
             return RVoid_err("Failed to create data object in response JSON");
         }
 
-        RCharPtr tickets_json_result = ticket_list_to_json(filtered_list);
+        cJSON *tickets_json_root = ticket_list_to_json(filtered_list);
         ticket_list_destroy(filtered_list);
 
-        if (RCharPtr_is_err(tickets_json_result))
+        if (tickets_json_root == NULL)
         {
             cJSON_Delete(data);
             cJSON_Delete(response_root);
-            return RVoid_err(tickets_json_result.err_msg);
+            return RVoid_err("Failed to create tickets JSON array");
         }
 
-        char *tickets_json = tickets_json_result.value;
-        cJSON *tickets_array = cJSON_Parse(tickets_json);
-        cJSON_free(tickets_json);
-
-        if (!tickets_array)
-        {
-            cJSON_Delete(data);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to parse tickets JSON");
-        }
-
-        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_array);
+        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_json_root);
         cJSON_AddItemToObject(response_root, "data", data);
     }
 
@@ -386,28 +375,17 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
             return RVoid_err("Failed to create data object in response JSON");
         }
 
-        RCharPtr tickets_json_result = ticket_list_to_json(all_tickets);
+        cJSON *tickets_json_root = ticket_list_to_json(all_tickets);
         ticket_list_destroy(all_tickets);
 
-        if (RCharPtr_is_err(tickets_json_result))
+        if (tickets_json_root == NULL)
         {
             cJSON_Delete(data);
             cJSON_Delete(response_root);
-            return RVoid_err(tickets_json_result.err_msg);
+            return RVoid_err("Failed to create tickets JSON array");
         }
 
-        char *tickets_json = tickets_json_result.value;
-        cJSON *tickets_array = cJSON_Parse(tickets_json);
-        cJSON_free(tickets_json);
-
-        if (!tickets_array)
-        {
-            cJSON_Delete(data);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to parse tickets JSON");
-        }
-
-        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_array);
+        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_json_root);
         cJSON_AddItemToObject(response_root, "data", data);
     }
 
@@ -488,29 +466,17 @@ RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
             return RVoid_err("Failed to create data object in response JSON");
         }
 
-        RCharPtr agents_json_result = user_array_to_json(all_agents);
+        cJSON *agents_json_root = user_array_to_json(all_agents);
         user_array_destroy(all_agents);
 
-        if (RCharPtr_is_err(agents_json_result))
+        if (agents_json_root == NULL)
         {
             cJSON_Delete(data);
             cJSON_Delete(response_root);
-            return RVoid_err(agents_json_result.err_msg);
+            return RVoid_err("Failed to create agents JSON array");
         }
 
-        char *agents_json = agents_json_result.value;
-        cJSON *agents_array = cJSON_Parse(agents_json);
-        cJSON_free(agents_json);
-
-        if (!agents_array)
-        {
-            cJSON_Delete(data);
-            cJSON_Delete(response_root);
-            cJSON_free(agents_json);
-            return RVoid_err("Failed to parse agents JSON");
-        }
-
-        cJSON_AddItemToObject(data, USERS_FIELD, agents_array);
+        cJSON_AddItemToObject(data, USERS_FIELD, agents_json_root);
         cJSON_AddItemToObject(response_root, "data", data);
     }
 

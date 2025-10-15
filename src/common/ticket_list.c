@@ -144,17 +144,17 @@ bool ticket_list_is_empty(const TicketList *list)
     return list ? (list->head == NULL) : true;
 }
 
-RCharPtr ticket_list_to_json(const TicketList *list)
+cJSON *ticket_list_to_json(const TicketList *list)
 {
     if (!list)
     {
-        return RCharPtr_err("Invalid argument: list is NULL");
+        return NULL;
     }
 
     cJSON *root = cJSON_CreateArray();
     if (!root)
     {
-        return RCharPtr_err("Failed to create JSON array");
+        return NULL;
     }
 
     TicketNode *current = list->head;
@@ -165,7 +165,7 @@ RCharPtr ticket_list_to_json(const TicketList *list)
         if (!obj)
         {
             cJSON_Delete(root);
-            return RCharPtr_err("Failed to create JSON object");
+            return NULL;
         }
 
         cJSON_AddNumberToObject(obj, ID_FIELD, t->id);
@@ -180,14 +180,7 @@ RCharPtr ticket_list_to_json(const TicketList *list)
         current = current->next;
     }
 
-    char *json = cJSON_Print(root);
-    cJSON_Delete(root);
-    if (!json)
-    {
-        return RCharPtr_err("Failed to convert JSON to string");
-    }
-
-    return RCharPtr_ok(json);
+    return root;
 }
 
 RTicketListPtr ticket_list_from_json(const char *json)
