@@ -1,5 +1,5 @@
-#ifndef DATA_OPERATOR_H
-#define DATA_OPERATOR_H
+#ifndef TICKET_OPERATIONS_H
+#define TICKET_OPERATIONS_H
 
 #include "ticket_list.h"
 
@@ -131,4 +131,4 @@ typedef struct
 
 RVoid modify_ticket_priority_operation(TicketList *list, const void *context);
 
-#endif // DATA_OPERATOR_H
+#endif // TICKET_OPERATIONS_H
