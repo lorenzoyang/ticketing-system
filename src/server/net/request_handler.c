@@ -6,7 +6,7 @@
  * ATTENZIONE:
  * Nessuna di queste funzioni deve liberare la memoria associata a 'request_root'.
  * Tale struttura sarà utilizzata successivamente: è responsabilità del chiamante
- * occuparsi della sua deallocazione.
+ * occuparsi della sua deallocazione (Principio "Chi alloca, libera" (Ownership)).
  */
 
 #include <stdlib.h>

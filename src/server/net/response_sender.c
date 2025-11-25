@@ -59,6 +59,8 @@ static RVoid send_status_only_response(const int client_fd, const RVoid result, 
     return send_result;
 }
 
+// Funzione principale per l'invio delle risposte ai client
+// Si occupa di rilasciare la memoria di request_root
 RVoid send_client_response(const int client_fd, const UserArray *users)
 {
     RCharPtr request_result = recv_with_size_prefix(client_fd);
@@ -80,41 +82,46 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
         return RVoid_err("Malformed request: missing command");
     }
 
+    RVoid response_result;
     if (strcmp(cJSON_GetStringValue(jcommand), LOGIN_COMMAND) == 0)
     {
-        return send_login_response(client_fd, request_root, users);
+        response_result = send_login_response(client_fd, request_root, users);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), CREATE_TICKET_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), CREATE_TICKET_COMMAND) == 0)
     {
-        return send_create_ticket_response(client_fd, request_root);
+        response_result = send_create_ticket_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), SEARCH_TICKETS_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), SEARCH_TICKETS_COMMAND) == 0)
     {
-        return send_search_tickets_response(client_fd, request_root);
+        response_result = send_search_tickets_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_TICKETS_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_TICKETS_COMMAND) == 0)
     {
-        return send_get_all_tickets_response(client_fd, request_root);
+        response_result = send_get_all_tickets_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_AGENTS_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_AGENTS_COMMAND) == 0)
     {
-        return send_get_all_agents_response(client_fd, request_root);
+        response_result = send_get_all_agents_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), ASSIGN_TICKET_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), ASSIGN_TICKET_COMMAND) == 0)
     {
-        return send_assign_ticket_response(client_fd, request_root);
+        response_result = send_assign_ticket_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_STATUS_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_STATUS_COMMAND) == 0)
     {
-        return send_modify_ticket_status_response(client_fd, request_root);
+        response_result = send_modify_ticket_status_response(client_fd, request_root);
     }
-    if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_PRIORITY_COMMAND) == 0)
+    else if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_PRIORITY_COMMAND) == 0)
     {
-        return send_modify_ticket_priority_response(client_fd, request_root);
+        response_result = send_modify_ticket_priority_response(client_fd, request_root);
     }
-    // TODO
-    // Implement response handling for invalid commands
-    return RVoid_err("Unknown command");
+    else
+    {
+        response_result = RVoid_err("Unknown command");
+    }
+
+    cJSON_Delete(request_root);
+    return response_result;
 }
 
 /**
@@ -142,7 +149,6 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
 
     // user contenuto nel RUserPtr fa parte del UserArray (users)
     RUserPtr result = handle_login_request(request_root, users);
-    cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
@@ -206,7 +212,6 @@ RVoid send_create_ticket_response(const int client_fd, cJSON *request_root)
     }
 
     RVoid result = handle_create_ticket_request(request_root);
-    cJSON_Delete(request_root);
 
     return send_status_only_response(client_fd, result, "Ticket created successfully");
 }
@@ -247,7 +252,6 @@ RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
     }
 
     RTicketListPtr filtered_list_result = handle_search_tickets_request(request_root);
-    cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
@@ -343,7 +347,6 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
     }
 
     RTicketListPtr all_tickets_result = handle_get_all_tickets_request(request_root);
-    cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
@@ -434,7 +437,6 @@ RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
     }
 
     RUserArrayPtr all_agents_result = handle_get_all_agents_request(request_root);
-    cJSON_Delete(request_root);
 
     cJSON *response_root = cJSON_CreateObject();
     if (!response_root)
@@ -513,7 +515,6 @@ RVoid send_assign_ticket_response(const int client_fd, cJSON *request_root)
     }
 
     RVoid result = handle_assign_ticket_request(request_root);
-    cJSON_Delete(request_root);
 
     return send_status_only_response(client_fd, result, "Ticket assigned successfully");
 }
@@ -537,7 +538,6 @@ RVoid send_modify_ticket_status_response(const int client_fd, cJSON *request_roo
     }
 
     RVoid result = handle_modify_ticket_status_request(request_root);
-    cJSON_Delete(request_root);
 
     return send_status_only_response(client_fd, result, "Ticket status modified successfully");
 }
@@ -561,7 +561,6 @@ RVoid send_modify_ticket_priority_response(const int client_fd, cJSON *request_r
     }
 
     RVoid result = handle_modify_ticket_priority_request(request_root);
-    cJSON_Delete(request_root);
 
     return send_status_only_response(client_fd, result, "Ticket priority modified successfully");
 }
