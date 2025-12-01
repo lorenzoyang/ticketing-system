@@ -34,13 +34,24 @@ RVoid recv_all(int socket_fd, void *buf, size_t len)
     while (total < len)
     {
         ssize_t n = read(socket_fd, p + total, len - total);
+        if (n == 0)
+        {
+            // Se n è 0 e non abbiamo ancora letto nulla in questo ciclo, è una chiusura pulita.
+            if (total == 0)
+            {
+                // Anche se non è un errore tecnico, segnaliamo la chiusura della connessione.
+                return RVoid_err("Connection closed by peer");
+            }
+            // Se abbiamo letto parzialmente e poi si chiude, è un errore (pacchetto tronco).
+            return RVoid_err("Failed to receive all data (Unexpected EOF)");
+        }
         if (n <= 0)
         {
             if (errno == EINTR)
             {
                 continue;
             }
-            return RVoid_err("Failed to receive all data");
+            return RVoid_err("Failed to receive all data (Read error)");
         }
         total += n;
     }
@@ -68,7 +79,7 @@ RCharPtr recv_with_size_prefix(int socket_fd)
     size_t msg_size;
     result = recv_all(socket_fd, &msg_size, sizeof(msg_size));
     PROPAGATE_ERR(result, RCharPtr);
-    
+
     msg_size = ntohl(msg_size);
 
     CharPtr message = malloc(msg_size + 1);
