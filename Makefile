@@ -52,6 +52,16 @@ $(BUILD_DIR)/lib/%.o: $(LIB_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
+# Regola per eseguire il server
+run-server: $(SERVER_TARGET)
+	@echo "Starting server..."
+	@cd $(BUILD_DIR) && ./serverapp || { echo "Server failed to start"; exit 1; }
+
+# Regola per eseguire il client
+run-client: $(CLIENT_TARGET)
+	@echo "Starting client..."
+	@cd $(BUILD_DIR) && ./clientapp || { echo "Client failed to start"; exit 1; }
+
 # Regola per pulire i file generati dalla compilazione
 clean:
 	rm -rf $(BUILD_DIR)
@@ -59,9 +69,23 @@ clean:
 # Regola per ricostruire tutto da capo (pulisce e poi compila)
 rebuild: clean all
 
+# Regola di aiuto per mostrare i comandi disponibili
+help:
+	@echo "Available targets:"
+	@echo "  all         - Build both client and server (default)"
+	@echo "  run-server  - Build and run server (run this first!)"
+	@echo "  run-client  - Build and run client (run in separate terminal)"
+	@echo "  clean       - Remove all build artifacts"
+	@echo "  rebuild     - Clean and rebuild everything"
+	@echo "  help        - Show this help message"
+	@echo ""
+	@echo "Usage example:"
+	@echo "  Terminal 1: make run-server"
+	@echo "  Terminal 2: make run-client"
+
 # Dichiara che questi target non sono nomi di file reali.
 # Serve a evitare conflitti se esistesse un file chiamato 'clean', 'all', ecc.
-.PHONY: all client server clean rebuild
+.PHONY: all clean rebuild run-server run-client help
 
 # Dependency tracking
 # Questa sezione include automaticamente i file di dipendenze (.d) creati dal compilatore.
