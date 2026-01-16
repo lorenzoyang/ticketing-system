@@ -20,7 +20,7 @@
 #include "protocol.h"
 #include "cJSON.h"
 
-// Funzione privata di supporto per l'invio di risposte JSON
+// funzione privata di supporto per l'invio di risposte JSON
 static RVoid send_json_response(const int client_fd, cJSON *response_root)
 {
     if (!response_root)
@@ -41,7 +41,7 @@ static RVoid send_json_response(const int client_fd, cJSON *response_root)
     return send_result;
 }
 
-// Funzione privata di supporto per l'invio di risposte con solo stato
+// funzione privata di supporto per l'invio di risposte con solo stato
 static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg)
 {
     if (!success_msg)
@@ -69,7 +69,7 @@ static RVoid send_status_only_response(const int client_fd, const RVoid result, 
     return send_json_response(client_fd, response_root);
 }
 
-// Funzione privata di supporto per l'invio di risposte con liste di ticket
+// funzione privata di supporto per l'invio di risposte con liste di ticket
 static RVoid send_ticket_list_response(const int client_fd, RTicketListPtr list_result, const char *success_msg)
 {
     cJSON *response_root = cJSON_CreateObject();
@@ -118,7 +118,7 @@ static RVoid send_ticket_list_response(const int client_fd, RTicketListPtr list_
     return send_json_response(client_fd, response_root);
 }
 
-// Funzione privata di supporto per l'invio di risposte con liste di utenti
+// funzione privata di supporto per l'invio di risposte con liste di utenti
 static RVoid send_user_array_response(const int client_fd, RUserArrayPtr users_result, const char *success_msg)
 {
     cJSON *response_root = cJSON_CreateObject();
@@ -167,8 +167,8 @@ static RVoid send_user_array_response(const int client_fd, RUserArrayPtr users_r
     return send_json_response(client_fd, response_root);
 }
 
-// Funzione principale per l'invio delle risposte ai client
-// Si occupa di rilasciare la memoria di request_root
+// funzione principale per l'invio delle risposte ai client
+// si occupa di rilasciare la memoria di request_root
 RVoid send_client_response(const int client_fd, const UserArray *users)
 {
     RCharPtr request_result = recv_with_size_prefix(client_fd);

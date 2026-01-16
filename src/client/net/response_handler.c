@@ -8,6 +8,7 @@
 #include "cJSON.h"
 #include "user.h"
 
+// funzione privata di supporto per estrarre "status" e "message" da una risposta JSON
 static bool get_status_message(cJSON *root, cJSON **jstatus, cJSON **jmessage, const char **err_msg)
 {
     *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
@@ -26,6 +27,7 @@ static bool get_status_message(cJSON *root, cJSON **jstatus, cJSON **jmessage, c
     return true;
 }
 
+// funzione privata di supporto per duplicare il messaggio di errore da un oggetto JSON
 static char *dup_json_message(const cJSON *jmessage)
 {
     const char *msg = cJSON_GetStringValue(jmessage);

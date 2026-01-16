@@ -19,6 +19,7 @@
 #include "../ticket_operations.h"
 #include "../data_manager.h"
 
+// funzione privata di supporto per estrarre l'oggetto "data" da una richiesta JSON
 static cJSON *get_request_data(cJSON *request_root)
 {
     cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
