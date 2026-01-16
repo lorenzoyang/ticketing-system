@@ -20,6 +20,27 @@
 #include "protocol.h"
 #include "cJSON.h"
 
+// Funzione privata di supporto per l'invio di risposte JSON
+static RVoid send_json_response(const int client_fd, cJSON *response_root)
+{
+    if (!response_root)
+    {
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    char *response_json = cJSON_Print(response_root);
+    cJSON_Delete(response_root);
+
+    if (!response_json)
+    {
+        return RVoid_err("Failed to serialize response JSON");
+    }
+
+    RVoid send_result = send_with_size_prefix(client_fd, response_json);
+    cJSON_free(response_json);
+    return send_result;
+}
+
 // Funzione privata di supporto per l'invio di risposte con solo stato
 static RVoid send_status_only_response(const int client_fd, const RVoid result, const char *success_msg)
 {
@@ -45,18 +66,105 @@ static RVoid send_status_only_response(const int client_fd, const RVoid result, 
         cJSON_AddStringToObject(response_root, "message", success_msg);
     }
 
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
+    return send_json_response(client_fd, response_root);
+}
 
-    if (!response_json)
+// Funzione privata di supporto per l'invio di risposte con liste di ticket
+static RVoid send_ticket_list_response(const int client_fd, RTicketListPtr list_result, const char *success_msg)
+{
+    cJSON *response_root = cJSON_CreateObject();
+    if (!response_root)
     {
-        return RVoid_err("Failed to serialize response JSON");
+        if (!RTicketListPtr_is_err(list_result))
+        {
+            ticket_list_destroy(list_result.value);
+        }
+        return RVoid_err("Failed to create response JSON");
     }
 
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
+    if (RTicketListPtr_is_err(list_result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", list_result.err_msg);
+        return send_json_response(client_fd, response_root);
+    }
 
-    return send_result;
+    cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+    cJSON_AddStringToObject(response_root, "message", success_msg);
+
+    TicketList *list = list_result.value;
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        ticket_list_destroy(list);
+        cJSON_Delete(response_root);
+        return RVoid_err("Failed to create data object in response JSON");
+    }
+
+    cJSON *tickets_json_root = ticket_list_to_json(list);
+    ticket_list_destroy(list);
+
+    if (!tickets_json_root)
+    {
+        cJSON_Delete(data);
+        cJSON_Delete(response_root);
+        return RVoid_err("Failed to create tickets JSON array");
+    }
+
+    cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_json_root);
+    cJSON_AddItemToObject(response_root, "data", data);
+
+    return send_json_response(client_fd, response_root);
+}
+
+// Funzione privata di supporto per l'invio di risposte con liste di utenti
+static RVoid send_user_array_response(const int client_fd, RUserArrayPtr users_result, const char *success_msg)
+{
+    cJSON *response_root = cJSON_CreateObject();
+    if (!response_root)
+    {
+        if (!RUserArrayPtr_is_err(users_result))
+        {
+            user_array_destroy(users_result.value);
+        }
+        return RVoid_err("Failed to create response JSON");
+    }
+
+    if (RUserArrayPtr_is_err(users_result))
+    {
+        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
+        cJSON_AddStringToObject(response_root, "message", users_result.err_msg);
+        return send_json_response(client_fd, response_root);
+    }
+
+    cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
+    cJSON_AddStringToObject(response_root, "message", success_msg);
+
+    UserArray *users = users_result.value;
+
+    cJSON *data = cJSON_CreateObject();
+    if (!data)
+    {
+        user_array_destroy(users);
+        cJSON_Delete(response_root);
+        return RVoid_err("Failed to create data object in response JSON");
+    }
+
+    cJSON *users_json_root = user_array_to_json(users);
+    user_array_destroy(users);
+
+    if (!users_json_root)
+    {
+        cJSON_Delete(data);
+        cJSON_Delete(response_root);
+        return RVoid_err("Failed to create agents JSON array");
+    }
+
+    cJSON_AddItemToObject(data, USERS_FIELD, users_json_root);
+    cJSON_AddItemToObject(response_root, "data", data);
+
+    return send_json_response(client_fd, response_root);
 }
 
 // Funzione principale per l'invio delle risposte ai client
@@ -180,17 +288,7 @@ RVoid send_login_response(const int client_fd, cJSON *request_root, const UserAr
         cJSON_AddItemToObject(response_root, "data", data);
     }
 
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
-    if (!response_json)
-    {
-        return RVoid_err("Failed to serialize response JSON");
-    }
-
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
-
-    return send_result;
+    return send_json_response(client_fd, response_root);
 }
 
 /**
@@ -252,63 +350,7 @@ RVoid send_search_tickets_response(const int client_fd, cJSON *request_root)
     }
 
     RTicketListPtr filtered_list_result = handle_search_tickets_request(request_root);
-
-    cJSON *response_root = cJSON_CreateObject();
-    if (!response_root)
-    {
-        if (!RTicketListPtr_is_err(filtered_list_result))
-        {
-            ticket_list_destroy(filtered_list_result.value);
-        }
-        return RVoid_err("Failed to create response JSON");
-    }
-
-    if (RTicketListPtr_is_err(filtered_list_result))
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
-        cJSON_AddStringToObject(response_root, "message", filtered_list_result.err_msg);
-    }
-    else
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", "Tickets retrieved successfully");
-
-        TicketList *filtered_list = filtered_list_result.value;
-
-        cJSON *data = cJSON_CreateObject();
-        if (!data)
-        {
-            ticket_list_destroy(filtered_list);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to create data object in response JSON");
-        }
-
-        cJSON *tickets_json_root = ticket_list_to_json(filtered_list);
-        ticket_list_destroy(filtered_list);
-
-        if (tickets_json_root == NULL)
-        {
-            cJSON_Delete(data);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to create tickets JSON array");
-        }
-
-        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_json_root);
-        cJSON_AddItemToObject(response_root, "data", data);
-    }
-
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
-
-    if (!response_json)
-    {
-        return RVoid_err("Failed to serialize response JSON");
-    }
-
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
-
-    return send_result;
+    return send_ticket_list_response(client_fd, filtered_list_result, "Tickets retrieved successfully");
 }
 
 /**
@@ -347,63 +389,7 @@ RVoid send_get_all_tickets_response(const int client_fd, cJSON *request_root)
     }
 
     RTicketListPtr all_tickets_result = handle_get_all_tickets_request(request_root);
-
-    cJSON *response_root = cJSON_CreateObject();
-    if (!response_root)
-    {
-        if (!RTicketListPtr_is_err(all_tickets_result))
-        {
-            ticket_list_destroy(all_tickets_result.value);
-        }
-        return RVoid_err("Failed to create response JSON");
-    }
-
-    if (RTicketListPtr_is_err(all_tickets_result))
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
-        cJSON_AddStringToObject(response_root, "message", all_tickets_result.err_msg);
-    }
-    else
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", "All tickets retrieved successfully");
-
-        TicketList *all_tickets = all_tickets_result.value;
-
-        cJSON *data = cJSON_CreateObject();
-        if (!data)
-        {
-            ticket_list_destroy(all_tickets);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to create data object in response JSON");
-        }
-
-        cJSON *tickets_json_root = ticket_list_to_json(all_tickets);
-        ticket_list_destroy(all_tickets);
-
-        if (tickets_json_root == NULL)
-        {
-            cJSON_Delete(data);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to create tickets JSON array");
-        }
-
-        cJSON_AddItemToObject(data, TICKETS_FIELD, tickets_json_root);
-        cJSON_AddItemToObject(response_root, "data", data);
-    }
-
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
-
-    if (!response_json)
-    {
-        return RVoid_err("Failed to serialize response JSON");
-    }
-
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
-
-    return send_result;
+    return send_ticket_list_response(client_fd, all_tickets_result, "All tickets retrieved successfully");
 }
 
 /**
@@ -437,63 +423,7 @@ RVoid send_get_all_agents_response(const int client_fd, cJSON *request_root)
     }
 
     RUserArrayPtr all_agents_result = handle_get_all_agents_request(request_root);
-
-    cJSON *response_root = cJSON_CreateObject();
-    if (!response_root)
-    {
-        if (!RUserArrayPtr_is_err(all_agents_result))
-        {
-            user_array_destroy(all_agents_result.value);
-        }
-        return RVoid_err("Failed to create response JSON");
-    }
-
-    if (RUserArrayPtr_is_err(all_agents_result))
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_ERROR);
-        cJSON_AddStringToObject(response_root, "message", all_agents_result.err_msg);
-    }
-    else
-    {
-        cJSON_AddStringToObject(response_root, "status", JSON_STATUS_SUCCESS);
-        cJSON_AddStringToObject(response_root, "message", "All agents retrieved successfully");
-
-        UserArray *all_agents = all_agents_result.value;
-
-        cJSON *data = cJSON_CreateObject();
-        if (!data)
-        {
-            user_array_destroy(all_agents);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to create data object in response JSON");
-        }
-
-        cJSON *agents_json_root = user_array_to_json(all_agents);
-        user_array_destroy(all_agents);
-
-        if (agents_json_root == NULL)
-        {
-            cJSON_Delete(data);
-            cJSON_Delete(response_root);
-            return RVoid_err("Failed to create agents JSON array");
-        }
-
-        cJSON_AddItemToObject(data, USERS_FIELD, agents_json_root);
-        cJSON_AddItemToObject(response_root, "data", data);
-    }
-
-    char *response_json = cJSON_Print(response_root);
-    cJSON_Delete(response_root);
-
-    if (!response_json)
-    {
-        return RVoid_err("Failed to serialize response JSON");
-    }
-
-    RVoid send_result = send_with_size_prefix(client_fd, response_json);
-    cJSON_free(response_json);
-
-    return send_result;
+    return send_user_array_response(client_fd, all_agents_result, "All agents retrieved successfully");
 }
 
 /**

@@ -19,10 +19,16 @@
 #include "../ticket_operations.h"
 #include "../data_manager.h"
 
-RUserPtr handle_login_request(cJSON *request_root, const UserArray *users)
+static cJSON *get_request_data(cJSON *request_root)
 {
     cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-    if (!data || !cJSON_IsObject(data))
+    return (data && cJSON_IsObject(data)) ? data : NULL;
+}
+
+RUserPtr handle_login_request(cJSON *request_root, const UserArray *users)
+{
+    cJSON *data = get_request_data(request_root);
+    if (!data)
     {
         return RUserPtr_err("Malformed login request: missing data");
     }
@@ -51,8 +57,8 @@ RUserPtr handle_login_request(cJSON *request_root, const UserArray *users)
 
 RVoid handle_create_ticket_request(cJSON *request_root)
 {
-    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-    if (!data || !cJSON_IsObject(data))
+    cJSON *data = get_request_data(request_root);
+    if (!data)
     {
         return RVoid_err("Malformed login request: missing data");
     }
@@ -85,8 +91,8 @@ RVoid handle_create_ticket_request(cJSON *request_root)
 
 RTicketListPtr handle_search_tickets_request(cJSON *request_root)
 {
-    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-    if (!data || !cJSON_IsObject(data))
+    cJSON *data = get_request_data(request_root);
+    if (!data)
     {
         return RTicketListPtr_err("Malformed search tickets request: missing data");
     }
@@ -176,8 +182,8 @@ RUserArrayPtr handle_get_all_agents_request(cJSON *)
 
 RVoid handle_assign_ticket_request(cJSON *request_root)
 {
-    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-    if (!data || !cJSON_IsObject(data))
+    cJSON *data = get_request_data(request_root);
+    if (!data)
     {
         return RVoid_err("Malformed assign ticket request: missing data");
     }
@@ -207,8 +213,8 @@ RVoid handle_assign_ticket_request(cJSON *request_root)
 
 RVoid handle_modify_ticket_status_request(cJSON *request_root)
 {
-    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-    if (!data || !cJSON_IsObject(data))
+    cJSON *data = get_request_data(request_root);
+    if (!data)
     {
         return RVoid_err("Malformed modify ticket status request: missing data");
     }
@@ -241,8 +247,8 @@ RVoid handle_modify_ticket_status_request(cJSON *request_root)
 
 RVoid handle_modify_ticket_priority_request(cJSON *request_root)
 {
-    cJSON *data = cJSON_GetObjectItemCaseSensitive(request_root, "data");
-    if (!data || !cJSON_IsObject(data))
+    cJSON *data = get_request_data(request_root);
+    if (!data)
     {
         return RVoid_err("Malformed modify ticket priority request: missing data");
     }

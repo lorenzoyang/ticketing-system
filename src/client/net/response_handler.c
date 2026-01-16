@@ -8,6 +8,30 @@
 #include "cJSON.h"
 #include "user.h"
 
+static bool get_status_message(cJSON *root, cJSON **jstatus, cJSON **jmessage, const char **err_msg)
+{
+    *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
+    *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
+
+    if (!*jstatus || !cJSON_IsString(*jstatus))
+    {
+        *err_msg = "Malformed response: missing status";
+        return false;
+    }
+    if (!*jmessage || !cJSON_IsString(*jmessage))
+    {
+        *err_msg = "Malformed response: missing message";
+        return false;
+    }
+    return true;
+}
+
+static char *dup_json_message(const cJSON *jmessage)
+{
+    const char *msg = cJSON_GetStringValue(jmessage);
+    return msg ? strdup(msg) : NULL;
+}
+
 // funzione privata di supporto per gestire risposte con solo stato
 static RVoid handle_status_only_response(const int client_fd)
 {
@@ -23,18 +47,13 @@ static RVoid handle_status_only_response(const int client_fd)
         return RVoid_err("Failed to parse response JSON");
     }
 
-    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
-    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
-
-    if (!jstatus || !cJSON_IsString(jstatus))
+    cJSON *jstatus = NULL;
+    cJSON *jmessage = NULL;
+    const char *err_msg = NULL;
+    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
     {
         cJSON_Delete(root);
-        return RVoid_err("Malformed response: missing status");
-    }
-    if (!jmessage || !cJSON_IsString(jmessage))
-    {
-        cJSON_Delete(root);
-        return RVoid_err("Malformed response: missing message");
+        return RVoid_err(err_msg);
     }
 
     if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
@@ -43,7 +62,7 @@ static RVoid handle_status_only_response(const int client_fd)
         return RVoid_ok();
     }
 
-    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = dup_json_message(jmessage);
     cJSON_Delete(root);
     if (!err_msg_copy)
     {
@@ -66,18 +85,13 @@ RUser handle_login_response(const int client_fd)
         return RUser_err("Failed to parse response JSON");
     }
 
-    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
-    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
-
-    if (!jstatus || !cJSON_IsString(jstatus))
+    cJSON *jstatus = NULL;
+    cJSON *jmessage = NULL;
+    const char *err_msg = NULL;
+    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
     {
         cJSON_Delete(root);
-        return RUser_err("Malformed response: missing status");
-    }
-    if (!jmessage || !cJSON_IsString(jmessage))
-    {
-        cJSON_Delete(root);
-        return RUser_err("Malformed response: missing message");
+        return RUser_err(err_msg);
     }
 
     if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
@@ -112,7 +126,7 @@ RUser handle_login_response(const int client_fd)
         return RUser_ok(user);
     }
 
-    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = dup_json_message(jmessage);
     cJSON_Delete(root);
     if (!err_msg_copy)
     {
@@ -140,18 +154,13 @@ RTicketListPtr handle_search_tickets_response(const int client_fd)
         return RTicketListPtr_err("Failed to parse response JSON");
     }
 
-    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
-    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
-
-    if (!jstatus || !cJSON_IsString(jstatus))
+    cJSON *jstatus = NULL;
+    cJSON *jmessage = NULL;
+    const char *err_msg = NULL;
+    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
     {
         cJSON_Delete(root);
-        return RTicketListPtr_err("Malformed response: missing status");
-    }
-    if (!jmessage || !cJSON_IsString(jmessage))
-    {
-        cJSON_Delete(root);
-        return RTicketListPtr_err("Malformed response: missing message");
+        return RTicketListPtr_err(err_msg);
     }
 
     if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
@@ -184,7 +193,7 @@ RTicketListPtr handle_search_tickets_response(const int client_fd)
         return list_result;
     }
 
-    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = dup_json_message(jmessage);
     cJSON_Delete(root);
     if (!err_msg_copy)
     {
@@ -212,18 +221,13 @@ RUserArrayPtr handle_get_all_agents_response(const int client_fd)
         return RUserArrayPtr_err("Failed to parse response JSON");
     }
 
-    cJSON *jstatus = cJSON_GetObjectItemCaseSensitive(root, "status");
-    cJSON *jmessage = cJSON_GetObjectItemCaseSensitive(root, "message");
-
-    if (!jstatus || !cJSON_IsString(jstatus))
+    cJSON *jstatus = NULL;
+    cJSON *jmessage = NULL;
+    const char *err_msg = NULL;
+    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
     {
         cJSON_Delete(root);
-        return RUserArrayPtr_err("Malformed response: missing status");
-    }
-    if (!jmessage || !cJSON_IsString(jmessage))
-    {
-        cJSON_Delete(root);
-        return RUserArrayPtr_err("Malformed response: missing message");
+        return RUserArrayPtr_err(err_msg);
     }
 
     if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
@@ -256,7 +260,7 @@ RUserArrayPtr handle_get_all_agents_response(const int client_fd)
         return list_result;
     }
 
-    char *err_msg_copy = strdup(cJSON_GetStringValue(jmessage));
+    char *err_msg_copy = dup_json_message(jmessage);
     cJSON_Delete(root);
     if (!err_msg_copy)
     {
