@@ -4,6 +4,7 @@ EXEC=seed_data
 
 gcc -o "$EXEC" seed_data.c \
     ../src/common/user_array.c \
+    ../src/common/user.c \
     ../src/common/ticket_list.c \
     ../src/common/ticket.c \
     ../src/server/data_manager.c \

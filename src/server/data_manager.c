@@ -21,7 +21,7 @@ RVoid save_user_array_to_file(const UserArray *users, const char *filename)
         return RVoid_err("Failed to convert user array to JSON");
     }
 
-    char *json = cJSON_PrintUnformatted(json_root);
+    char *json = cJSON_Print(json_root);
     cJSON_Delete(json_root);
     if (!json)
     {
@@ -160,7 +160,7 @@ RVoid save_ticket_list_to_fd(int fd, const TicketList *list)
         return RVoid_err("Failed to convert ticket list to JSON");
     }
 
-    char *json = cJSON_PrintUnformatted(json_root);
+    char *json = cJSON_Print(json_root);
     cJSON_Delete(json_root);
     if (!json)
     {

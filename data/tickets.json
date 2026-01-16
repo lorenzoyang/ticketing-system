@@ -1,28 +1,19 @@
 [{
-		"id":	3,
-		"title":	"titolo3",
-		"description":	"descrizione3",
-		"creation_date":	1756365629,
-		"priority":	1,
+		"id":	1,
+		"title":	"Ticket 1",
+		"description":	"Descrizione del ticket 1",
+		"creation_date":	1700000000,
+		"priority":	3,
 		"status":	1,
-		"assignee":	"",
-		"creator":	"u1"
+		"assignee":	"username3",
+		"creator":	"username1"
 	}, {
 		"id":	2,
-		"title":	"titolo2",
-		"description":	"descrizione2",
-		"creation_date":	1756285929,
+		"title":	"Ticket 2",
+		"description":	"Descrizione del ticket 2",
+		"creation_date":	1700003600,
 		"priority":	2,
 		"status":	1,
-		"assignee":	"",
-		"creator":	"u1"
-	}, {
-		"id":	1,
-		"title":	"titolo1",
-		"description":	"descrizione1",
-		"creation_date":	1756227307,
-		"priority":	1,
-		"status":	1,
-		"assignee":	"u4",
-		"creator":	"u1"
+		"assignee":	"username4",
+		"creator":	"username2"
 	}]

@@ -15,19 +15,21 @@
  *      ./run_seed_data.sh
  *
  * 3. Compilare manualmente questo file e lanciare l’eseguibile:
- *      gcc -o seed_data seed_data.c ../src/common/user_array.c ../src/common/ticket_list.c ../src/common/ticket.c ../src/server/data_manager.c ../lib/cjson/cJSON.c -I../src/common -I../lib/cjson
+ *      gcc -o seed_data seed_data.c ../src/common/user_array.c ../src/common/user.c ../src/common/ticket_list.c ../src/common/ticket.c ../src/server/data_manager.c ../lib/cjson/cJSON.c -I../src/common -I../lib/cjson
  *
  */
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 #include "../src/common/user_array.h"
+#include "../src/common/ticket_list.h"
+#include "../src/server/data_manager.h"
 
 #define USERS_JSON_PATH "users.json"
 #define TICKETS_JSON_PATH "tickets.json"
-
-RVoid save_user_array_to_file(const UserArray *users, const char *filename);
 
 void populate_users()
 {
@@ -85,6 +87,55 @@ void populate_users()
 
 void populate_tickets()
 {
+    RTicketListPtr result_tickets = ticket_list_create(DEFAULT_PRIORITY_SORT_ORDER);
+    if (RTicketListPtr_is_err(result_tickets))
+    {
+        fprintf(stderr, "Failed to create ticket list: %s\n", result_tickets.err_msg);
+        exit(EXIT_FAILURE);
+    }
+
+    TicketList *tickets = result_tickets.value;
+    /******************************************************************
+     * SEZIONE DI POPOLAMENTO DATI
+     * Aggiungere qui i ticket iniziali che verranno salvati
+     * nel file TICKETS_JSON_PATH.
+     ******************************************************************/
+    Ticket ticket1 = {
+        .id = 1,
+        .title = "Ticket 1",
+        .description = "Descrizione del ticket 1",
+        .creation_date = 1700000000,
+        .priority = PRIORITY_HIGH,
+        .status = STATUS_OPEN,
+        .assignee = "username3",
+        .creator = "username1"};
+    ticket_list_insert(tickets, &ticket1);
+    Ticket ticket2 = {
+        .id = 2,
+        .title = "Ticket 2",
+        .description = "Descrizione del ticket 2",
+        .creation_date = 1700003600,
+        .priority = PRIORITY_MEDIUM,
+        .status = STATUS_IN_PROGRESS,
+        .assignee = "username4",
+        .creator = "username2"};
+    ticket_list_insert(tickets, &ticket2);
+    /******************************************************************/
+
+    int fd = open(TICKETS_JSON_PATH, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0)
+    {
+        perror("Failed to open tickets file");
+        exit(EXIT_FAILURE);
+    }
+
+    RVoid save_result = save_ticket_list_to_fd(fd, tickets);
+    close(fd);
+    if (RVoid_is_err(save_result))
+    {
+        fprintf(stderr, "Failed to save ticket data to file\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
 int main()
