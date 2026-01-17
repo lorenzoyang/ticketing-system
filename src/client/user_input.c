@@ -20,6 +20,53 @@ static void print_input_header(const char *title)
     printf("\n");
 }
 
+static RVoid read_non_empty_line(const char *prompt, char *buffer, const int size, const char *empty_err)
+{
+    if (!prompt || !buffer)
+    {
+        return RVoid_err("Invalid argument: prompt or buffer is NULL");
+    }
+
+    printf("%s\n", prompt);
+    printf("> ");
+    RVoid read_result = read_line(buffer, size);
+    PROPAGATE_ERR(read_result, RVoid);
+
+    if (buffer[0] == '\0')
+    {
+        return RVoid_err(empty_err);
+    }
+
+    return RVoid_ok();
+}
+
+static int read_menu_choice(const char *prompt, const char *options[], const int option_count,
+                            const char *input_prompt, const int min_value, const int max_value)
+{
+    int choice;
+
+    while (1)
+    {
+        printf("%s\n", prompt);
+        for (int i = 0; i < option_count; i++)
+        {
+            printf("   %d. %s\n", i + 1, options[i]);
+        }
+        printf("---------------------------------------------\n");
+
+        choice = read_int(input_prompt);
+
+        if (choice >= min_value && choice <= max_value)
+        {
+            return choice;
+        }
+
+        printf("\n❌ Opzione non valida. Riprova.\n");
+        user_pause();
+        printf("\n");
+    }
+}
+
 RVoid ticket_data_from_client(char *title, const int title_size, char *description, const int description_size, TicketPriority *priority)
 {
     if (!title || !description || !priority)
@@ -30,23 +77,11 @@ RVoid ticket_data_from_client(char *title, const int title_size, char *descripti
     clear_screen();
     print_input_header("CREAZIONE NUOVO TICKET");
 
-    printf("Inserisci il titolo del ticket:\n");
-    printf("> ");
-    RVoid read_result = read_line(title, title_size);
+    RVoid read_result = read_non_empty_line("Inserisci il titolo del ticket:", title, title_size, "Title cannot be empty");
     PROPAGATE_ERR(read_result, RVoid);
-    if (title[0] == '\0')
-    {
-        return RVoid_err("Title cannot be empty");
-    }
 
-    printf("\nInserisci la descrizione del ticket:\n");
-    printf("> ");
-    read_result = read_line(description, description_size);
+    read_result = read_non_empty_line("\nInserisci la descrizione del ticket:", description, description_size, "Description cannot be empty");
     PROPAGATE_ERR(read_result, RVoid);
-    if (description[0] == '\0')
-    {
-        return RVoid_err("Description cannot be empty");
-    }
 
     printf("\n");
     RVoid priority_result = ticket_priority_from_client(priority, "Seleziona la priorita del ticket:");
@@ -62,17 +97,9 @@ RVoid str_search_value_from_client(const char *field_name, char *search_value, c
         return RVoid_err("Invalid argument: field_name or search_value is NULL");
     }
 
-    printf("\nInserisci il valore da cercare per '%s':\n", field_name);
-    printf("> ");
-    RVoid read_result = read_line(search_value, search_value_size);
-    PROPAGATE_ERR(read_result, RVoid);
-
-    if (search_value[0] == '\0')
-    {
-        return RVoid_err("Search value cannot be empty");
-    }
-
-    return RVoid_ok();
+    char prompt[128];
+    snprintf(prompt, sizeof(prompt), "\nInserisci il valore da cercare per '%s':", field_name);
+    return read_non_empty_line(prompt, search_value, search_value_size, "Search value cannot be empty");
 }
 
 RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
@@ -82,30 +109,11 @@ RVoid ticket_priority_from_client(TicketPriority *priority, const char *prompt)
         return RVoid_err("Invalid argument: priority is NULL");
     }
 
-    int priority_input;
-
-    while (1)
-    {
-        printf("%s\n", prompt);
-        printf("   1. Bassa\n");
-        printf("   2. Media\n");
-        printf("   3. Alta\n");
-        printf("---------------------------------------------\n");
-
-        priority_input = read_int("Inserisci il numero corrispondente alla priorita: ");
-
-        if (priority_input >= PRIORITY_LOW && priority_input <= PRIORITY_HIGH)
-        {
-            *priority = (TicketPriority)priority_input;
-            break;
-        }
-        else
-        {
-            printf("\n❌ Opzione non valida. Riprova.\n");
-            user_pause();
-            printf("\n");
-        }
-    }
+    const char *options[] = {"Bassa", "Media", "Alta"};
+    int priority_input = read_menu_choice(prompt, options, 3,
+                                          "Inserisci il numero corrispondente alla priorita: ",
+                                          PRIORITY_LOW, PRIORITY_HIGH);
+    *priority = (TicketPriority)priority_input;
 
     return RVoid_ok();
 }
@@ -117,30 +125,11 @@ RVoid ticket_status_from_client(TicketStatus *status, const char *prompt)
         return RVoid_err("Invalid argument: status is NULL");
     }
 
-    int status_input;
-
-    while (1)
-    {
-        printf("%s\n", prompt);
-        printf("   1. Aperto\n");
-        printf("   2. In Lavorazione\n");
-        printf("   3. Chiuso\n");
-        printf("---------------------------------------------\n");
-
-        status_input = read_int("Inserisci il numero corrispondente allo stato: ");
-
-        if (status_input >= STATUS_OPEN && status_input <= STATUS_CLOSED)
-        {
-            *status = (TicketStatus)status_input;
-            break;
-        }
-        else
-        {
-            printf("\n❌ Opzione non valida. Riprova.\n");
-            user_pause();
-            printf("\n");
-        }
-    }
+    const char *options[] = {"Aperto", "In Lavorazione", "Chiuso"};
+    int status_input = read_menu_choice(prompt, options, 3,
+                                        "Inserisci il numero corrispondente allo stato: ",
+                                        STATUS_OPEN, STATUS_CLOSED);
+    *status = (TicketStatus)status_input;
 
     return RVoid_ok();
 }
@@ -169,17 +158,7 @@ RVoid username_from_client(char *username, const int username_size, const char *
         return RVoid_err("Invalid argument: username is NULL");
     }
 
-    printf("%s\n", prompt);
-    printf("> ");
-    RVoid read_result = read_line(username, username_size);
-    PROPAGATE_ERR(read_result, RVoid);
-
-    if (username[0] == '\0')
-    {
-        return RVoid_err("Username cannot be empty");
-    }
-
-    return RVoid_ok();
+    return read_non_empty_line(prompt, username, username_size, "Username cannot be empty");
 }
 
 RVoid read_line(char *buffer, const int size)
