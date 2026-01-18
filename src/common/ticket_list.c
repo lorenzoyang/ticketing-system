@@ -5,7 +5,7 @@
 #include "ticket_list.h"
 #include "cJSON.h"
 
-// funzione privata (static) di supporto per determinare se un nuovo ticket deve essere inserito prima di un ticket esistente
+// funzione privata di supporto per determinare se un nuovo ticket deve essere inserito prima di un ticket esistente
 static inline bool should_insert_before(const Ticket *new_ticket, const Ticket *current_ticket, const PrioritySortOrder sort_order)
 {
     if (sort_order == PRIORITY_ASC)

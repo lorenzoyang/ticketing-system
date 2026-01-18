@@ -4,6 +4,7 @@
 
 #include "user_input.h"
 
+// funzione privata di supporto per pulire il buffer di input
 static void clear_input_buffer()
 {
     int c;
@@ -11,6 +12,7 @@ static void clear_input_buffer()
         ;
 }
 
+// funzione privata di supporto per stampare l'intestazione di input
 static void print_input_header(const char *title)
 {
     printf("\n");
@@ -20,6 +22,7 @@ static void print_input_header(const char *title)
     printf("\n");
 }
 
+// funzione privata di supporto per leggere una riga non vuota dall'utente
 static RVoid read_non_empty_line(const char *prompt, char *buffer, const int size, const char *empty_err)
 {
     if (!prompt || !buffer)
@@ -40,6 +43,7 @@ static RVoid read_non_empty_line(const char *prompt, char *buffer, const int siz
     return RVoid_ok();
 }
 
+// funzione privata di supporto per leggere una scelta di menu dall'utente
 static int read_menu_choice(const char *prompt, const char *options[], const int option_count,
                             const char *input_prompt, const int min_value, const int max_value)
 {

@@ -13,7 +13,7 @@
 		"description":	"Descrizione del ticket 2",
 		"creation_date":	1700003600,
 		"priority":	2,
-		"status":	1,
+		"status":	2,
 		"assignee":	"username4",
 		"creator":	"username2"
 	}]

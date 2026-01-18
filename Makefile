@@ -86,14 +86,3 @@ help:
 # Dichiara che questi target non sono nomi di file reali.
 # Serve a evitare conflitti se esistesse un file chiamato 'clean', 'all', ecc.
 .PHONY: all clean rebuild run-server run-client help
-
-# Dependency tracking
-# Questa sezione include automaticamente i file di dipendenze (.d) creati dal compilatore.
-# Questo permette a 'make' di ricompilare un file .c se un header (.h) da cui dipende viene modificato.
-# Non viene eseguita se il comando è 'make clean' o 'make rebuild'.
-ifneq ($(MAKECMDGOALS),clean)
-ifneq ($(MAKECMDGOALS),rebuild)
-DEPS = $(CLIENT_OBJS:.o=.d) $(SERVER_OBJS:.o=.d) $(COMMON_OBJS:.o=.d) $(CJSON_OBJS:.o=.d)
--include $(DEPS)
-endif
-endif

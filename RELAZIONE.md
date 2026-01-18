@@ -7,3 +7,15 @@
      - non impedirebbe comunque agli sviluppatori di accedere a `value` anche in caso di errore (quando in realtà la memoria è occupata da `err_msg`), producendo valori casuali e potenzialmente fuorvianti.
 
 Per queste ragioni, abbiamo preferito mantenere l’approccio attuale, che pur con qualche limite risulta più semplice, coerente e sicuro nell’utilizzo.
+
+---
+
+### data_manager
+
+la funzione per salvare tickets su file usa fd e non direttamente la stringa del path, perche' mi serve fd per ganrantire la atomicita' delle operazioni, per questo viene implementato in modo diverso rispetto a quello per salvere users.
+
+### documentazione
+
+ho documentato solo una funzione complessa, e tutti "tipi" creati come struct o enum.
+
+le documentazioni si trovano nei file header.

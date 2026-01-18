@@ -6,6 +6,7 @@
 #include "user_input.h"
 #include "rpc_client.h"
 
+// funzione privata di supporto per stampare l'intestazione del menu
 static void print_header(const char *title)
 {
     printf("\n");
@@ -15,11 +16,13 @@ static void print_header(const char *title)
     printf("\n");
 }
 
+// funzione privata di supporto per stampare un separatore
 static void print_separator()
 {
     printf("-------------------------------------------------------------\n");
 }
 
+// funzione privata di supporto per mostrare un menu e leggere la scelta dell'utente
 static int show_menu(const char *title, const char *options[], int option_count)
 {
     int choice;
