@@ -2,130 +2,154 @@
 
 ## Istruzioni per la compilazione e l'esecuzione
 
-TODO
+(TODO: Inserire qui i comandi specifici, es. `make all`, e come avviare server e client come richiesto dalle slide del corso )
 
 ## Progettazione ed implementazione
 
-> per semplificare i termini, indicheremo la coppia di file .c e .h come "modulo", sottocartella che contiene più moduli come componente, e cartella che contiene più componenti come progetto.
+> **Nota terminologica:** nel seguito indicheremo la coppia di file `.c` e `.h` come "modulo", una sottocartella contenente più moduli come "componente", e la cartella contenente più componenti come "progetto".
 
-Il progetto implementa un semplice sistema di ticketing per la gestione di ticket in C basato su socket TCP (AF_INET), dove la comunicazione avviene quindi via internet e le entità coinvolte sono identificate da una coppia di valori: indirizzo IP + porta TCP, anche se per semplicità di test e sviluppo abbiamo usato l'indirizzo di loopback cioè 127.0.0.1.
+Il progetto implementa un sistema di *ticketing* (Help Desk) per la gestione di richieste di supporto. Il software è sviluppato in linguaggio C e si basa sull'utilizzo di socket TCP (`AF_INET`). La comunicazione avviene tramite rete IP, dove le entità coinvolte sono identificate dalla coppia indirizzo IP e porta TCP (per semplicità di test e sviluppo è stato utilizzato l'indirizzo di loopback `127.0.0.1`).
 
-Il progetto è strutturato in tre componenti principali seguendo il modello client-server: client, server e common:
-- client: si occupa di interagire con l'utente tramite una command line interface (CLI), raccogliere le richieste dell'utente e inviarle al server.
-- server: si occupa di ricevere le richieste dal client, elaborarle e gestire i dati dei ticket.
-- common: contiene le strutture dati condivise, le funzioni di serializzazione/deserializzazione in JSON e altre utilità comuni.
+L'architettura segue il modello client-server ed è strutturata in tre componenti principali:
 
-Tutti e tre i componenti appartengono allo stesso progetto, tuttavia, la compilazione per il progetto avviene in modo parziale in modo da produrre due eseguibili distinti: `client` e `server`: si compila la parte di codice della carte client + common per ottenere l'eseguibile client, e si compila la parte di codice della cartella server + common per ottenere l'eseguibile server.
-> **scelte progettuali:** abbiamo scelto di strutturare il progetto in questo modo per facilitare la gestione del codice e la separazione delle responsabilità tra client e server, mantenendo comunque una condivisione efficace del codice comune. In alternativa avremmo potuto creare tre progetti separati, producendo due file eseguibili distinti (client e server) e una libreria condivisa (common), ma questa soluzione avrebbe complicato la compilazione e l'esecuzione del progetto senza apportare benefici significativi.
+- **Client:** si occupa dell'interazione con l'utente tramite un'interfaccia a riga di comando (CLI), raccogliendo le richieste e inviandole al server.
+- **Server:** riceve le richieste dai client, le elabora e gestisce la persistenza e la manipolazione dei dati dei ticket.
+- **Common:** contiene le strutture dati condivise, le funzioni di serializzazione/deserializzazione JSON e altre utility trasversali.
 
-la comunicazione tra client e server avviene tramite socket TCP, con il server che ascolta su una porta specifica (ad esempio 8080) e il client che si connette a questa porta per inviare le richieste. Le richieste e le risposte sono serializzate in formato JSON per facilitare la trasmissione dei dati.
-> **scelte progettuali:** abbiamo deciso di usare formato JSON per la comunicazione tra client e server per la sua leggibilità e facilità di parsing, ci liberiamo così della complessità di dover definire un protocollo di comunicazione testuale/binario personalizzato.
+Sebbene i tre componenti appartengano al medesimo progetto logico, la compilazione è parziale e mirata alla produzione di due eseguibili distinti: `client` e `server`. Nello specifico:
+
+- L'eseguibile **client** è ottenuto compilando il codice della cartella `client` insieme alla cartella `common`.
+- L'eseguibile **server** è ottenuto compilando il codice della cartella `server` insieme alla cartella `common`.
+
+> **Scelte progettuali:** Questa strutturazione facilita la gestione del codice e la separazione delle responsabilità (SoC), mantenendo al contempo una condivisione efficace delle risorse comuni senza la necessità di creare librerie dinamiche separate, che avrebbero complicato inutilmente il processo di compilazione per un progetto di queste dimensioni.
+
+La comunicazione tra client e server avviene tramite socket TCP. Il server si pone in ascolto su una porta specifica (es. 8080) e il client avvia la connessione per inviare le richieste. Per il payload dei messaggi è stato scelto il formato **JSON**.
+
+> **Scelte progettuali:** L'adozione del formato JSON per la comunicazione offre vantaggi in termini di leggibilità, debug e facilità di parsing, evitando la complessità derivante dalla definizione di un protocollo binario o testuale proprietario.
 
 Il flusso di esecuzione del sistema è il seguente:
-1. Il server viene avviato e inizia ad ascoltare le connessioni in entrata sulla porta specificata.
-2. Il client viene avviato e si connette al server sulla porta specificata.
-3. Dopo l'interezione con l'utente, ottenuti i dati necessari, il client invia una richiesta serializzata in una stringa JSON al server.
-4. Il server riceve la richiesta, la deserializza e la elabora in base al tipo di operazione richiesta
-5. Il server dopo la sua elaborazione invia una risposta al client, anch'essa serializzata in stringa JSON.
-6. Il client riceve la risposta, la deserializza e mostra il risultato all'utente.
 
-### Common
+1. Il **Server** viene avviato e si pone in ascolto delle connessioni in entrata sulla porta specificata.
+2. Il **Client** viene avviato ed effettua la connessione al server.
+3. A seguito dell'interazione con l'utente, il client genera una richiesta, la serializza in una stringa JSON e la invia al server.
+4. Il server riceve la richiesta, la deserializza e la elabora in base al comando specificato.
+5. Al termine dell'elaborazione, il server invia una risposta (anch'essa serializzata in JSON) al client.
+6. Il client riceve la risposta, la deserializza e presenta il risultato all'utente.
 
-In questa componente, troviamo le entità dati principali del sistema, come la struttura `Ticket` e `User` e le loro strutture dati correlate (liste di ticket e array di utenti). Inoltre, sono presenti le funzioni per la serializzazione e deserializzazione di queste strutture dati in formato JSON, utilizzando la libreria `cJSON`.
+### Componente Common
+
+In questa componente risiedono le entità dati principali, quali le strutture `Ticket` e `User`, le relative collezioni (liste di ticket, array di utenti) e le funzioni per la gestione del formato JSON (basate sulla libreria `cJSON`).
 
 #### Modulo `result`
 
-Fin dall'inizio del progetto, abbiamo deciso di catturare piu' errori possibili senza perderne nessun dettaglio, inizialmente abbiamo deciso di usare i enum (che in fondo sono coomunque costanti interi) per rappresentare i codici di errore dove ogni funzione poteva restituire un codice di errore specifico. Tuttavia, questa progettazione limitava il tipo di ritorno della funzione, la funzione non poteva piu' resituire il risultato in caso di successo, non solo, i codici di errore ci aiutano solo a capire che tipo di errore si e' verificato, ma non forniscono informazioni aggiuntive come messaggi di errore dettagliati.
+Per garantire una gestione robusta degli errori senza perdere dettagli informativi, è stato implementato un meccanismo personalizzato rispetto al classico ritorno di codici interi o `enum`. Un semplice codice di errore, infatti, non permette di restituire contemporaneamente il dato in caso di successo o un messaggio descrittivo in caso di fallimento.
 
-Quindi abbiamo deciso di creare una struttura dati `Result` che conteine 
-- un valore booleano per indicare successo o fallimento
-- un valore di tipo `Type` che rappresenta il valore di ritorno della funzione in caso di successo ed in caso di errore questo valore non viene semplicemente inizializzato (per motivi tecnici documentati nel codice sorgente non abbiamo usato inizializzazione predefinita esplicita)
-- una stringa di messaggio di errore che fornisce dettagli sull'errore verificatosi.
+È stata quindi definita una struttura generica `Result` che incapsula:
 
-poiche il `Type` dipende dal contesto della funzione, se una funzione restituisce un intero, il `Type` sara' un intero, se una funzione restituisce una struttura complessa, il `Type` sara' quella struttura complessa, non possiamo di certo definire a mano tutte struct possibili per ogni funzione, abbiamo cosi' definito un  macro (`DEFINE_RESULT_TYPE`) per generare automaticamente le strutture `Result` per ogni tipo di ritorno necessario, ad esempio `RUser` per `User`, `RTicket` per `Ticket` e cosi' via, e per le funzioni che non restituiscono alcun valore cioe' quelle che resituiscono void abbiamo definito la struttura `RVoid` che contiene solo il booleano di successo/fallimento e il messaggio di errore.
+- Un valore booleano per indicare il successo o il fallimento dell'operazione.
+- Un campo di tipo `Type` che rappresenta il valore di ritorno in caso di successo (in caso di errore, questo valore non viene inizializzato).
+- Una stringa contenente il messaggio di dettaglio in caso di errore.
 
-abbiamo definito delle funzioni di utilita':
-- come `R##Type##_ok` e `R##Type##_err` per facilitare la creazione di oggetti di tipo `Result` dove Type verra' sostituito con il tipo specifico in fase di compilazione, ed i hashtag servono per concatenare i token.
-- la funzione `R##Type##_is_err` per verificare se il risultato rappresenta un errore
+Poiché il tipo di ritorno (`Type`) varia in base alla funzione (può essere un intero, una `struct User`, ecc.), è stata definita la macro `DEFINE_RESULT_TYPE` per generare automaticamente le strutture `Result` specifiche per ogni tipo (es. `RUser` per `User`, `RTicket` per `Ticket`). Per le funzioni `void` è stata definita la struttura `RVoid`, contenente solo il flag di stato e il messaggio.
 
-durante lo sviluppo del progetto, ci siamo poi resi conto di aver scritto tanti if come if (result_is_err(result)) reutrn result; per propagare gli errori verso l'alto, quindi abbiamo deciso di definire una macro `PROPAGATE_ERROR(result)` che semplifica questo pattern comune, migliorando la leggibilita' del codice e riducendo la ripetizione.
+Sono state inoltre implementate funzioni di utilità:
+
+- `R##Type##_ok` e `R##Type##_err`: costruttori per facilitare la creazione degli oggetti `Result` (dove l'operatore `##` concatena il tipo specifico in fase di pre-compilazione).
+- `R##Type##_is_err`: per la verifica rapida dello stato di errore.
+
+Infine, per evitare la proliferazione di blocchi `if (result_is_err(result)) return result;`, è stata definita la macro `PROPAGATE_ERROR(result)`, che semplifica la propagazione degli errori verso il chiamante, migliorando notevolmente la leggibilità del codice.
 
 #### Modulo `protocol`
 
-Il modulo protocol incapsula i dettagli “di basso livello” della comunicazione su TCP, fornendo primitive riutilizzabili sia dal client che dal server. In particolare, risolve due problemi tipici della programmazione con socket TCP:
-1. Invio/ricezione affidabile di un buffer completo: una singola `read()`/`write()` non garantisce di trasferire tutti i byte richiesti (può restituire un numero parziale di byte, oppure essere interrotta da segnali).
-   - `send_all(socket_fd, buf, len)`: invia esattamente len byte, ripetendo write() finché non termina o non si verifica un errore; gestisce anche il caso EINTR.
-   - `recv_all(socket_fd, buf, len)`: legge esattamente len byte, ripetendo read() finché non termina; gestisce EINTR e distingue la chiusura pulita della connessione (read che ritorna 0) da un EOF inatteso durante una lettura parziale.
-2. Delimitazione dei messaggi: TCP è uno stream di byte e non preserva i confini dei messaggi; senza una convenzione applicativa non è possibile sapere dove finisce una richiesta e dove inizia la successiva.
-   - `send_with_size_prefix(socket_fd, message)`: invia prima la lunghezza della stringa e poi i suoi byte.
-   - `recv_with_size_prefix(socket_fd)`: riceve prima la lunghezza, alloca un buffer di N+1 byte, legge esattamente N byte e aggiunge \0 per ottenere una C-string valida.
+Il modulo `protocol` astrae i dettagli di basso livello della comunicazione TCP, fornendo primitive utilizzate sia dal client che dal server per risolvere due problematiche tipiche:
+
+1. **Invio/ricezione affidabile:** Una singola chiamata a `read()` o `write()` non garantisce il trasferimento completo del buffer richiesto.
+   - `send_all(socket_fd, buf, len)`: Invia esattamente `len` byte, iterando la `write()` fino al completamento o errore, gestendo l'interruzione da segnali (`EINTR`).
+   - `recv_all(socket_fd, buf, len)`: Legge esattamente `len` byte, gestendo `EINTR` e distinguendo tra chiusura pulita della connessione ed EOF inatteso.
+
+2. **Delimitazione dei messaggi (Framing):** Poiché TCP è uno stream di byte privo di confini di messaggio intrinseci, è necessario un protocollo applicativo per delimitare le richieste.
+   - `send_with_size_prefix(socket_fd, message)`: Invia preliminarmente la lunghezza della stringa (header) seguita dai byte del messaggio.
+   - `recv_with_size_prefix(socket_fd)`: Legge la lunghezza, alloca dinamicamente un buffer di dimensione `N+1`, legge `N` byte e aggiunge il terminatore `\0`, restituendo una C-string valida.
 
 
-### Client
+### Componente Client
 
-Sul lato client, nella cartella `net` sono presenti le funzioni per la comunicazione con il server:
-- Nel modulo `request_sender`: troviamo le funzioni (documentate con il corrispondente testo JSON) che si occupano di inviare le richieste al server 
-  - per mandare una richiesta di login:
-    ```json
-    {
-       "command": LOGIN_COMMAND,
-       "data": {
-           USERNAME_FIELD: "<username>",
-           PASSWORD_FIELD: "<password>"
-        }
-    }
-  - per mandare una richiesta di creazione ticket:
-    ```json
-    {
-       "command": CREATE_TICKET_COMMAND,
-       "data": {
-           TITLE_FIELD: "<ticket_title>",
-           DESCRIPTION_FIELD: "<ticket_description>",
-           PRIORITY_FIELD: "<ticket_priority>",
-           CREATOR_FIELD: "<ticket_creator>"
-        }
-    }
-    ```   
-- Nel modulo `response_handler`: troviamo le funzioni che si occupano di ricevere e gestire le risposte dal server
+Nella cartella `net` sono implementate le funzioni per la comunicazione:
 
-Il lato client contiene inoltre un modulo `rpc` che si occupa di fornire un'interfaccia di alto livello per l'invio delle richieste e la ricezione delle risposte, nascondendo i dettagli della comunicazione di rete. Poiche' ogni richiesta client consiste in una chiamata di "invio richiesta" seguita da una chiamata di "ricezione risposta", il modulo `rpc` fornisce funzioni che combinano queste due operazioni in un'unica chiamata, semplificando così l'interazione con il server.
+- **Modulo `request_sender**`:** Contiene le funzioni per costruire e inviare i comandi JSON.
+  - Esempio richiesta di login:
+  ```json
+  {
+     "command": LOGIN_COMMAND,
+     "data": {
+         USERNAME_FIELD: "<username>",
+         PASSWORD_FIELD: "<password>"
+      }
+  }
 
-### Server
+  ```
 
-Corrispondentemente, sul lato server, nella cartella `net` sono presenti le funzioni per la comunicazione con il client:
-- Nel modulo `response_sender`: troviamo le funzioni (documentate con il corrispondente testo JSON) che si occupano di inviare le risposte al client
-    - per mandare una risposta di login:  
-    ```json
-    In caso di successo:
-    {
-      "status": JSON_STATUS_SUCCESS,
-       "message": "Login successful"
-       "data": {
-          USERNAME_FIELD: "<username>",
-          PASSWORD_FIELD: "<password>",
-          USER_TYPE_FIELD: "<type>"
-        }
-    }
+  - Esempio creazione ticket:
+  ```json
+  {
+     "command": CREATE_TICKET_COMMAND,
+     "data": {
+         TITLE_FIELD: "<ticket_title>",
+         DESCRIPTION_FIELD: "<ticket_description>",
+         PRIORITY_FIELD: "<ticket_priority>",
+         CREATOR_FIELD: "<ticket_creator>"
+      }
+  }
 
-    In caso di fallimento:
-    {
-      "status": JSON_STATUS_ERROR,
-      "message": "Login failed"
-    }
-    ```
-- Nel modulo `request_handler`: troviamo le funzioni che si occupano di ricevere e gestire le richieste dal client
+  ```
 
-#### Concorrenza e consistenza dei dati (ticket)
+- **Modulo `response_handler`:** Gestisce la ricezione e l'interpretazione delle risposte inviate dal server.
 
-Il server gestisce piu' client contemporaneamente (un processo per connessione tramite `fork()`), quindi più richieste possono tentare di leggere o modificare lo stesso archivio di ticket in parallelo. Per evitare race condition e corruzione del file, tutte le operazioni sui ticket sono centralizzate in un unico “punto di accesso” (modulo ticket_operations), che esegue ogni operazione dentro una sezione critica protetta da un lock di file.
+Il client include inoltre un modulo **RPC** (Remote Procedure Call) che fornisce un livello di astrazione superiore. Poiché ogni interazione segue il pattern "invio richiesta - attesa risposta", il modulo RPC combina queste operazioni in un'unica chiamata di funzione, nascondendo al resto dell'applicazione la complessità della gestione di rete.
 
-In particolare, la funzione `execute_ticket_list_operation` apre il file dei ticket e acquisisce un lock tramite `fcntl` sull’intero file: per operazioni di sola lettura usa un lock condiviso `F_RDLCK` (più lettori possono accedere insieme);
-per operazioni che modificano i dati usa un lock esclusivo `F_WRLCK` (mutua esclusione rispetto ad altri lettori/scrittori).
-Il lock è acquisito in modalità bloccante (F_SETLKW), quindi se un altro processo sta usando il file, la richiesta attende finché la risorsa non è disponibile.
+### Componente Server
 
-Una volta acquisito il lock, l’operazione è eseguita in modo atomico a livello logico seguendo lo schema: caricamento da file → modifica in memoria → salvataggio su file. In caso di operazioni di scrittura, il salvataggio riscrive il contenuto in modo coerente (troncamento e riscrittura del file), garantendo che due aggiornamenti concorrenti non si sovrappongano e che non vengano persi aggiornamenti (“lost update”). La funzione rilascia sempre il lock e chiude le risorse anche in caso di errore, evitando deadlock o file lasciati in stato incoerente.
+Analogamente al client, la cartella `net` gestisce la comunicazione:
+
+- **Modulo `response_sender`:** Si occupa dell'invio delle risposte JSON.
+  - Esempio risposta login:
+  ```json
+  // Successo
+  {
+    "status": JSON_STATUS_SUCCESS,
+    "message": "Login successful",
+    "data": {
+        USERNAME_FIELD: "<username>",
+        PASSWORD_FIELD: "<password>",
+        USER_TYPE_FIELD: "<type>"
+     }
+  }
+
+  // Fallimento
+  {
+    "status": JSON_STATUS_ERROR,
+    "message": "Login failed"
+  }
+
+  ```
+
+- **Modulo `request_handler`:** Riceve le richieste, ne identifica il tipo e le indirizza alla logica di business appropriata.
+
+#### Concorrenza e consistenza dei dati
+
+Il server è progettato per gestire client multipli in concorrenza (un processo figlio per ogni connessione, generato tramite `fork()`). Per prevenire *race condition* e corruzione dei dati sul file di archiviazione dei ticket, l'accesso concorrente è regolato da un meccanismo centralizzato nel modulo `ticket_operations`.
+
+Ogni operazione è protetta da un **file lock** (tramite la syscall `fcntl`):
+
+1. La funzione `execute_ticket_list_operation` apre il file database dei ticket.
+2. Acquisisce il lock appropriato in modalità bloccante (`F_SETLKW`):
+   - **Lock condiviso (`F_RDLCK`)** per operazioni di sola lettura (permette letture parallele).
+   - **Lock esclusivo (`F_WRLCK`)** per operazioni di modifica (garantisce mutua esclusione).
+3. Esegue l'operazione atomicamente a livello logico: caricamento dati  modifica in memoria  salvataggio su file (con troncamento e riscrittura per evitare aggiornamenti parziali).
+4. Rilascia il lock e chiude il descrittore del file.
+
+Questo approccio garantisce che, anche in presenza di richieste simultanee, il database rimanga consistente e nessun aggiornamento vada perso.
 
 ## Esecuzione (Test Case)
 
-TODO
-
+(TODO: Inserire screenshot o log testuali di un'esecuzione tipica. Come indicato nelle slide del corso, è necessario fornire evidenza del corretto funzionamento per i casi ritenuti più critici o interessanti )
