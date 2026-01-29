@@ -1,7 +1,3 @@
-#include <arpa/inet.h>
-#include <string.h>
-#include <stdio.h>
-
 #include "request_sender.h"
 #include "cJSON.h"
 #include "protocol.h"

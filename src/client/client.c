@@ -1,10 +1,8 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <netinet/in.h>
-#include <errno.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#include <string.h>
 #include <signal.h>
 
 #include "protocol.h"
@@ -84,7 +82,6 @@ int main()
     } while (option != EXIT_OPTION);
 
     close(client_fd);
-    exit(EXIT_SUCCESS);
 
     return 0;
 }

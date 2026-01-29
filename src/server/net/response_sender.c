@@ -13,7 +13,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
 
 #include "response_sender.h"
 #include "request_handler.h"
@@ -190,36 +189,37 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
         return RVoid_err("Malformed request: missing command");
     }
 
+    const char *command = cJSON_GetStringValue(jcommand);
     RVoid response_result;
-    if (strcmp(cJSON_GetStringValue(jcommand), LOGIN_COMMAND) == 0)
+    if (strcmp(command, LOGIN_COMMAND) == 0)
     {
         response_result = send_login_response(client_fd, request_root, users);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), CREATE_TICKET_COMMAND) == 0)
+    else if (strcmp(command, CREATE_TICKET_COMMAND) == 0)
     {
         response_result = send_create_ticket_response(client_fd, request_root);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), SEARCH_TICKETS_COMMAND) == 0)
+    else if (strcmp(command, SEARCH_TICKETS_COMMAND) == 0)
     {
         response_result = send_search_tickets_response(client_fd, request_root);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_TICKETS_COMMAND) == 0)
+    else if (strcmp(command, GET_ALL_TICKETS_COMMAND) == 0)
     {
         response_result = send_get_all_tickets_response(client_fd, request_root);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), GET_ALL_AGENTS_COMMAND) == 0)
+    else if (strcmp(command, GET_ALL_AGENTS_COMMAND) == 0)
     {
         response_result = send_get_all_agents_response(client_fd, request_root);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), ASSIGN_TICKET_COMMAND) == 0)
+    else if (strcmp(command, ASSIGN_TICKET_COMMAND) == 0)
     {
         response_result = send_assign_ticket_response(client_fd, request_root);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_STATUS_COMMAND) == 0)
+    else if (strcmp(command, MODIFY_TICKET_STATUS_COMMAND) == 0)
     {
         response_result = send_modify_ticket_status_response(client_fd, request_root);
     }
-    else if (strcmp(cJSON_GetStringValue(jcommand), MODIFY_TICKET_PRIORITY_COMMAND) == 0)
+    else if (strcmp(command, MODIFY_TICKET_PRIORITY_COMMAND) == 0)
     {
         response_result = send_modify_ticket_priority_response(client_fd, request_root);
     }

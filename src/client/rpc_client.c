@@ -1,6 +1,4 @@
 #include "rpc_client.h"
-#include "ticket.h"
-#include "user_operation.h"
 #include "./net/request_sender.h"
 #include "./net/response_handler.h"
 #include "user_input.h"
@@ -65,9 +63,7 @@ RUserArrayPtr rpc_get_all_agents(const int client_fd)
     RVoid send_result = send_get_all_agents_request(client_fd);
     PROPAGATE_ERR(send_result, RUserArrayPtr);
 
-    RUserArrayPtr response_result = handle_get_all_agents_response(client_fd);
-
-    return response_result;
+    return handle_get_all_agents_response(client_fd);
 }
 
 RVoid rpc_assign_ticket(const int client_fd, const int ticket_id, const char *assignee)

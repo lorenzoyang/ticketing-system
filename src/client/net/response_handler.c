@@ -1,12 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "response_handler.h"
 #include "protocol.h"
 #include "cJSON.h"
-#include "user.h"
 
 // funzione privata di supporto per estrarre "status" e "message" da una risposta JSON
 static bool get_status_message(cJSON *root, cJSON **jstatus, cJSON **jmessage, const char **err_msg)
@@ -34,31 +32,95 @@ static char *dup_json_message(const cJSON *jmessage)
     return msg ? strdup(msg) : NULL;
 }
 
-// funzione privata di supporto per gestire risposte con solo stato
-static RVoid handle_status_only_response(const int client_fd)
+// funzione privata di supporto per leggere e validare la risposta JSON
+static RVoid parse_response_root(const int client_fd, cJSON **root, cJSON **jstatus, cJSON **jmessage)
 {
+    if (!root || !jstatus || !jmessage)
+    {
+        return RVoid_err("Invalid argument: output pointers are NULL");
+    }
+
     RCharPtr result = recv_with_size_prefix(client_fd);
     PROPAGATE_ERR(result, RVoid);
 
     CharPtr response = result.value;
 
-    cJSON *root = cJSON_Parse(response);
+    *root = cJSON_Parse(response);
     free(response);
-    if (!root)
+    if (!*root)
     {
         return RVoid_err("Failed to parse response JSON");
     }
 
-    cJSON *jstatus = NULL;
-    cJSON *jmessage = NULL;
     const char *err_msg = NULL;
-    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
+    if (!get_status_message(*root, jstatus, jmessage, &err_msg))
     {
-        cJSON_Delete(root);
+        cJSON_Delete(*root);
+        *root = NULL;
         return RVoid_err(err_msg);
     }
 
-    if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
+    return RVoid_ok();
+}
+
+// funzione privata di supporto per ottenere l'array dati come JSON string
+static RCharPtr read_array_response(const int client_fd, const char *array_field,
+                                    const char *missing_data_msg, const char *missing_array_msg,
+                                    const char *serialize_msg)
+{
+    cJSON *root = NULL;
+    cJSON *jstatus = NULL;
+    cJSON *jmessage = NULL;
+
+    RVoid parse_result = parse_response_root(client_fd, &root, &jstatus, &jmessage);
+    PROPAGATE_ERR(parse_result, RCharPtr);
+
+    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
+    {
+        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
+        if (!data || !cJSON_IsObject(data))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err(missing_data_msg);
+        }
+
+        cJSON *jarray = cJSON_GetObjectItemCaseSensitive(data, array_field);
+        if (!jarray || !cJSON_IsArray(jarray))
+        {
+            cJSON_Delete(root);
+            return RCharPtr_err(missing_array_msg);
+        }
+
+        char *array_json = cJSON_Print(jarray);
+        cJSON_Delete(root);
+        if (!array_json)
+        {
+            return RCharPtr_err(serialize_msg);
+        }
+
+        return RCharPtr_ok(array_json);
+    }
+
+    char *err_msg_copy = dup_json_message(jmessage);
+    cJSON_Delete(root);
+    if (!err_msg_copy)
+    {
+        return RCharPtr_err("Failed to allocate memory for error message");
+    }
+    return RCharPtr_err(err_msg_copy);
+}
+
+// funzione privata di supporto per gestire risposte con solo stato
+static RVoid handle_status_only_response(const int client_fd)
+{
+    cJSON *root = NULL;
+    cJSON *jstatus = NULL;
+    cJSON *jmessage = NULL;
+
+    RVoid parse_result = parse_response_root(client_fd, &root, &jstatus, &jmessage);
+    PROPAGATE_ERR(parse_result, RVoid);
+
+    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
     {
         cJSON_Delete(root);
         return RVoid_ok();
@@ -75,28 +137,14 @@ static RVoid handle_status_only_response(const int client_fd)
 
 RUser handle_login_response(const int client_fd)
 {
-    RCharPtr result = recv_with_size_prefix(client_fd);
-    PROPAGATE_ERR(result, RUser);
-
-    CharPtr response = result.value;
-
-    cJSON *root = cJSON_Parse(response);
-    free(response);
-    if (!root)
-    {
-        return RUser_err("Failed to parse response JSON");
-    }
-
+    cJSON *root = NULL;
     cJSON *jstatus = NULL;
     cJSON *jmessage = NULL;
-    const char *err_msg = NULL;
-    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
-    {
-        cJSON_Delete(root);
-        return RUser_err(err_msg);
-    }
 
-    if (strcmp(jstatus->valuestring, JSON_STATUS_SUCCESS) == 0)
+    RVoid parse_result = parse_response_root(client_fd, &root, &jstatus, &jmessage);
+    PROPAGATE_ERR(parse_result, RUser);
+
+    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
     {
         cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
         if (!data || !cJSON_IsObject(data))
@@ -144,64 +192,17 @@ RVoid handle_create_ticket_response(const int client_fd)
 
 RTicketListPtr handle_search_tickets_response(const int client_fd)
 {
-    RCharPtr result = recv_with_size_prefix(client_fd);
+    RCharPtr result = read_array_response(
+        client_fd,
+        TICKETS_FIELD,
+        "Malformed response: missing data",
+        "Malformed response: missing tickets or invalid format",
+        "Failed to serialize tickets array");
     PROPAGATE_ERR(result, RTicketListPtr);
 
-    CharPtr response = result.value;
-
-    cJSON *root = cJSON_Parse(response);
-    free(response);
-    if (!root)
-    {
-        return RTicketListPtr_err("Failed to parse response JSON");
-    }
-
-    cJSON *jstatus = NULL;
-    cJSON *jmessage = NULL;
-    const char *err_msg = NULL;
-    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
-    {
-        cJSON_Delete(root);
-        return RTicketListPtr_err(err_msg);
-    }
-
-    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
-    {
-        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
-        if (!data)
-        {
-            cJSON_Delete(root);
-            return RTicketListPtr_err("Malformed response: missing data");
-        }
-
-        cJSON *jtickets = cJSON_GetObjectItemCaseSensitive(data, TICKETS_FIELD);
-
-        if (!jtickets || !cJSON_IsArray(jtickets))
-        {
-            cJSON_Delete(root);
-            return RTicketListPtr_err("Malformed response: missing tickets or invalid format");
-        }
-
-        char *tickets_json = cJSON_Print(jtickets);
-        if (!tickets_json)
-        {
-            cJSON_Delete(root);
-            return RTicketListPtr_err("Failed to serialize tickets array");
-        }
-
-        RTicketListPtr list_result = ticket_list_from_json(tickets_json);
-        cJSON_free(tickets_json);
-        cJSON_Delete(root);
-        return list_result;
-    }
-
-    char *err_msg_copy = dup_json_message(jmessage);
-    cJSON_Delete(root);
-    if (!err_msg_copy)
-    {
-        return RTicketListPtr_err("Failed to allocate memory for error message");
-    }
-    return RTicketListPtr_err(err_msg_copy);
+    RTicketListPtr list_result = ticket_list_from_json(result.value);
+    cJSON_free(result.value);
+    return list_result;
 }
 
 RTicketListPtr handle_get_all_tickets_response(const int client_fd)
@@ -211,64 +212,17 @@ RTicketListPtr handle_get_all_tickets_response(const int client_fd)
 
 RUserArrayPtr handle_get_all_agents_response(const int client_fd)
 {
-    RCharPtr result = recv_with_size_prefix(client_fd);
+    RCharPtr result = read_array_response(
+        client_fd,
+        USERS_FIELD,
+        "Malformed response: missing data",
+        "Malformed response: missing agents (users) or invalid format",
+        "Failed to serialize agents array");
     PROPAGATE_ERR(result, RUserArrayPtr);
 
-    CharPtr response = result.value;
-
-    cJSON *root = cJSON_Parse(response);
-    free(response);
-    if (!root)
-    {
-        return RUserArrayPtr_err("Failed to parse response JSON");
-    }
-
-    cJSON *jstatus = NULL;
-    cJSON *jmessage = NULL;
-    const char *err_msg = NULL;
-    if (!get_status_message(root, &jstatus, &jmessage, &err_msg))
-    {
-        cJSON_Delete(root);
-        return RUserArrayPtr_err(err_msg);
-    }
-
-    if (strcmp(cJSON_GetStringValue(jstatus), JSON_STATUS_SUCCESS) == 0)
-    {
-        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
-        if (!data)
-        {
-            cJSON_Delete(root);
-            return RUserArrayPtr_err("Malformed response: missing data");
-        }
-
-        cJSON *jagents = cJSON_GetObjectItemCaseSensitive(data, USERS_FIELD);
-
-        if (!jagents || !cJSON_IsArray(jagents))
-        {
-            cJSON_Delete(root);
-            return RUserArrayPtr_err("Malformed response: missing agents (users) or invalid format");
-        }
-
-        char *agents_json = cJSON_Print(jagents);
-        if (!agents_json)
-        {
-            cJSON_Delete(root);
-            return RUserArrayPtr_err("Failed to serialize agents array");
-        }
-
-        RUserArrayPtr list_result = user_array_from_json(agents_json);
-        cJSON_free(agents_json);
-        cJSON_Delete(root);
-        return list_result;
-    }
-
-    char *err_msg_copy = dup_json_message(jmessage);
-    cJSON_Delete(root);
-    if (!err_msg_copy)
-    {
-        return RUserArrayPtr_err("Failed to allocate memory for error message");
-    }
-    return RUserArrayPtr_err(err_msg_copy);
+    RUserArrayPtr list_result = user_array_from_json(result.value);
+    cJSON_free(result.value);
+    return list_result;
 }
 
 RVoid handle_assign_ticket_response(const int client_fd)

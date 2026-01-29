@@ -47,34 +47,34 @@ void populate_users()
      * nel file USERS_JSON_PATH.
      ******************************************************************/
     User user1 = {
-        .username = "username1",
-        .password = "password1",
+        .username = "u1",
+        .password = "p1",
         .type = USER_STANDARD};
     user_array_push(users, &user1);
     User user2 = {
-        .username = "username2",
-        .password = "password2",
+        .username = "u2",
+        .password = "p2",
         .type = USER_STANDARD};
     user_array_push(users, &user2);
     User user3 = {
-        .username = "username3",
-        .password = "password3",
-        .type = USER_AGENT};
+        .username = "u3",
+        .password = "p3",
+        .type = USER_STANDARD};
     user_array_push(users, &user3);
     User user4 = {
-        .username = "username4",
-        .password = "password4",
-        .type = USER_AGENT};
+        .username = "u4",
+        .password = "p4",
+        .type = USER_STANDARD};
     user_array_push(users, &user4);
     User user5 = {
-        .username = "username5",
-        .password = "password5",
-        .type = USER_STANDARD};
+        .username = "u5",
+        .password = "p5",
+        .type = USER_AGENT};
     user_array_push(users, &user5);
     User user6 = {
-        .username = "username6",
-        .password = "password6",
-        .type = USER_STANDARD};
+        .username = "u6",
+        .password = "p6",
+        .type = USER_AGENT};
     user_array_push(users, &user6);
     /******************************************************************/
 
@@ -107,8 +107,8 @@ void populate_tickets()
         .creation_date = 1700000000,
         .priority = PRIORITY_HIGH,
         .status = STATUS_OPEN,
-        .assignee = "username3",
-        .creator = "username1"};
+        .assignee = "u5",
+        .creator = "u1"};
     ticket_list_insert(tickets, &ticket1);
     Ticket ticket2 = {
         .id = 2,
@@ -117,8 +117,8 @@ void populate_tickets()
         .creation_date = 1700003600,
         .priority = PRIORITY_MEDIUM,
         .status = STATUS_IN_PROGRESS,
-        .assignee = "username4",
-        .creator = "username2"};
+        .assignee = "u6",
+        .creator = "u2"};
     ticket_list_insert(tickets, &ticket2);
     /******************************************************************/
 

@@ -1,25 +1,25 @@
 [{
-		"username":	"username1",
-		"password":	"password1",
+		"username":	"u1",
+		"password":	"p1",
 		"type":	1
 	}, {
-		"username":	"username2",
-		"password":	"password2",
+		"username":	"u2",
+		"password":	"p2",
 		"type":	1
 	}, {
-		"username":	"username3",
-		"password":	"password3",
+		"username":	"u3",
+		"password":	"p3",
+		"type":	1
+	}, {
+		"username":	"u4",
+		"password":	"p4",
+		"type":	1
+	}, {
+		"username":	"u5",
+		"password":	"p5",
 		"type":	2
 	}, {
-		"username":	"username4",
-		"password":	"password4",
+		"username":	"u6",
+		"password":	"p6",
 		"type":	2
-	}, {
-		"username":	"username5",
-		"password":	"password5",
-		"type":	1
-	}, {
-		"username":	"username6",
-		"password":	"password6",
-		"type":	1
 	}]
