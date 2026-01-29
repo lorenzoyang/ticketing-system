@@ -1,88 +1,63 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -std=c99 -Isrc/common -Ilib/cjson
+# compilatore e flags
+CC := gcc
+CFLAGS := -Wall -Wextra -std=c99
+CPPFLAGS := -Isrc/common -Ilib/cjson
+BUILD := build
 
-# Directory principali del progetto
-SRC_DIR = src
-BUILD_DIR = build
-LIB_DIR = lib
-# Sottodirectory specifiche per client, server, codice comune e la libreria cJSON
-CLIENT_DIR = $(SRC_DIR)/client
-SERVER_DIR = $(SRC_DIR)/server
-COMMON_DIR = $(SRC_DIR)/common
-CJSON_DIR = $(LIB_DIR)/cjson
+# eseguibili finali
+CLIENT_TARGET := $(BUILD)/clientapp
+SERVER_TARGET := $(BUILD)/serverapp
 
-# Individuazione dei File Sorgente
-CLIENT_SRCS = $(shell find $(CLIENT_DIR) -name "*.c")
-SERVER_SRCS = $(shell find $(SERVER_DIR) -name "*.c")
-COMMON_SRCS = $(wildcard $(COMMON_DIR)/*.c)
-CJSON_SRCS = $(wildcard $(CJSON_DIR)/*.c)
+# file sorgenti
+COMMON_SRCS := $(wildcard src/common/*.c)
+CLIENT_SRCS := $(shell find src/client -name '*.c')
+SERVER_SRCS := $(shell find src/server -name '*.c')
+CJSON_SRCS := $(wildcard lib/cjson/*.c)
 
-# Definizione dei File Oggetto
-# Converte la lista dei file sorgente del client (.c) in una lista di file oggetto (.o)
-# che verranno creati nella directory di build. Esempio: src/client/main.c -> build/client/main.o
-CLIENT_OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(CLIENT_SRCS))
-SERVER_OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SERVER_SRCS))
-COMMON_OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(COMMON_SRCS))
-CJSON_OBJS  = $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/lib/%.o,$(CJSON_SRCS))
+# funzione per la conversione .c -> .o
+to_obj = $(patsubst %.c,$(BUILD)/%.o,$(1))
 
-# Definizione degli Eseguibili Finali
-CLIENT_TARGET = $(BUILD_DIR)/clientapp
-SERVER_TARGET = $(BUILD_DIR)/serverapp
+COMMON_OBJS := $(call to_obj,$(COMMON_SRCS))
+CLIENT_OBJS := $(call to_obj,$(CLIENT_SRCS))
+SERVER_OBJS := $(call to_obj,$(SERVER_SRCS))
+CJSON_OBJS := $(call to_obj,$(CJSON_SRCS))
 
-# Obiettivo di default
+# tutti i file oggetto (utile per clean e dipendenze)
+ALL_OBJS := $(COMMON_OBJS) $(CLIENT_OBJS) $(SERVER_OBJS) $(CJSON_OBJS)
+# file di dipendenze generati automaticamente (-MMD)
+DEPS := $(ALL_OBJS:.o=.d)
+
+# compila sia client che server
 all: $(CLIENT_TARGET) $(SERVER_TARGET)
 
-# Regola per costruire l'eseguibile del client
+# link degli eseguibili
 $(CLIENT_TARGET): $(CLIENT_OBJS) $(COMMON_OBJS) $(CJSON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
-
-# Regola per costruire l'eseguibile del server
 $(SERVER_TARGET): $(SERVER_OBJS) $(COMMON_OBJS) $(CJSON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
-# Regola "pattern" per compilare un file .c da 'src' in un file .o in 'build'
-# Questa regola viene usata per ogni file .o che deve essere creato da un .c in src/
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+# compilazione dei file .c
+$(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Regola "pattern" per compilare un file .c da 'lib' in un file .o in 'build/lib'
-# Simile alla precedente, ma per i file della directory lib/.
-$(BUILD_DIR)/lib/%.o: $(LIB_DIR)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
-
-# Regola per eseguire il server
 run-server: $(SERVER_TARGET)
-	@echo "Starting server..."
-	@cd $(BUILD_DIR) && ./serverapp || { echo "Server failed to start"; exit 1; }
+	@cd $(BUILD) && ./serverapp
 
-# Regola per eseguire il client
 run-client: $(CLIENT_TARGET)
-	@echo "Starting client..."
-	@cd $(BUILD_DIR) && ./clientapp || { echo "Client failed to start"; exit 1; }
+	@cd $(BUILD) && ./clientapp
 
-# Regola per pulire i file generati dalla compilazione
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD)
 
-# Regola per ricostruire tutto da capo (pulisce e poi compila)
 rebuild: clean all
 
-# Regola di aiuto per mostrare i comandi disponibili
 help:
-	@echo "Available targets:"
-	@echo "  all         - Build both client and server (default)"
-	@echo "  run-server  - Build and run server (run this first!)"
-	@echo "  run-client  - Build and run client (run in separate terminal)"
-	@echo "  clean       - Remove all build artifacts"
-	@echo "  rebuild     - Clean and rebuild everything"
-	@echo "  help        - Show this help message"
-	@echo ""
-	@echo "Usage example:"
-	@echo "  Terminal 1: make run-server"
-	@echo "  Terminal 2: make run-client"
+	@echo "Targets: all (default), run-server, run-client, clean, rebuild, help"
 
-# Dichiara che questi target non sono nomi di file reali.
-# Serve a evitare conflitti se esistesse un file chiamato 'clean', 'all', ecc.
-.PHONY: all clean rebuild run-server run-client help
+# target che non corrispondono a file reali
+.PHONY: all run-server run-client clean rebuild help
+
+# inclusione delle dipendenze sugli header
+# il '-' evita errori se i file .d non esistono ancora
+-include $(DEPS)
