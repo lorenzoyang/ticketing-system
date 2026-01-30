@@ -2,7 +2,67 @@
 
 ## Istruzioni per la compilazione e l'esecuzione
 
-*(TODO: Inserire qui i comandi specifici, ad esempio `make all`, e le istruzioni per avviare server e client, come richiesto dalle slide del corso.)*
+Il progetto è stato sviluppato in linguaggio `C` ed è pensato per essere compilato ed eseguito in ambiente Linux/Unix. La compilazione è gestita tramite `Makefile`, che automatizza la generazione degli eseguibili e la gestione delle dipendenze.
+
+### Requisiti
+
+Per la corretta compilazione ed esecuzione del progetto sono necessari:
+- un compilatore gcc compatibile con lo standard C99
+- il comando make
+- un sistema operativo Linux (o ambiente equivalente)
+
+### Compilazione
+
+Per compilare l’intero progetto è sufficiente posizionarsi nella directory principale e digitare il comando:
+```bash
+make
+```
+
+Il comando produce due eseguibili all’interno della directory `build/`:
+- `serverapp` – eseguibile del server
+- `clientapp` – eseguibile del client
+
+Durante la compilazione vengono utilizzati i seguenti flag principali:
+- `-Wall -Wextra` per l’abilitazione dei warning
+- `-std=c99` per garantire la conformità allo standard C99
+- directory di inclusione per i file header comuni e per la libreria `cJSON`
+
+Il Makefile gestisce automaticamente anche la ricompilazione dei soli file modificati e le dipendenze sugli header
+
+### Esecuzione del progetto
+
+Prima di avviare i client è necessario eseguire il server.
+
+Il server può essere avviato con il comando:
+```bash
+make run-server
+```
+In alternativa, è possibile eseguire direttamente l’eseguibile:
+```bash
+./build/serverapp
+```
+
+Una volta avviato il server, uno o più client possono essere eseguiti in terminali separati tramite:
+```bash
+make run-client
+```
+oppure direttamente:
+```bash
+./build/clientapp
+```
+Il client si connette al server e presenta un menu interattivo che consente di inviare, consultare e (se autenticati come agenti) modificare i ticket.
+
+#### Pulizia e ricompilazione
+
+Per rimuovere tutti i file generati dalla compilazione è disponibile il comando:
+```bash
+make clean
+```
+
+Per forzare una compilazione completa da zero:
+```bash
+make rebuild
+```
 
 ## Progettazione e implementazione
 
@@ -156,4 +216,23 @@ Questo approccio garantisce che, anche in presenza di richieste simultanee, il d
 
 ## Esecuzione (Test Case)
 
-*(TODO: Inserire screenshot o log testuali di un'esecuzione tipica. Come indicato nelle slide del corso, è necessario fornire evidenza del corretto funzionamento del programma per i casi ritenuti più critici o significativi.)*
+In questa sezione vengono presentati alcuni casi di test significativi che dimostrano il corretto funzionamento del sistema di ticketing e la conformità ai requisiti funzionali, in particolare per quanto riguarda la gestione dei ruoli e le operazioni sui ticket.
+
+**Test Case 1 – Visualizzazione dei ticket da parte di un utente standard**
+
+![Test Case](./img/test-case-1.png)
+
+Dopo l’autenticazione come utente standard, il client consente la visualizzazione esclusiva dei ticket creati dall’utente stesso. Il server filtra correttamente i risultati sulla base del campo Creatore, restituendo solo i ticket associati all’utente autenticato, come mostrato nello screenshot.
+
+Questo test verifica:
+- il corretto funzionamento dei controlli di accesso;
+- l’impossibilità per un utente standard di visualizzare ticket di altri utenti.
+
+![Test Case](./img/test-case-2.png)
+
+Nel secondo test, un agente di supporto visualizza l’elenco completo dei ticket e seleziona un ticket da modificare. Viene quindi cambiato lo stato del ticket da “In lavorazione” a “Chiuso”. Il server applica correttamente la modifica, aggiorna il database persistente e restituisce un messaggio di conferma.
+
+Questo test dimostra:
+- la corretta distinzione dei privilegi tra utenti standard e agenti;
+- il corretto aggiornamento dei dati persistenti;
+- il funzionamento delle operazioni di modifica protette da autenticazione.
