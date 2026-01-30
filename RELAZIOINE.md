@@ -64,6 +64,18 @@ Per forzare una compilazione completa da zero:
 make rebuild
 ```
 
+### Dati iniziali e ambiente di test
+
+Per facilitare le attività di testing, debug e verifica funzionale, è stata predisposta la cartella data/, contenente sia dati di esempio sia strumenti per la loro rigenerazione automatica.
+
+In particolare, la cartella include:
+- `data/users.json`, che contiene un insieme di utenti di prova con credenziali semplici (username u1–u6 e password p1–p6). Gli utenti `u5` e `u6` sono configurati come agenti di supporto, mentre i restanti utenti sono utenti standard.
+- `data/tickets.json`, che contiene un insieme di ticket iniziali, con campi coerenti con le strutture dati del progetto (id, title, description, creation_date, priority, status, assignee, creator).
+- `data/seed_data.c`, un programma di inizializzazione che genera i file JSON utilizzando le stesse strutture e funzioni del progetto, garantendo coerenza con la logica applicativa e con il formato di serializzazione.
+- `data/run_seed_data.sh`, uno script che compila ed esegue il programma di seed, consentendo di rigenerare in modo deterministico i dati iniziali all’interno della cartella data/.
+
+Questo approccio consente di disporre di un ambiente di test riproducibile, con dati consistenti e facilmente rigenerabili, riducendo il rischio di errori dovuti a file di input non allineati con l’implementazione.
+
 ## Progettazione e implementazione
 
 > **Nota terminologica:** nel seguito indicheremo la coppia di file `.c` e `.h` come *modulo*, una sottocartella contenente più moduli come *componente* e la cartella che contiene più componenti come *progetto*.
