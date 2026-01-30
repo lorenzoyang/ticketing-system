@@ -240,6 +240,8 @@ Questo test verifica:
 - il corretto funzionamento dei controlli di accesso;
 - l’impossibilità per un utente standard di visualizzare ticket di altri utenti.
 
+**Test Case 2 – Modifica dello stato di un ticket (agente)**
+
 ![Test Case](./img/test-case-2.png)
 
 Nel secondo test, un agente di supporto visualizza l’elenco completo dei ticket e seleziona un ticket da modificare. Viene quindi cambiato lo stato del ticket da “In lavorazione” a “Chiuso”. Il server applica correttamente la modifica, aggiorna il database persistente e restituisce un messaggio di conferma.
