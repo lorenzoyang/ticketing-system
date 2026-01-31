@@ -1,5 +1,10 @@
 # Relazione progetto Sistemi Operativi
 
+- Stefano **Di Bona**, xxxx, email
+- Lorenzo **Yang**, xxxx, email
+
+**Data di consegna:** xxxx
+
 ## Istruzioni per la compilazione e l'esecuzione
 
 Il progetto è stato sviluppato in linguaggio `C` ed è pensato per essere compilato ed eseguito in ambiente Linux/Unix. La compilazione è gestita tramite `Makefile`, che automatizza la generazione degli eseguibili e la gestione delle dipendenze.
