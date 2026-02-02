@@ -22,4 +22,12 @@ RVoid send_modify_ticket_status_response(const int client_fd, cJSON *request_roo
 
 RVoid send_modify_ticket_priority_response(const int client_fd, cJSON *request_root);
 
+typedef RVoid (*ResponseSenderFunction)(const int client_fd, cJSON *request_root);
+
+typedef struct
+{
+    const char *command;
+    ResponseSenderFunction handler;
+} CommandHandlerEntry;
+
 #endif // RESPONSE_SENDER_H

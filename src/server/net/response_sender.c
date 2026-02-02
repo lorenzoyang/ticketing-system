@@ -166,6 +166,17 @@ static RVoid send_user_array_response(const int client_fd, RUserArrayPtr users_r
     return send_json_response(client_fd, response_root);
 }
 
+// tabella di mapping comando -> handler per l'invio della risposta corrispondente
+static const CommandHandlerEntry command_handlers[] = {
+    {CREATE_TICKET_COMMAND, send_create_ticket_response},
+    {SEARCH_TICKETS_COMMAND, send_search_tickets_response},
+    {GET_ALL_TICKETS_COMMAND, send_get_all_tickets_response},
+    {GET_ALL_AGENTS_COMMAND, send_get_all_agents_response},
+    {ASSIGN_TICKET_COMMAND, send_assign_ticket_response},
+    {MODIFY_TICKET_STATUS_COMMAND, send_modify_ticket_status_response},
+    {MODIFY_TICKET_PRIORITY_COMMAND, send_modify_ticket_priority_response},
+};
+
 // funzione principale per l'invio delle risposte ai client
 // si occupa di rilasciare la memoria di request_root
 RVoid send_client_response(const int client_fd, const UserArray *users)
@@ -195,37 +206,18 @@ RVoid send_client_response(const int client_fd, const UserArray *users)
     {
         response_result = send_login_response(client_fd, request_root, users);
     }
-    else if (strcmp(command, CREATE_TICKET_COMMAND) == 0)
-    {
-        response_result = send_create_ticket_response(client_fd, request_root);
-    }
-    else if (strcmp(command, SEARCH_TICKETS_COMMAND) == 0)
-    {
-        response_result = send_search_tickets_response(client_fd, request_root);
-    }
-    else if (strcmp(command, GET_ALL_TICKETS_COMMAND) == 0)
-    {
-        response_result = send_get_all_tickets_response(client_fd, request_root);
-    }
-    else if (strcmp(command, GET_ALL_AGENTS_COMMAND) == 0)
-    {
-        response_result = send_get_all_agents_response(client_fd, request_root);
-    }
-    else if (strcmp(command, ASSIGN_TICKET_COMMAND) == 0)
-    {
-        response_result = send_assign_ticket_response(client_fd, request_root);
-    }
-    else if (strcmp(command, MODIFY_TICKET_STATUS_COMMAND) == 0)
-    {
-        response_result = send_modify_ticket_status_response(client_fd, request_root);
-    }
-    else if (strcmp(command, MODIFY_TICKET_PRIORITY_COMMAND) == 0)
-    {
-        response_result = send_modify_ticket_priority_response(client_fd, request_root);
-    }
     else
     {
         response_result = RVoid_err("Unknown command");
+        size_t count = sizeof(command_handlers) / sizeof(command_handlers[0]);
+        for (size_t i = 0; i < count; i++)
+        {
+            if (strcmp(command, command_handlers[i].command) == 0)
+            {
+                response_result = command_handlers[i].handler(client_fd, request_root);
+                break;
+            }
+        }
     }
 
     cJSON_Delete(request_root);
