@@ -2,12 +2,11 @@
 
 - Stefano **Di Bona**, xxxx, email
 - Lorenzo **Yang**, xxxx, email
-
-**Data di consegna:** xxxx
+- Data di consegna: **xxxx**
 
 ## Istruzioni per la compilazione e l'esecuzione
 
-Il progetto è stato sviluppato in linguaggio `C` ed è pensato per essere compilato ed eseguito in ambiente Linux/Unix. La compilazione è gestita tramite `Makefile`, che automatizza la generazione degli eseguibili e la gestione delle dipendenze.
+Il progetto è stato sviluppato in linguaggio `C` ed è pensato per essere compilato ed eseguito in ambiente Linux/Unix. La compilazione è gestita tramite il `Makefile`, che automatizza la generazione degli eseguibili e la gestione delle dipendenze.
 
 ### Requisiti
 
@@ -18,7 +17,11 @@ Per la corretta compilazione ed esecuzione del progetto sono necessari:
 
 ### Compilazione
 
-Per compilare l’intero progetto è sufficiente posizionarsi nella directory principale e digitare il comando:
+Per compilare l’intero progetto da zero è sufficiente posizionarsi nella directory principale (dove si trova il `Makefile`) ed eseguire:
+```bash
+make rebuild
+```
+In caso di modifiche al solo codice sorgente (.c/.h) è invece sufficiente eseguire:
 ```bash
 make
 ```
@@ -32,7 +35,7 @@ Durante la compilazione vengono utilizzati i seguenti flag principali:
 - `-std=c99` per garantire la conformità allo standard C99
 - directory di inclusione per i file header comuni e per la libreria `cJSON`
 
-Il Makefile gestisce automaticamente anche la ricompilazione dei soli file modificati e le dipendenze sugli header
+Il `Makefile` gestisce automaticamente anche la ricompilazione dei soli file modificati e le dipendenze sugli header.
 
 ### Esecuzione del progetto
 
@@ -64,20 +67,15 @@ Per rimuovere tutti i file generati dalla compilazione è disponibile il comando
 make clean
 ```
 
-Per forzare una compilazione completa da zero:
-```bash
-make rebuild
-```
-
 ### Dati iniziali e ambiente di test
 
-Per facilitare le attività di testing, debug e verifica funzionale, è stata predisposta la cartella data/, contenente sia dati di esempio sia strumenti per la loro rigenerazione automatica.
+Per facilitare le attività di testing, debug e verifica funzionale, è stata predisposta la cartella `data/`, contenente sia dati di esempio sia strumenti per la loro rigenerazione automatica.
 
 In particolare, la cartella include:
 - `data/users.json`, che contiene un insieme di utenti di prova con credenziali semplici (username u1–u6 e password p1–p6). Gli utenti `u5` e `u6` sono configurati come agenti di supporto, mentre i restanti utenti sono utenti standard.
 - `data/tickets.json`, che contiene un insieme di ticket iniziali, con campi coerenti con le strutture dati del progetto (id, title, description, creation_date, priority, status, assignee, creator).
 - `data/seed_data.c`, un programma di inizializzazione che genera i file JSON utilizzando le stesse strutture e funzioni del progetto, garantendo coerenza con la logica applicativa e con il formato di serializzazione.
-- `data/run_seed_data.sh`, uno script che compila ed esegue il programma di seed, consentendo di rigenerare in modo deterministico i dati iniziali all’interno della cartella data/.
+- `data/run_seed_data.sh`, uno script che compila ed esegue il programma di seed, consentendo di rigenerare in modo deterministico i dati iniziali all’interno della cartella `data/`.
 
 Questo approccio consente di disporre di un ambiente di test riproducibile, con dati consistenti e facilmente rigenerabili, riducendo il rischio di errori dovuti a file di input non allineati con l’implementazione.
 
@@ -93,10 +91,10 @@ L'architettura segue il modello client-server ed è organizzata in tre component
 * **Server:** riceve le richieste dai client, le elabora e gestisce la persistenza e la manipolazione dei dati dei ticket.
 * **Common:** contiene le strutture dati condivise, le funzioni di serializzazione/deserializzazione JSON e altre utility comuni.
 
-Sebbene i tre componenti appartengano allo stesso progetto logico, la compilazione è mirata alla produzione di due eseguibili distinti: `client` e `server`. In particolare:
+Sebbene i tre componenti appartengano allo stesso progetto logico, la compilazione è mirata alla produzione di due eseguibili distinti: `clientapp` e `serverapp`. In particolare:
 
-* L'eseguibile **client** viene ottenuto compilando il codice della cartella `client` insieme a quello della cartella `common`.
-* L'eseguibile **server** viene ottenuto compilando il codice della cartella `server` insieme a quello della cartella `common`.
+* L'eseguibile **clientapp** viene ottenuto compilando il codice della cartella `client` insieme a quello della cartella `common`.
+* L'eseguibile **serverapp** viene ottenuto compilando il codice della cartella `server` insieme a quello della cartella `common`.
 
 > **Scelte progettuali:** questa organizzazione facilita la gestione del codice e la separazione delle responsabilità (Separation of Concerns), mantenendo al tempo stesso una condivisione efficace delle risorse comuni, senza introdurre librerie dinamiche separate che avrebbero reso il processo di compilazione inutilmente più complesso per un progetto di queste dimensioni.
 
@@ -107,7 +105,7 @@ La comunicazione tra client e server avviene tramite socket TCP. Il server si po
 Il flusso di esecuzione del sistema è il seguente:
 
 1. Il **server** viene avviato e si pone in ascolto delle connessioni in ingresso sulla porta specificata.
-2. Il **client** viene avviato ed effettua la connessione al server.
+2. Il **client** viene avviato ed effettua la connessione al server: possono essere avviati più client in concorrenza; la correttezza della gestione delle richieste simultanee è responsabilità del server.
 3. In seguito all'interazione con l'utente, il client genera una richiesta, la serializza in una stringa JSON e la invia al server.
 4. Il server riceve la richiesta, la deserializza e la elabora in base al comando specificato.
 5. Al termine dell'elaborazione, il server invia una risposta, anch'essa serializzata in JSON, al client.
@@ -152,7 +150,7 @@ Il modulo `protocol` astrae i dettagli di basso livello della comunicazione TCP 
 
 ### Componente Client
 
-Nella cartella `net` sono implementate le funzioni per la comunicazione di rete.
+Nella cartella `client/net` sono implementate le funzioni per la comunicazione di rete.
 
 * **Modulo `request_sender`:** contiene le funzioni per costruire e inviare i comandi JSON.
 
@@ -188,7 +186,7 @@ Il client include inoltre un modulo **RPC** (Remote Procedure Call) che fornisce
 
 ### Componente Server
 
-Anche sul lato server la cartella `net` gestisce la comunicazione.
+Anche sul lato server la cartella `server/net` gestisce la comunicazione.
 
 * **Modulo `response_sender`:** si occupa dell'invio delle risposte JSON.
 
