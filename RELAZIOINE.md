@@ -125,7 +125,7 @@ Per garantire una gestione degli errori più espressiva rispetto al classico rit
 * un campo di tipo `Type` che rappresenta il valore di ritorno in caso di successo (non inizializzato in caso di errore);
 * una stringa contenente un messaggio di dettaglio in caso di errore.
 
-Poiché il tipo di ritorno (`Type`) varia a seconda della funzione (ad esempio un intero, una `struct User`, ecc.), è stata definita la macro `DEFINE_RESULT_TYPE`, che genera automaticamente le strutture `Result` specifiche per ciascun tipo (ad esempio `RUser` per `User` e `RTicket` per `Ticket`). Per le funzioni che non restituiscono valori è stata invece definita la struttura `RVoid`, contenente solo il flag di stato e il messaggio.
+Poiché il tipo di ritorno (`Type`) varia a seconda della funzione (ad esempio un intero, una `struct User`, ecc.), è stata definita la macro `DEFINE_RESULT_TYPE`, che genera automaticamente le strutture `Result` specifiche per ciascun tipo con la convenzione di aggiungere `R` come prefisso (ad esempio `RUser` per `User` e `RTicket` per `Ticket`). Per le funzioni che non restituiscono valori è stata invece definita la struttura `RVoid`, contenente solo il flag di stato e il messaggio.
 
 Sono state inoltre implementate alcune funzioni di utilità:
 
@@ -215,19 +215,25 @@ Anche sul lato server la cartella `server/net` gestisce la comunicazione.
 
 #### Concorrenza e consistenza dei dati
 
-Il server è progettato per gestire più client in concorrenza, creando un processo figlio per ogni connessione tramite `fork()`. Per prevenire *race condition* e possibili corruzioni del file di archiviazione dei ticket, l'accesso concorrente ai dati è regolato da un meccanismo centralizzato nel modulo `ticket_operations`.
+Il server è progettato per gestire più client in concorrenza, creando un processo figlio per ogni connessione tramite `fork()`. Poiché i processi figli condividono lo stesso database persistente dei ticket (file JSON `data/tickets.json`), è necessario sincronizzare l'accesso in lettura/scrittura per prevenire *race condition*, aggiornamenti persi e corruzioni del file.
 
-Ogni operazione è protetta tramite un **file lock** ottenuto con la system call `fcntl`:
+Per questo motivo, tutte le operazioni che accedono ai ticket sono convogliate nel modulo `ticket_operations` tramite la funzione `execute_ticket_list_operation`, che implementa una sezione critica protetta da un **lock cooperativo sul file** ottenuto con `fcntl`.
 
-1. La funzione `execute_ticket_list_operation` apre il file contenente il database dei ticket (file JSON).
-2. Acquisisce il lock appropriato in modalità bloccante (`F_SETLKW`):
+Il flusso è il seguente:
 
-   * **lock condiviso (`F_RDLCK`)** per operazioni di sola lettura, che consente accessi concorrenti;
-   * **lock esclusivo (`F_WRLCK`)** per operazioni di modifica, garantendo la mutua esclusione.
-3. Esegue l'operazione in modo logicamente atomico: caricamento dei dati, modifica in memoria e salvataggio su file (con troncamento e riscrittura per evitare aggiornamenti parziali).
-4. Rilascia il lock e chiude il descrittore del file.
+1. `execute_ticket_list_operation` apre il file dei ticket con i flag appropriati:
+  * `O_RDONLY` per operazioni di sola lettura;
+  * `O_RDWR | O_CREAT` per operazioni di modifica (crea il file se assente).
+2. Acquisisce un lock in modalità bloccante con `F_SETLKW` sull'intero file:
+  * **lock condiviso (`F_RDLCK`)** per operazioni di sola lettura, consentendo accessi concorrenti;
+  * **lock esclusivo (`F_WRLCK`)** per operazioni di scrittura, garantendo la mutua esclusione.
+3. All'interno della sezione critica:
+  * carica il contenuto dal descrittore, deserializza il JSON e costruisce una `TicketList` in memoria (eventualmente ordinata secondo `sort_order`);
+  * esegue l'operazione applicativa vera e propria tramite *function pointer* (callback) e relativo contesto (`context`);
+  * se l'operazione non è `readonly`, serializza la lista aggiornata e aggiorna il file in modo consistente riscrivendone integralmente il contenuto, così da evitare dati residui e garantire che non rimangano scritture parziali.
+4. Rilascia il lock, chiude il descrittore e dealloca le strutture in memoria.
 
-Questo approccio garantisce che, anche in presenza di richieste simultanee, il database rimanga consistente e nessun aggiornamento venga perso.
+Questo approccio garantisce una **atomicità logica** delle operazioni sui ticket (lettura → eventuale modifica → scrittura) e mantiene consistente il database anche in presenza di richieste simultanee provenienti da più processi.
 
 ## Esecuzione (Test Case)
 
