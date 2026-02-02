@@ -1,8 +1,8 @@
 # Relazione progetto Sistemi Operativi
 
-- Stefano **Di Bona**, xxxx, email
-- Lorenzo **Yang**, xxxx, email
-- Data di consegna: **xxxx**
+- Stefano **Di Bona**, 7137009, stefano.dibona@edu.unifi.it
+- Lorenzo **Yang**, 7136074, lorenzo.yang@edu.unifi.it
+- Data di consegna: 03/02/2026
 
 ## Istruzioni per la compilazione e l'esecuzione
 
