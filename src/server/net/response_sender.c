@@ -166,7 +166,7 @@ static RVoid send_user_array_response(const int client_fd, RUserArrayPtr users_r
     return send_json_response(client_fd, response_root);
 }
 
-// tabella di mapping comando -> handler per l'invio della risposta corrispondente
+// variabile privata globale: tabella di mapping comando -> handler per l'invio della risposta corrispondente
 static const CommandHandlerEntry command_handlers[] = {
     {CREATE_TICKET_COMMAND, send_create_ticket_response},
     {SEARCH_TICKETS_COMMAND, send_search_tickets_response},

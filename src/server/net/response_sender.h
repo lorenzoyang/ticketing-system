@@ -22,8 +22,16 @@ RVoid send_modify_ticket_status_response(const int client_fd, cJSON *request_roo
 
 RVoid send_modify_ticket_priority_response(const int client_fd, cJSON *request_root);
 
+/**
+ * @typedef ResponseSenderFunction
+ * @brief Tipo di funzione per l’invio delle risposte ai client.
+ */
 typedef RVoid (*ResponseSenderFunction)(const int client_fd, cJSON *request_root);
 
+/**
+ * @struct CommandHandlerEntry
+ * @brief Mappa un comando a una funzione di invio della risposta.
+ */
 typedef struct
 {
     const char *command;
