@@ -12,8 +12,6 @@ To correctly compile and run the project, the following are required:
 * the `make` command
 * a Linux operating system (or equivalent environment)
 
----
-
 ### Compilation
 
 To compile the entire project from scratch, move to the root directory (where the `Makefile` is located) and run:
@@ -40,8 +38,6 @@ The compilation uses the following main flags:
 * include directories for shared headers and the `cJSON` library
 
 The `Makefile` automatically recompiles only modified files and manages header dependencies.
-
----
 
 ### Running the Project
 
@@ -73,8 +69,6 @@ or:
 
 The client connects to the server and presents an interactive menu that allows users to create, view, and (if authenticated as agents) modify tickets.
 
----
-
 #### Cleaning and Rebuilding
 
 To remove all generated compilation files:
@@ -82,8 +76,6 @@ To remove all generated compilation files:
 ```bash
 make clean
 ```
-
----
 
 ### Initial Data and Testing Environment
 
@@ -97,8 +89,6 @@ Specifically, it includes:
 * `data/run_seed_data.sh` — a script that compiles and runs the seed program to deterministically regenerate initial data inside the `data/` directory.
 
 This approach provides a reproducible testing environment with consistent and easily regenerable data, reducing errors caused by misaligned input files.
-
----
 
 ## Design and Implementation
 
@@ -119,8 +109,6 @@ Although the components belong to the same logical project, compilation produces
 
 > **Design choice:** this organization improves separation of concerns while keeping shared resources centralized, avoiding unnecessary complexity such as separate dynamic libraries.
 
----
-
 ### Communication Model
 
 Client–server communication uses TCP sockets.
@@ -129,8 +117,6 @@ The server listens on a specific port (e.g., 8080), and the client connects to s
 The message payload format is **JSON**.
 
 > **Design choice:** JSON makes messages human-readable and simplifies debugging and parsing compared to binary or custom text protocols.
-
----
 
 ### Execution Flow
 
@@ -141,13 +127,9 @@ The message payload format is **JSON**.
 5. The server sends a JSON response.
 6. The client deserializes and displays the result.
 
----
-
 ## Common Component
 
 This component contains core data entities such as `Ticket` and `User`, their collections, and JSON management functions based on the `cJSON` library.
-
----
 
 ### `result` Module
 
@@ -176,8 +158,6 @@ PROPAGATE_ERROR(result)
 
 simplifies error propagation and improves readability.
 
----
-
 ### `protocol` Module
 
 This module abstracts TCP communication details and solves two common problems.
@@ -197,8 +177,6 @@ Since TCP is a byte stream:
 * `recv_with_size_prefix()`
 
 implement length-prefixed messaging.
-
----
 
 ## Client Component
 
@@ -234,19 +212,13 @@ Example ticket creation:
 }
 ```
 
----
-
 ### `response_handler`
 
 Handles server responses.
 
----
-
 ### RPC Module
 
 Encapsulates the request–response pattern into single function calls, hiding networking complexity.
-
----
 
 ## Server Component
 
@@ -275,13 +247,9 @@ or
 }
 ```
 
----
-
 ### `request_handler`
 
 Dispatches requests to application logic.
-
----
 
 ## Concurrency and Data Consistency
 
@@ -317,8 +285,6 @@ Workflow:
 
 This guarantees **logical atomicity** of ticket operations.
 
----
-
 ## Execution (Test Cases)
 
 ### Test Case 1 — Standard user ticket visualization
@@ -330,8 +296,6 @@ This verifies:
 
 * access control correctness
 * isolation of user data
-
----
 
 ### Test Case 2 — Ticket status modification (agent)
 
