@@ -137,12 +137,13 @@ int main()
 
         if (child_pid == 0)
         {
+            signal(SIGINT, SIG_DFL); // nel figlio ripristina comportamento predefinito su Ctrl+C
+
             // processo figlio
             printf("Child process created for client %s:%d\n", inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
             close(server_fd); // il figlio non ha bisogno del socket di ascolto
 
-            // loop: gestisce richieste multiple dal client finché non si disconnette o si verifica un errore
-            while (1)
+            while (running)
             {
                 RVoid result = send_client_response(client_fd, users);
                 if (RVoid_is_err(result))
