@@ -289,6 +289,8 @@ This guarantees **logical atomicity** of ticket operations.
 
 ### Test Case 1 — Standard user ticket visualization
 
+![Test Case](./img/test-case-1.png)
+
 After authentication as a standard user, the client only shows tickets created by that user.
 The server correctly filters results by the *creator* field.
 
@@ -298,6 +300,8 @@ This verifies:
 * isolation of user data
 
 ### Test Case 2 — Ticket status modification (agent)
+
+![Test Case](./img/test-case-2.png)
 
 A support agent views all tickets and updates a ticket status from **“In Progress”** to **“Closed”**.
 The server updates the persistent database and confirms the operation.
