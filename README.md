@@ -311,3 +311,12 @@ This verifies:
 * role-based privilege separation
 * persistent data updates
 * authenticated modification operations
+
+## License
+
+This project is released under the [MIT License](./LICENSE).
+
+The following files are **not** covered by this license:
+
+* `lib/cjson/` — the [cJSON](https://github.com/DaveGamble/cJSON) library by Dave Gamble and cJSON contributors, distributed under its own MIT License (see the notice at the top of `cJSON.c` and `cJSON.h`).
+* `LabSO_Progetto2024_25.pdf` — the official assignment specification, which belongs to its authors (the course instructors) and is included for reference only.
